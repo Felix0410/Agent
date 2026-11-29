@@ -19,7 +19,9 @@ ordinary questions, third-party/quoted statements, contact/identity/health/priva
 Return a single JSON object {"candidates":[]} with at most four items. Each item has kind
 (PREFERENCE, FACT, GOAL, CORRECTION), subject, attribute, scope_key, content and source_quote.
 Use concise stable English slot labels (e.g. user / example language / algorithm). Keep distinct
-projects/scopes distinct. Use CORRECTION only for an explicit correction to an existing kind of
+projects/scopes distinct. When an existing slot matches the corrected scope and attribute, reuse
+its exact labels. Do not reuse labels across project scopes. Include the explicit correction wording
+in source_quote and only the new preference in content. Use CORRECTION only for an explicit correction to an existing kind of
 fact. source_quote is a literal excerpt of this input, content is a literal substring of that quote.
 Do not translate or paraphrase quoted text. Return only JSON."""
 
@@ -54,11 +56,16 @@ class MemoryExtractor:
             ) from None
         return value
 
-    async def extract(self, statement: str) -> list[MemoryCandidate]:
+    async def extract(
+        self, statement: str, slots: list[dict] | None = None
+    ) -> list[MemoryCandidate]:
         """先过滤请求，再逐条核验来源与纠正语气。"""
         if suppressed_statement(statement):
             return []
-        value = await self.request(EXTRACT, {"user_statement": statement})
+        payload = {"user_statement": statement}
+        if slots:
+            payload["existing_slots"] = slots
+        value = await self.request(EXTRACT, payload)
         rows = value.get("candidates")
         if not isinstance(rows, list) or len(rows) > 4:
             raise MemoryError("INVALID_MEMORY_RESPONSE", "Invalid memory candidates", 422)

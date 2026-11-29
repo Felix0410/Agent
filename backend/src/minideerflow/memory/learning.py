@@ -35,7 +35,9 @@ class LearningService:
     @property
     def enabled(self):
         return (
-            self.memory.settings.memory_enabled and self.memory.settings.experience_learning_enabled
+            self.store is not None
+            and self.memory.settings.memory_enabled
+            and self.memory.settings.experience_learning_enabled
         )
 
     async def feedback(self, run, entry):
@@ -292,6 +294,8 @@ class LearningService:
             self.remove_files(await self.repository.redact(name=name))
 
     def remove_files(self, versions):
+        if self.store is None:
+            return
         for version in versions:
             try:
                 self.store.remove(version["id"], version["name"])

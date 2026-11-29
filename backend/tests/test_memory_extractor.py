@@ -54,3 +54,42 @@ def test_malformed_json_is_failed():
     with pytest.raises(MemoryError) as error:
         asyncio.run(MemoryExtractor(Model, 1).extract("I prefer Java."))
     assert error.value.code == "INVALID_MEMORY_RESPONSE"
+
+
+def test_now_prefer_is_a_literal_correction_even_without_leading_label():
+    async def scenario():
+        quoted = "For algorithm explanations, I now prefer Python."
+        statement = "Correction: " + quoted
+
+        class Model:
+            async def ainvoke(self, messages):
+                payload = json.loads(messages[-1].content)
+                slot = payload["existing_slots"][0]
+                return AIMessage(
+                    content=json.dumps(
+                        {
+                            "candidates": [
+                                {
+                                    **slot,
+                                    "kind": "CORRECTION",
+                                    "content": "Python",
+                                    "source_quote": quoted,
+                                }
+                            ]
+                        }
+                    )
+                )
+
+        slots = [
+            {
+                "subject": "user",
+                "attribute": "example language",
+                "scope_key": "algorithm explanations",
+            }
+        ]
+        result = await MemoryExtractor(Model, 1).extract(statement, slots)
+        assert [(r.kind, r.content, r.scope_key) for r in result] == [
+            ("CORRECTION", "Python", "algorithm explanations"),
+        ]
+
+    asyncio.run(scenario())

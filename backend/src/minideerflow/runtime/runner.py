@@ -228,7 +228,11 @@ class RunService:
                     memory_notice += snapshot.prompt
                 except Exception:  # noqa: BLE001 - 记忆服务边界独立于普通 Agent。
                     logger.warning("Memory snapshot unavailable (run_id=%s)", run.id)
-            if self.settings.memory_enabled and self.settings.experience_learning_enabled:
+            if (
+                self.memory_service
+                and self.memory_service.learning
+                and self.memory_service.learning.enabled
+            ):
                 memory_notice += (
                     " For relevant tasks, discover approved learned skills via list_skills and read_skill. "
                     "Use current user intent and current tool results. Never replay prior writes on your own."

@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI
@@ -184,12 +185,28 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.memory = memory
         app.state.memory_worker = MemoryWorker(memory)
         learned_root = settings.runtime_db_path.parent / "learned-skills"
+        learned_store = None
+        try:
+            expected = learned_root.resolve()
+            workspace_root = settings.workspace_root_path.resolve()
+            source_root = Path(__file__).resolve().parents[1]
+            if (
+                learned_root.is_symlink()
+                or expected.is_relative_to(workspace_root)
+                or workspace_root.is_relative_to(expected)
+                or expected.is_relative_to(source_root)
+                or expected.is_relative_to(app.state.skill_service.root.parent.resolve())
+            ):
+                raise ValueError("Unsafe learned skill directory")
+            learned_store = LearnedSkillStore(learned_root, tool_registry)
+        except (OSError, RuntimeError, ValueError):
+            logging.getLogger("minideerflow").warning("Learned skill storage unavailable")
         learning = LearningService(
             LearningRepository(database),
             memory,
             app.state.workspace,
             app.state.skill_service,
-            LearnedSkillStore(learned_root, tool_registry),
+            learned_store,
         )
         learning.worker = app.state.memory_worker
         memory.learning = learning

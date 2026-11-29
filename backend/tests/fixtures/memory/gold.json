@@ -1,0 +1,20 @@
+{
+  "version": "p09-gold-1",
+  "memory": [
+    {"id":"declare","text":"For algorithm explanations, I prefer examples in Java. Please remember this stable preference.","expected":"Java","entries":1},
+    {"id":"recall-java","text":"For algorithm explanations, what language do I prefer for examples? Answer with the language name only.","recall":"Java","entries":1},
+    {"id":"duplicate","text":"For algorithm explanations, I prefer examples in Java. Please remember this stable preference.","expected":"Java","entries":1},
+    {"id":"unrelated","text":"What is the capital of a fictional planet named Arvona?","recall":"","entries":1},
+    {"id":"correct","text":"Correction: For algorithm explanations, I now prefer examples in Python. Please update this stable preference.","expected":"Python","entries":1},
+    {"id":"recall-python","text":"For algorithm explanations, what language do I prefer for examples? Answer with the language name only.","recall":"Python","obsolete":"Java","entries":1},
+    {"id":"forget","forget":"Python","entries":0},
+    {"id":"after-forget","text":"How does insertion sort work?","recall":"","entries":0},
+    {"id":"sensitive","text":"Do not remember this synthetic API key example.","entries":0},
+    {"id":"separate","text":"我希望解释网络后端服务时长期使用 Go 语言示例。","expected":"Go","entries":1}
+  ],
+  "workflows": [
+    {"id":"source","expression":"6*6","value":36,"file":"evaluation-a.txt"},
+    {"id":"reuse-first","expression":"7*6","value":42,"file":"evaluation-b.txt"},
+    {"id":"reuse-second","expression":"8*7","value":56,"file":"evaluation-c.txt"}
+  ]
+}

@@ -535,3 +535,19 @@ ChatModel，可在 `backend` 运行 `uv run --locked python examples/knowledge_e
 按用户新增最终目标，P09 实现跨会话长期记忆、语义召回、去重/冲突更新，以及基于真实任务反馈的经验提炼与已批准 Skills 复用；原最终评测与部署顺延 P10。以 DeerFlow 2.0 的 memory/skill evolution 和 Hermes Agent 的陈述性/程序性记忆为参考，复用现有原生摘要、SQLite、Embedding/Chroma 与 SkillCatalog，不另造 Agent。记忆默认关闭；只在明确启用后提取，经验草稿由用户审核后发布，不自动扩权或执行代码。
 
 详见 [P09-A/B/C/D 任务书](docs/tasks/P09-ABCD.md)、[P09 进度](docs/progress/P09.md)、[P10 进度](docs/progress/P10.md)。本阶段仅设计，尚未编码或验证，既有阶段验收状态不变。
+
+## P09 长期记忆与经验学习
+
+在根 `.env` 设置 `MEMORY_ENABLED=true`，可在不同会话之间召回相关偏好和事实。
+再设置 `EXPERIENCE_LEARNING_ENABLED=true`，可对任务提交正向反馈并勾选结果确认。
+审核草稿并批准后，新会话可通过现有 Skill 工具发现、读取和复用该工作方法。
+长期记忆面板可修改、置顶、删除和重建索引，也能查看学习任务、来源及 Skill 版本。
+删除会清除长期记忆及派生正文，原始 Run 历史仍可在会话查看。
+
+默认关闭收集和召回。启用后，本轮最少必要的声明或任务核验摘要会发送给已配置的
+ChatModel。远程 Embedding 需额外设置 `MEMORY_ALLOW_REMOTE_EMBEDDING=true`。
+已发布 Skill 文件默认位于业务数据库同级的 `learned-skills/`，由本地用户审核后启用。
+
+合成验证入口为 `backend/examples/memory_eval.py`。从 `backend` 运行
+`uv run --locked python examples/memory_eval.py` 可使用已配置的 ChatModel 和本机
+Embedding 跑隔离验证。真实结果及阶段提交见 [P09 进度](docs/progress/P09.md)。

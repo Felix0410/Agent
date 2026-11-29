@@ -14,7 +14,7 @@ Kind = Literal["PREFERENCE", "FACT", "GOAL", "CORRECTION", "EXPERIENCE"]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=480)]
 _CORRECT = re.compile(
-    r"纠正|更正|改为|改用|不再|而是|correct(?:ion)?\b|instead\b|from now on\b|no longer\b",
+    r"纠正|更正|改为|改用|不再|而是|correct(?:ion)?\b|instead\b|from now on\b|no longer\b|now prefer\b|现在(?:更)?偏好|现在(?:更)?喜欢",
     re.IGNORECASE,
 )
 _FORGET = re.compile(
