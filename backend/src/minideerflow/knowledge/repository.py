@@ -318,8 +318,11 @@ class KnowledgeRepository:
                 result.append(hit.model_copy(update={"evidence_id": row["id"]}))
             return result
 
-    async def list_evidence(self, run_id: str, thread_id: str) -> list[KnowledgeEvidence]:
+    async def list_evidence(
+        self, run_id: str, thread_id: str, evidence_ids=None
+    ) -> list[KnowledgeEvidence]:
         """历史证据按不可变切片查询，独立于当前 Chroma/索引状态。"""
+        ids = json.dumps(evidence_ids) if evidence_ids is not None else None
         async with (
             self.database.transaction() as conn,
             conn.execute(
@@ -330,8 +333,10 @@ class KnowledgeRepository:
                       AND c.document_id=e.document_id
                    JOIN knowledge_documents d ON d.id=e.document_id AND d.thread_id=e.thread_id
                    JOIN files f ON f.id=d.file_id AND f.thread_id=e.thread_id
-                   WHERE e.run_id=? AND e.thread_id=? ORDER BY e.retrieved_at,e.id""",
-                (run_id, thread_id),
+                   WHERE e.run_id=? AND e.thread_id=?
+                   AND (? IS NULL OR e.id IN (SELECT value FROM json_each(?)))
+                   ORDER BY e.retrieved_at,e.id""",
+                (run_id, thread_id, ids, ids),
             ) as cursor,
         ):
             rows = await cursor.fetchall()

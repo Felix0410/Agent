@@ -11,6 +11,7 @@ from minideerflow.agents.subagents.config import (
 )
 from minideerflow.agents.subagents.executor import execute_child
 from minideerflow.agents.subagents.models import TaskResult, TaskStatus
+from minideerflow.knowledge.models import KNOWLEDGE_READ_TOOLS
 from minideerflow.runtime.plan_repository import PlanError
 from minideerflow.runtime.plan_service import safe_emit
 from minideerflow.runtime.task_registry import TaskRegistry
@@ -107,14 +108,14 @@ class TaskDispatcher:
                 if (
                     agent_type == "research"
                     and context.knowledge_service is not None
-                    and context.knowledge_service.status().available
+                    and context.knowledge_service.search_available
                     and "search_knowledge" in context.allowed_tools
                     and "search_knowledge" in self.tool_registry.names
                 ):
                     base = replace(
                         base,
                         system_prompt=base.system_prompt + DOCUMENT_RESEARCH_INSTRUCTIONS,
-                        allowed_tools=(*base.allowed_tools, "search_knowledge"),
+                        allowed_tools=(*base.allowed_tools, *KNOWLEDGE_READ_TOOLS),
                     )
                 spec = replace(base, timeout=self.timeout, max_steps=self.recursion_limit)
                 policy = ToolPolicy(

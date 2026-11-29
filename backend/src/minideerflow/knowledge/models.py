@@ -1,9 +1,9 @@
 """文档来源与索引状态的持久化边界。"""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from minideerflow.workspace.models import WorkspaceError
 
@@ -145,3 +145,27 @@ class ScopedDocument:
     filename: str
     active_version_id: str | None
     embedding_profile: str | None
+
+
+AssessmentText = Annotated[str, Field(min_length=1, max_length=240)]
+
+
+class Assessment(BaseModel):
+    """模型只能评估给定来源的支持度。"""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    verdict: Literal["SUFFICIENT", "PARTIAL", "INSUFFICIENT", "CONFLICTING"]
+    supported_ids: list[str] = Field(max_length=8)
+    missing_points: list[AssessmentText] = Field(max_length=5)
+    suggested_queries: list[AssessmentText] = Field(max_length=3)
+
+    @model_validator(mode="after")
+    def check_result(self):
+        if len(set(self.supported_ids)) != len(self.supported_ids):
+            raise ValueError("Duplicate evidence IDs")
+        if self.verdict == "SUFFICIENT" and (not self.supported_ids or self.missing_points):
+            raise ValueError("Invalid sufficiency assessment")
+        return self
+
+
+KNOWLEDGE_READ_TOOLS = ("search_knowledge", "list_knowledge_documents", "assess_knowledge_evidence")

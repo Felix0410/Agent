@@ -229,6 +229,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         stack.push_async_callback(app.state.memory_worker.shutdown)
         runner.memory_worker = app.state.memory_worker
         runner.memory_service = memory
+        app.state.knowledge.assessment_model_factory = lambda: runner.model_factory(settings)
         # 13. 启动运行服务
         runner.start()
         stack.push_async_callback(runner.shutdown)

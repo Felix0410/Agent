@@ -82,7 +82,14 @@ def test_child_read_only_and_shared_evidence(fake_embeddings, monkeypatch, onlin
         assert f"[K:{child_hit_ids[0]}]" in research["result_summary"]
         assert general["status"] == "FAILED"
     web = {"search_web", "fetch_webpage", "list_evidence"} if online else set()
-    assert {"search_knowledge", "list_files", "read_text", *web} in child_schemas
+    assert {
+        "search_knowledge",
+        "list_knowledge_documents",
+        "assess_knowledge_evidence",
+        "list_files",
+        "read_text",
+        *web,
+    } in child_schemas
     assert {"calculate", "list_files", "read_text"} in child_schemas
     assert not any(
         {"write_text", "task", "read_skill", "save_research_report"} & names

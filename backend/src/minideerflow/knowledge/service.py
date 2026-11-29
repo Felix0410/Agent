@@ -6,8 +6,8 @@ import re
 import sqlite3
 from time import perf_counter
 
-from minideerflow.agents.context import AgentRunContext, ChildContext
 from minideerflow.config import Settings
+from minideerflow.knowledge.assessment import assess
 from minideerflow.knowledge.chunker import chunk_document
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
 from minideerflow.knowledge.fusion import reciprocal_rank_fusion
@@ -48,6 +48,7 @@ class KnowledgeService:
         self.embedding = embedding
         self.index = index
         self.reranker = reranker
+        self.assessment_model_factory = None
         self.lexical = repository.lexical
         self._profile: str | None = None
         self._lock = asyncio.Lock()
@@ -411,20 +412,18 @@ class KnowledgeService:
             )
         return await self.index.search(profile, thread_id, matching, vector, limit)
 
-    async def search(
-        self,
-        context: AgentRunContext | ChildContext,
-        query,
-        document_ids=None,
-        top_k=5,
-        keywords=None,
-    ) -> SearchResult:
-        """只允许已获准的活动 Run 使用一次检索结果。"""
+    async def _check_run(self, context):
         if context.knowledge_service is not self or context.workspace_service is not self.workspace:
             raise KnowledgeError("KNOWLEDGE_NOT_ALLOWED", "Document search is not allowed", 403)
         if context.budget_tracker:
             await context.budget_tracker.check()
         await self.workspace.repository.check_run(context.thread_id, context.run_id)
+
+    async def search(
+        self, context, query, document_ids=None, top_k=5, keywords=None
+    ) -> SearchResult:
+        """只允许已获准的活动 Run 使用一次检索结果。"""
+        await self._check_run(context)
         return await self.retrieve(
             context.thread_id,
             document_ids,
@@ -433,6 +432,64 @@ class KnowledgeService:
             keywords=keywords,
             context=context,
         )
+
+    async def list_scope(self, context, offset, limit):
+        """只列可用于当前 Run 的文档标识与状态。"""
+        await self._check_run(context)
+        rows = await self.repository.authorize_scope(context.thread_id)
+        documents = []
+        for row in rows[offset : offset + limit]:
+            status = "UNINDEXED"
+            if row.active_version_id:
+                current = self._profile
+                if current:
+                    status = "READY" if row.embedding_profile == current else "REBUILD_REQUIRED"
+                else:
+                    status = (
+                        "READY"
+                        if not self.embedding
+                        or (row.embedding_profile or "").startswith(
+                            self.embedding.profile_key + "-"
+                        )
+                        else "REBUILD_REQUIRED"
+                    )
+            documents.append(
+                {"document_id": row.document_id, "filename": row.filename, "status": status}
+            )
+        return {
+            "documents": documents,
+            "next_offset": offset + limit if offset + limit < len(rows) else None,
+        }
+
+    async def _assessment_sources(self, context, evidence_ids):
+        await self._check_run(context)
+        async with self._lock:
+            evidence = await self.repository.list_evidence(
+                context.run_id, context.thread_id, evidence_ids
+            )
+            visible = await self.repository.authorize_scope(context.thread_id)
+            active = {(doc.document_id, doc.active_version_id) for doc in visible}
+            if len(evidence) != len(evidence_ids) or any(
+                (item.chunk.document_id, item.chunk.version_id) not in active for item in evidence
+            ):
+                raise KnowledgeError(
+                    "INVALID_KNOWLEDGE_EVIDENCE",
+                    "Evidence is unavailable for this run and scope",
+                    422,
+                )
+            return evidence
+
+    async def assess(self, context, question, evidence_ids):
+        """评估前后核对活动 Run、当前授权与证据身份。"""
+        requested = list(dict.fromkeys(evidence_ids))
+        evidence = await self._assessment_sources(context, requested)
+        if evidence and not self.assessment_model_factory:
+            raise KnowledgeError(
+                "ASSESSMENT_UNAVAILABLE", "Independent evidence assessment is unavailable", 503
+            )
+        result = await assess(self.assessment_model_factory, context, question, evidence)
+        await self._assessment_sources(context, requested)
+        return result
 
     async def references(
         self, run_id: str, thread_id: str, answer: str | None

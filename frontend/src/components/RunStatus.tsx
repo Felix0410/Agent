@@ -1,6 +1,7 @@
 import RunFeedbackPanel from "./RunFeedbackPanel";
 import RunMemoryPanel from "./RunMemoryPanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
+import RetrievalTracePanel from "./RetrievalTracePanel";
 import ResearchPanel from "./ResearchPanel";
 import UsagePanel from "./UsagePanel";
 import TaskPanel from "./TaskPanel";
@@ -123,6 +124,7 @@ export default function RunStatus({
           ))}
         </div>
       )}
+      <RetrievalTracePanel calls={run.tool_calls} />
       {run.error_code && <p role="alert">执行失败：{run.error_code}</p>}
       {run.tool_calls.map((call, index) => (
         <div key={index} className="tool-trace">
