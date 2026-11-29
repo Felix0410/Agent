@@ -56,7 +56,11 @@ Mini DeerFlow 是面向单用户、本地/自托管的通用任务型 Agent，�
 
 ### 2.5 P10 检索增强（设计待实施）
 
-保留 Docling、Chroma、本地 Qwen3 Embedding/Rerank，增加 SQLite FTS5 词法召回与 RRF 融合，返回真实评分及故障降级状态；在现有 Lead/Research Child 的工具循环内自主改写、拆分、评估证据、补查，不建立第二套 Agent 图。用户显式将已索引文档加入命名知识库并关联当前 Thread 后可跨会话检索；只共享索引可见性，不复制文件或放宽 Workspace 权限，历史证据版本保留。真实收益待 P10 固定金标验证。详见 [P10 任务合同](tasks/P10-ABCD.md)。P11 可靠性/HITL/失败经验仅预案，最终交付 P12。
+保留 Docling、Chroma、本地 Qwen3 Embedding/Rerank，增加 SQLite FTS5 词法召回与 RRF 融合，返回真实评分及故障降级状态；在现有 Lead/Research Child 的工具循环内自主改写、拆分、评估证据、补查，不建立第二套 Agent 图。用户显式将已索引文档加入命名知识库并关联当前 Thread 后可跨会话检索；只共享索引可见性，不复制文件或放宽 Workspace 权限，历史证据版本保留。真实收益待 P10 固定金标验证。详见 [P10 任务合同](tasks/P10-ABCD.md)。P11 可靠性/HITL/失败经验已完成详细设计，最终交付 P12。
+
+### 2.6 P11 可靠性与人机协同（设计待实施）
+
+重复工具批次指纹按 Run/Child 独立追踪，按原版3次提醒、5次停止的初始阈值，非全局调用数硬门禁。HITL 复用官方 LangChain middleware、LangGraph Checkpoint 与 Command(resume=...)，指定 Lead 写工具等待真实审批；业务 Run 保持原 SQL 状态，执行阶段记录暂停和继续，释放 worker；同 Run 保存已确认调用和用量，未知写入不自动重放。负反馈根据真实记录生成教训候选，经审核后进入独立 LESSON 长期记忆，沿用 P09 索引和 Skills 权限。仅可验证审批暂停点恢复，不宣称任意崩溃无损恢复。详见 [P11 逐文件合同](tasks/P11-ABCD.md)。
 
 ## 3. 最终技术架构（固定）
 
