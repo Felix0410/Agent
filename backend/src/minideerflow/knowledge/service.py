@@ -72,6 +72,10 @@ class KnowledgeService:
         if self._task is not None and not self._task.done():
             raise KnowledgeError("KNOWLEDGE_BUSY", "Another document is being processed", 409)
 
+    def _check_processing(self) -> None:
+        if self._closing:
+            raise KnowledgeError("INTERRUPTED", "Document indexing was interrupted", 503)
+
     async def start_index(self, thread_id: str, file_id: str) -> dict[str, str]:
         """校验上传件归属后登记任务，处理结果通过 GET 查询。"""
         # 1. 在锁内预留唯一任务，快速重复点击得到明确的冲突。
@@ -102,17 +106,21 @@ class KnowledgeService:
         try:
             # 1. Workspace 验证磁盘内容；Docling 和切片放到工作线程。
             record, data = await self.workspace.read_document_bytes(thread_id, file_id)
+            self._check_processing()
             parsed = await asyncio.to_thread(
                 parse_document, record.mime, data, self.settings.knowledge_max_pages
             )
+            self._check_processing()
             chunks = await asyncio.to_thread(
                 chunk_document, parsed, document_id, version_id, self.settings.knowledge_max_chunks
             )
+            self._check_processing()
             await self.repository.save_parsed(version_id, parsed.parser_version, chunks, embed=True)
             # 2. 新版本先写 staging，通过逐批处理约束内存和每次请求大小。
             profile = await self._write_vectors(embedding, index, thread_id, version_id, chunks)
             # 3. 核验 ID 后才发布。查询和清理共用锁，确保只读到一个版本。
             async with self._lock:
+                self._check_processing()
                 expected = await self.repository.staged_chunk_ids(document_id, version_id)
                 if expected != {chunk.id for chunk in chunks}:
                     raise KnowledgeError("INDEX_INCOMPLETE", "Incomplete SQL index", 503)
@@ -137,8 +145,11 @@ class KnowledgeService:
     ) -> str:
         profile = ""
         for start in range(0, len(chunks), embedding.batch_size):
+            # 关停不取消当前 I/O，但也不再发下一批收费请求。
+            self._check_processing()
             batch = chunks[start : start + embedding.batch_size]
             vectors = await embedding.embed_documents([chunk.source_text for chunk in batch])
+            self._check_processing()
             current = embedding.profile(len(vectors[0]))
             if not profile:
                 profile = current
@@ -288,5 +299,15 @@ class KnowledgeService:
         async with self._lock:
             self._closing = True
             task = self._task
-        if task is not None:
-            await asyncio.shield(task)
+        if task is None:
+            return
+        cancelled = False
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                # 退出请求已取消时，仍等底层线程和失败补偿完成再释放数据库。
+                cancelled = True
+        await task
+        if cancelled:
+            raise asyncio.CancelledError

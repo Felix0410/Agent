@@ -1,0 +1,29 @@
+{
+  "single": {
+    "question": "Where is the backup compass stored according to meridian.pdf?",
+    "query": "backup compass storage",
+    "facts": [
+      {"filename": "meridian.pdf", "page": 2, "text": "The backup compass is stored in cabinet 17."}
+    ]
+  },
+  "compare": {
+    "question": "Compare meridian.pdf and meridian-notes.md on the Meridian beacon code. Explain any discrepancy.",
+    "query": "Meridian beacon code",
+    "facts": [
+      {"filename": "meridian.pdf", "page": 1, "text": "The Meridian beacon code is indigo."},
+      {"filename": "meridian-notes.md", "section": "Meridian shift notes", "text": "The Meridian beacon code is copper."}
+    ]
+  },
+  "followup": {
+    "question": "Follow-up: where do the Meridian shift notes say the spare lantern is stored?",
+    "query": "spare lantern storage",
+    "facts": [
+      {"filename": "meridian-notes.md", "section": "Supplies", "text": "The spare lantern is stored in locker 6."}
+    ]
+  },
+  "unknown": {
+    "question": "What is the Meridian beacon's power consumption in watts?",
+    "query": "Meridian beacon power consumption watts",
+    "facts": []
+  }
+}

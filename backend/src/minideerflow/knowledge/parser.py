@@ -8,7 +8,14 @@ from io import BytesIO
 from minideerflow.knowledge.models import KnowledgeError, ParsedDocument, SourceBlock
 
 _HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+?)\s*$")
+_HEADING_END = re.compile(r"(?:^|[ \t])#+[ \t]*$")
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def _section_label(title: str) -> str | None:
+    # 来源标签随切片持久化，极长标题的完整内容仍在原文内可查。
+    title = title.strip()
+    return (title[:200] + "…" if len(title) > 200 else title) or None
 
 
 def _parse_text(mime: str, data: bytes) -> ParsedDocument:
@@ -41,7 +48,7 @@ def _parse_text(mime: str, data: bytes) -> ParsedDocument:
             offset += len(line)
             continue
         if heading:
-            section = heading[1].strip().rstrip("#").rstrip() or None
+            section = _section_label(_HEADING_END.sub("", heading[1]))
         if marker:
             delimiter, rest = marker.groups()
             if not fence:
@@ -56,7 +63,7 @@ def _parse_text(mime: str, data: bytes) -> ParsedDocument:
         blocks.append(
             SourceBlock("".join(paragraph), "text", section, None, start_offset, start_line)
         )
-    return ParsedDocument(tuple(blocks), "utf8-v1")
+    return ParsedDocument(tuple(blocks), "utf8-v2")
 
 
 @lru_cache(maxsize=1)
@@ -128,7 +135,7 @@ def _parse_pdf(data: bytes, max_pages: int) -> ParsedDocument:
         if not isinstance(item, TextItem) or not item.text.strip():
             continue
         if isinstance(item, (TitleItem, SectionHeaderItem)):
-            section = item.text
+            section = _section_label(item.text)
         pages = tuple(
             sorted({prov.page_no for prov in item.prov if 1 <= prov.page_no <= page_count})
         )

@@ -25,7 +25,7 @@ def sample_pdf(*lines: str) -> bytes:
     for line in lines:
         body = f"BT /F1 16 Tf 55 700 Td ({line}) Tj ET".encode()
         objects.append(f"<< /Length {len(body)} >>\nstream\n".encode() + body + b"\nendstream")
-    data = bytearray(b"%PDF-1.4\n")
+    data = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\x00\n")
     offsets = [0]
     for number, body in enumerate(objects, 1):
         offsets.append(len(data))
@@ -72,3 +72,11 @@ def test_text_source():
         ("English", 4, None),
     ]
     assert parse_document("text/plain", b"# title").blocks[0].section is None
+
+
+def test_markdown_section_labels_preserve_literal_hash_and_bound_metadata():
+    text = "# C#\n\n## " + "长" * 450 + " ###\nsource\n"
+    parsed = parse_document("text/markdown", text.encode())
+    assert parsed.blocks[0].section == "C#"
+    assert parsed.blocks[1].section == "长" * 200 + "…"
+    assert "".join(block.text for block in parsed.blocks) == text

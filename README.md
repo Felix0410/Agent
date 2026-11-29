@@ -511,3 +511,8 @@ PDF 只处理文字层，关闭 OCR 和表格结构抽取。Docling 首次解析
 在同一会话询问索引中的事实或比较多个文档。选择「复制文档 ID」后将 ID 写入提问可指定
 检索范围。回答中的有效 `[K:UUID]` 可打开当前 Run 的来源卡，查看文件名、实际页码或行号
 和原文片段。追问重新检索产生本轮证据，历史回答和来源可从聊天记录查看。
+
+固定合成样本和金标位于 `backend/tests/fixtures/knowledge`。若明确配置了独立 Embedding 和
+ChatModel，可在 `backend` 运行 `uv run --locked python examples/knowledge_eval.py`。
+评估使用临时库和工作区，只提交合成样本文本，逐题报告 Recall@5、查询耗时和引用有效率，
+并输出引用片段供人工复核。缺少配置时输出 `NOT_RUN_EXTERNAL_DEPENDENCY`。

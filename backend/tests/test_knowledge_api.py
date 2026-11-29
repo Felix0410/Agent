@@ -13,7 +13,9 @@ def upload_document(client, thread_id, contents=b"# Heading\nLiteral statement",
 
 
 def wait_document(client, thread_id, status, file_id=None):
-    deadline = monotonic() + 20
+    # 冷启动可能要加载 Docling 权重；等待终态，不能把暂时的解析中当作失败。
+    deadline = monotonic() + 75
+    records = []
     while monotonic() < deadline:
         result = client.get(f"/api/threads/{thread_id}/documents")
         assert result.status_code == 200, result.text
@@ -21,8 +23,8 @@ def wait_document(client, thread_id, status, file_id=None):
         if records and records[0]["latest"]["status"] not in {"PARSING", "EMBEDDING"}:
             assert records[0]["latest"]["status"] == status, records
             return records[0]
-        sleep(0.02)
-    raise AssertionError("Timed out waiting for document")
+        sleep(0.05)
+    raise AssertionError(f"Timed out waiting for document: {records}")
 
 
 def test_index_scope_and_duplicate(monkeypatch, fake_embeddings):
@@ -98,7 +100,9 @@ def test_shutdown_waits_for_parser(monkeypatch, fake_embeddings):
         Timer(0.15, resume.set).start()
     assert finished.is_set()
     with TestClient(create_app()) as client:
-        wait_document(client, thread, "READY")
+        record = wait_document(client, thread, "FAILED")
+        assert record["latest"]["error_code"] == "INTERRUPTED"
+        assert record["active_version_id"] is None
 
 
 def test_missing_embedding_configuration(monkeypatch):

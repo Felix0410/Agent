@@ -17,6 +17,14 @@ const statusLabel = {
   FAILED: "处理失败",
 };
 
+function latestLabel(record: DocumentRecord | undefined, available: boolean) {
+  if (!record) return "尚未建索引";
+  if (record.latest.status !== "READY") return statusLabel[record.latest.status];
+  if (!record.active) return "索引已移除";
+  if (!available) return "已发布，当前不可检索";
+  return record.requires_rebuild ? "需重建" : statusLabel.READY;
+}
+
 export default function DocumentPanel({
   threadId,
   files,
@@ -29,6 +37,7 @@ export default function DocumentPanel({
   const [pending, setPending] = useState(false);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -63,6 +72,7 @@ export default function DocumentPanel({
   async function updateIndex(action: () => Promise<unknown>) {
     setPending(true);
     setError("");
+    setNotice("");
     try {
       await action();
     } catch (reason) {
@@ -89,23 +99,22 @@ export default function DocumentPanel({
         <p>需要限定问答范围时，在消息中提供要检索的文档 ID。</p>
       )}
       {error && <output role="alert">{error}</output>}
+      {notice && <output role="status">{notice}</output>}
       <ul>
         {files.filter((file) =>
           file.kind === "UPLOAD" && documentMimes.has(file.mime)
         ).map((file) => {
           const record = documents.find((item) => item.file_id === file.id);
           const index = record?.latest;
-          const label = index?.status === "READY" && !record?.active
-            ? "索引已移除"
-            : index ? statusLabel[index.status] : "尚未建索引";
           return (
             <li key={file.id}>
               <strong>{file.display_name}</strong>
-              <span>{record?.requires_rebuild && index?.status === "READY" ? "需重建" : label}</span>
+              <span>{latestLabel(record, status?.available ?? false)}</span>
               {record?.active && (
                 <span>
                   {record.active.chunk_count} 个已发布片段
-                  {record.requires_rebuild ? "（需重建）" : index?.status === "FAILED" ? "（旧索引仍可用）" : ""}
+                  {record.requires_rebuild && "（需重建）"}
+                  {status?.available && !record.requires_rebuild && index?.status === "FAILED" && "（旧索引仍可用）"}
                 </span>
               )}
               {index?.status === "EMBEDDING" && <span>{index.chunk_count} 个待索引片段</span>}
@@ -115,8 +124,9 @@ export default function DocumentPanel({
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(record.id);
+                      setNotice(`已复制 ${file.display_name} 的文档 ID。`);
                     } catch {
-                      setError(`可手动复制文档 ID：${record.id}`);
+                      setNotice(`可手动复制文档 ID：${record.id}`);
                     }
                   }}
                 >
