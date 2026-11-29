@@ -1,3 +1,4 @@
+import RunFeedbackPanel from "./RunFeedbackPanel";
 import RunMemoryPanel from "./RunMemoryPanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
 import ResearchPanel from "./ResearchPanel";
@@ -73,7 +74,10 @@ export default function RunStatus({
         <p role="alert">工具循环已达到图递归保护上限；已有结果仍保留。</p>
       )}
       {["SUCCEEDED", "FAILED", "CANCELLED"].includes(run.status) && (
-        <RunMemoryPanel key={run.id} runId={run.id} />
+        <>
+          <RunMemoryPanel key={`memory-${run.id}`} runId={run.id} />
+          <RunFeedbackPanel key={`feedback-${run.id}`} runId={run.id} succeeded={run.status === "SUCCEEDED"} />
+        </>
       )}
       <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={planRevision} />
       <UsagePanel

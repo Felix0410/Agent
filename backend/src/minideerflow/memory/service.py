@@ -8,7 +8,13 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from minideerflow.memory.models import MemoryOperation, digest, normalized, suppressed_statement
+from minideerflow.memory.models import (
+    MemoryError,
+    MemoryOperation,
+    digest,
+    normalized,
+    suppressed_statement,
+)
 
 logger = logging.getLogger("minideerflow")
 MERGE = """Decide whether two durable declarations for the same validated slot are semantically
@@ -68,6 +74,7 @@ class MemoryService:
         self.extractor = extractor
         self.settings = settings
         self.index = index
+        self.learning = None
         self._writes = asyncio.Lock()
 
     async def process_run(self, run_id: str) -> bool:
@@ -150,6 +157,11 @@ class MemoryService:
 
     async def patch(self, memory_id, patch):
         async with self._writes:
+            records = await self.repository.active_entries(memory_id)
+            if records and records[0]["kind"] == "EXPERIENCE" and patch.content is not None:
+                raise MemoryError(
+                    "EXPERIENCE_EDIT_UNAVAILABLE", "Experience revisions require feedback", 409
+                )
             revision = await self.repository.patch(memory_id, patch)
             if self.settings.memory_enabled:
                 await self._index_entry(memory_id)
@@ -157,7 +169,10 @@ class MemoryService:
 
     async def forget(self, memory_id):
         async with self._writes:
-            await self.repository.forget(memory_id)
+            redact = self.learning.repository.redact_in_transaction if self.learning else None
+            versions = await self.repository.forget(memory_id, redact)
+            if self.learning:
+                self.learning.remove_files(versions)
             if self.index:
                 try:
                     await self.index.purge(memory_id)
@@ -245,7 +260,7 @@ class MemoryService:
     def status(self):
         return {
             "enabled": self.settings.memory_enabled,
-            "experience_enabled": False,
+            "experience_enabled": bool(self.learning and self.learning.enabled),
             "recall": ("available" if self.index else "degraded")
             if self.settings.memory_enabled
             else "disabled",

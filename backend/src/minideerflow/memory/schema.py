@@ -35,3 +35,32 @@ CREATE TABLE IF NOT EXISTS memory_run_recall (
     run_id TEXT PRIMARY KEY REFERENCES runs(id), status TEXT NOT NULL, refs_json TEXT NOT NULL
 );
 """
+
+LEARNING_SCHEMA = """
+CREATE TABLE IF NOT EXISTS run_feedback (
+    run_id TEXT PRIMARY KEY REFERENCES runs(id), revision INTEGER NOT NULL, rating TEXT NOT NULL,
+    comment TEXT, confirmed INTEGER NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS experience_skill_candidates (
+    id TEXT PRIMARY KEY, experience_id TEXT NOT NULL REFERENCES memory_entries(id),
+    experience_revision INTEGER NOT NULL, run_id TEXT NOT NULL REFERENCES runs(id),
+    feedback_revision INTEGER NOT NULL, name TEXT NOT NULL, target_version TEXT,
+    draft TEXT, state TEXT NOT NULL, created_at TEXT NOT NULL,
+    UNIQUE(run_id,feedback_revision)
+);
+CREATE TABLE IF NOT EXISTS learned_skills (
+    name TEXT PRIMARY KEY, active_version_id TEXT, status TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS learned_skill_versions (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL REFERENCES learned_skills(name),
+    candidate_id TEXT NOT NULL UNIQUE REFERENCES experience_skill_candidates(id),
+    experience_id TEXT NOT NULL REFERENCES memory_entries(id),
+    run_id TEXT NOT NULL REFERENCES runs(id), feedback_revision INTEGER NOT NULL,
+    description TEXT, required_tools TEXT, sha256 TEXT, status TEXT NOT NULL,
+    created_at TEXT NOT NULL, approved_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS learned_skill_uses (
+    run_id TEXT NOT NULL REFERENCES runs(id), skill_version_id TEXT NOT NULL REFERENCES learned_skill_versions(id),
+    loaded_at TEXT NOT NULL, PRIMARY KEY(run_id,skill_version_id)
+);
+"""

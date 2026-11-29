@@ -26,6 +26,8 @@ from minideerflow.knowledge.service import KnowledgeService
 from minideerflow.knowledge.vector_store import ChromaIndex
 from minideerflow.memory.extractor import MemoryExtractor
 from minideerflow.memory.index import MemoryIndex
+from minideerflow.memory.learning import LearningService
+from minideerflow.memory.learning_repository import LearningRepository
 from minideerflow.memory.repository import MemoryRepository
 from minideerflow.memory.service import MemoryService
 from minideerflow.memory.worker import MemoryWorker
@@ -40,6 +42,7 @@ from minideerflow.runtime.plan_service import PlanService
 from minideerflow.runtime.repository import RuntimeRepository
 from minideerflow.runtime.runner import RunService
 from minideerflow.runtime.task_registry import TaskRegistry
+from minideerflow.skills.learned import LearnedSkillStore
 from minideerflow.skills.loader import SkillCatalog
 from minideerflow.tools.knowledge_tools import register_knowledge_tools
 from minideerflow.tools.mcp_adapter import register_mcp_tools
@@ -180,6 +183,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         )
         app.state.memory = memory
         app.state.memory_worker = MemoryWorker(memory)
+        learned_root = settings.runtime_db_path.parent / "learned-skills"
+        learning = LearningService(
+            LearningRepository(database),
+            memory,
+            app.state.workspace,
+            app.state.skill_service,
+            LearnedSkillStore(learned_root, tool_registry),
+        )
+        learning.worker = app.state.memory_worker
+        memory.learning = learning
+        app.state.learning = learning
+        app.state.skill_service.learned = learning
         await app.state.memory_worker.start()
         stack.push_async_callback(app.state.memory_worker.shutdown)
         runner.memory_worker = app.state.memory_worker

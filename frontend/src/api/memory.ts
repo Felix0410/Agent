@@ -67,3 +67,60 @@ export function getRunMemory(runId: string) {
 export function reindexMemory() {
   return request<{ ready: number; dirty: number }>("/api/memory/reindex", {});
 }
+
+export type RunFeedback = { revision: number; rating: "POSITIVE" | "NEGATIVE"; confirmed: number; comment: string | null };
+export type Draft = {
+  title: string; when_to_use: string; steps: string[]; required_tools: string[];
+  verification: string; avoid: string;
+};
+export type SkillCandidate = {
+  id: string; name: string; state: string; run_id: string; feedback_revision: number;
+  comment: string | null; target_version: string | null; draft: Draft | null;
+};
+export type LearnedSkill = {
+  name: string; active_version_id: string | null; status: string;
+  versions: { id: string; run_id: string; status: string; uses: number; confirmed_uses: number }[];
+};
+
+export function getFeedback(runId: string) {
+  return request<RunFeedback | null>(`/api/runs/${encodeURIComponent(runId)}/feedback`);
+}
+
+export function sendFeedback(runId: string, data: { rating: RunFeedback["rating"]; comment: string | null; confirmed: boolean }) {
+  return request<RunFeedback>(`/api/runs/${encodeURIComponent(runId)}/feedback`, data);
+}
+
+export function listExperiences() {
+  return request<MemoryEntry[]>("/api/memory/experiences");
+}
+
+export function listSkillCandidates() {
+  return request<SkillCandidate[]>("/api/memory/skill-candidates");
+}
+
+export function listLearnedSkills() {
+  return request<LearnedSkill[]>("/api/memory/learned-skills");
+}
+
+async function learningAction(path: string, method = "POST", payload: object = {}) {
+  const response = await fetch(path, {
+    method,
+    ...(method !== "DELETE" && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+  });
+  if (!response.ok) {
+    const result = await response.json();
+    throw new Error(result.detail?.message ?? JSON.stringify(result.detail));
+  }
+}
+
+export function decideCandidate(id: string, action: "approve" | "reject") {
+  return learningAction(`/api/memory/skill-candidates/${encodeURIComponent(id)}/${action}`);
+}
+
+export function manageSkill(skill: LearnedSkill, action: "disable" | "delete" | "rollback", versionId?: string) {
+  const path = `/api/memory/learned-skills/${encodeURIComponent(skill.name)}`;
+  if (action === "delete") return learningAction(path, "DELETE");
+  return learningAction(`${path}/${action}`, "POST", {
+    version_id: versionId, expected_version_id: skill.active_version_id,
+  });
+}

@@ -14,4 +14,4 @@ async def tools(request: Request):
 @router.get("/skills")
 async def skills(request: Request):
     """真实元信息与脱敏警告，既不展示正文也不能安装。"""
-    return request.app.state.skill_service.catalog()
+    return await request.app.state.skill_service.available_catalog()

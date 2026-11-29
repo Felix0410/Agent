@@ -56,6 +56,7 @@ class SkillCatalog:
 
     def __init__(self, registry, root: Path = DEFAULT_ROOT):
         self.registry = registry
+        self.learned = None
         self.root = root
         self._entries: dict[str, _Entry] = {}
         self._warnings: list[dict] = []
@@ -232,3 +233,21 @@ class SkillCatalog:
             code = exc.code if isinstance(exc, SkillError) else "SKILL_UNSAFE_PATH"
             self._warn(name, code)
             raise SkillError(code) from None
+
+    async def available_for_run(self, policy):
+        """合并已发布且当前授权的 learned Skill 元数据。"""
+        public = self.list_skills(policy)
+        return public + (await self.learned.available(policy) if self.learned else [])
+
+    async def available_catalog(self):
+        """能力目录使用相同的只读列表，保留 public 警告。"""
+        policy = ToolPolicy(
+            "", "", self.registry.names, frozenset({"read", "write", "orchestrate"})
+        )
+        return await self.available_for_run(policy) + self._warnings
+
+    async def read_for_run(self, name, policy):
+        """public 使用已有读取，learned 在每次调用时复核 SQL 版本。"""
+        if name in self._entries or not self.learned or not name.startswith("learn-"):
+            return self.load_skill(name, policy)
+        return await self.learned.read(name, policy)

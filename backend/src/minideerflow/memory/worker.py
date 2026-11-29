@@ -22,6 +22,9 @@ class MemoryWorker:
         if self.service.settings.memory_enabled:
             self._task = asyncio.create_task(self._run(), name="memory-worker")
 
+    def wake(self):
+        self._wake.set()
+
     async def enqueue_run(self, run_id):
         if self._task and not self._closing:
             await self.repository.enqueue(run_id)
@@ -49,7 +52,12 @@ class MemoryWorker:
 
     async def _process(self, job):
         try:
-            changed = await self.service.process_run(job["run_id"])
+            if job["kind"] == "EXPERIENCE":
+                changed = self.service.learning and await self.service.learning.process(
+                    job["run_id"], job["event_version"]
+                )
+            else:
+                changed = await self.service.process_run(job["run_id"])
         except MemoryError as exc:
             await self.repository.finish_job(job["id"], "FAILED", exc.code)
         except TimeoutError:

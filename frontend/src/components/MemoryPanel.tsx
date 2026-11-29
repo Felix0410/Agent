@@ -1,3 +1,4 @@
+import ExperiencePanel from "./ExperiencePanel";
 import { useEffect, useState } from "react";
 import {
   forgetMemory, listMemories, listMemoryJobs, memoryStatus, patchMemory, reindexMemory, retryMemoryJob,
@@ -25,7 +26,11 @@ export default function MemoryPanel() {
     }
   }
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    void refresh();
+    window.addEventListener("memory-feedback-changed", refresh);
+    return () => window.removeEventListener("memory-feedback-changed", refresh);
+  }, []);
 
   async function update(action: () => Promise<unknown>) {
     try {
@@ -71,7 +76,7 @@ export default function MemoryPanel() {
                 <button onClick={() => setEditing(null)}>取消编辑</button>
               </>
             ) : (
-              <button onClick={() => setEditing({ entry, content: entry.content ?? "" })}>修改</button>
+              entry.kind !== "EXPERIENCE" && <button onClick={() => setEditing({ entry, content: entry.content ?? "" })}>修改</button>
             )}
             <button onClick={() => update(() => patchMemory(entry, { pinned: !entry.pinned }))}>
               {entry.pinned ? "取消置顶" : "置顶"}
@@ -90,6 +95,7 @@ export default function MemoryPanel() {
           </li>
         ))}
       </ul>
+      <ExperiencePanel enabled={status?.experience_enabled ?? false} />
       <h3>学习任务</h3>
       <ul>
         {jobs.map((job) => (

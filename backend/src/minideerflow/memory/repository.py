@@ -201,7 +201,7 @@ class MemoryRepository:
             raise MemoryError("MEMORY_NOT_FOUND", "Active memory not found", 404)
         return entry
 
-    async def forget(self, memory_id: str):
+    async def forget(self, memory_id: str, redact=None):
         """清空版本和来源正文，只保留审计标识与单向抑制键。"""
         async with self.database.transaction() as conn:
             old = await one(
@@ -210,7 +210,7 @@ class MemoryRepository:
             if not old:
                 raise MemoryError("MEMORY_NOT_FOUND", "Memory not found", 404)
             if old["status"] == "DELETED":
-                return
+                return await redact(conn, memory_id=memory_id) if redact else []
             now = utc_now_iso()
             source_runs = await rows(
                 conn,
@@ -243,6 +243,8 @@ class MemoryRepository:
                 content_hash=NULL,pinned=0,updated_at=?,index_status='DIRTY',index_profile=NULL WHERE id=?""",
                 (now, memory_id),
             )
+
+            return await redact(conn, memory_id=memory_id) if redact else []
 
     async def enqueue(self, run_id, kind="DECLARATION", version=0):
         now = utc_now_iso()
@@ -292,7 +294,10 @@ class MemoryRepository:
         async with self.database.transaction() as conn:
             result = await conn.execute(
                 """UPDATE memory_jobs SET status='PENDING',error_code=NULL,updated_at=?
-                WHERE id=? AND status='FAILED' AND NOT EXISTS (
+                WHERE id=? AND status='FAILED' AND (
+                    kind='DECLARATION' OR EXISTS (SELECT 1 FROM run_feedback f
+                    WHERE f.run_id=memory_jobs.run_id AND f.revision=memory_jobs.event_version
+                    AND f.rating='POSITIVE' AND f.confirmed=1)) AND NOT EXISTS (
                     SELECT 1 FROM memory_sources AS s JOIN memory_entries AS e ON e.id=s.memory_id
                     WHERE s.run_id=memory_jobs.run_id AND e.status='DELETED'
                 )""",

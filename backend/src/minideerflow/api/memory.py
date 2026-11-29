@@ -3,9 +3,12 @@
 from typing import Literal
 
 from fastapi import APIRouter, Query, Request, Response
+from pydantic import BaseModel, ConfigDict
 
 from minideerflow.api.files import workspace_http_error
+from minideerflow.memory.experience import FeedbackInput
 from minideerflow.memory.models import Kind, MemoryError, MemoryPatch
+from minideerflow.runtime.repository import RepositoryError
 
 router = APIRouter(prefix="/api/memory")
 
@@ -74,10 +77,91 @@ run_router = APIRouter()
 
 @run_router.get("/api/runs/{run_id}/memory")
 async def run_memory(run_id: str, request: Request):
-    from minideerflow.runtime.repository import RepositoryError
-
     try:
         await request.app.state.repository.get_run(run_id)
     except RepositoryError:
         raise workspace_http_error(MemoryError("RUN_NOT_FOUND", "Run not found", 404)) from None
     return await request.app.state.memory.repository.read_recall(run_id)
+
+
+@run_router.get("/api/runs/{run_id}/feedback")
+async def get_feedback(run_id: str, request: Request):
+    try:
+        await request.app.state.repository.get_run(run_id)
+    except RepositoryError:
+        raise workspace_http_error(MemoryError("RUN_NOT_FOUND", "Run not found", 404)) from None
+    return await request.app.state.learning.repository.feedback(run_id)
+
+
+@run_router.post("/api/runs/{run_id}/feedback")
+@run_router.put("/api/runs/{run_id}/feedback")
+async def put_feedback(run_id: str, data: FeedbackInput, request: Request):
+    try:
+        run = await request.app.state.repository.get_run(run_id)
+        return await request.app.state.learning.feedback(run, data)
+    except RepositoryError:
+        raise workspace_http_error(MemoryError("RUN_NOT_FOUND", "Run not found", 404)) from None
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+
+
+@router.get("/experiences")
+async def experiences(request: Request):
+    return await request.app.state.memory.repository.list_entries(kind="EXPERIENCE")
+
+
+@router.get("/skill-candidates")
+async def skill_candidates(request: Request):
+    return await request.app.state.learning.repository.candidates()
+
+
+@router.post("/skill-candidates/{candidate_id}/approve")
+async def approve(candidate_id: str, request: Request):
+    try:
+        return {"version_id": await request.app.state.learning.approve(candidate_id)}
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+
+
+@router.post("/skill-candidates/{candidate_id}/reject", status_code=204)
+async def reject(candidate_id: str, request: Request):
+    try:
+        await request.app.state.learning.repository.reject(candidate_id)
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+    return Response(status_code=204)
+
+
+@router.get("/learned-skills")
+async def learned_skills(request: Request):
+    return await request.app.state.learning.repository.skills()
+
+
+class Rollback(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version_id: str
+    expected_version_id: str | None
+
+
+@router.post("/learned-skills/{name}/rollback", status_code=204)
+async def rollback(name: str, data: Rollback, request: Request):
+    try:
+        await request.app.state.learning.rollback(name, data.version_id, data.expected_version_id)
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+    return Response(status_code=204)
+
+
+@router.post("/learned-skills/{name}/disable", status_code=204)
+async def disable(name: str, request: Request):
+    try:
+        await request.app.state.learning.disable(name)
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+    return Response(status_code=204)
+
+
+@router.delete("/learned-skills/{name}", status_code=204)
+async def delete_learned(name: str, request: Request):
+    await request.app.state.learning.redact(name=name)
+    return Response(status_code=204)
