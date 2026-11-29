@@ -21,6 +21,9 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    knowledge_enabled: bool = False
+    knowledge_max_pages: int = Field(default=100, ge=1, le=100)
+    knowledge_max_chunks: int = Field(default=2000, ge=1, le=2000)
     tavily_api_key: SecretStr | None = None
     mcp_config_path: Path | None = None
     model_name: str | None = None

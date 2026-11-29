@@ -495,3 +495,13 @@ SUMMARIZATION_TRIM_TOKENS=4000
 更新代码/`.env`后重启你的后端，PyCharm使用`backend/.venv/bin/python`、入口`backend/src/minideerflow/main.py`，工作目录`backend`。验证进程结束后8000端口保持空闲，避免重复启动冲突。原SQLite/Checkpoint未清理；旧FAILED Run不自动重放写操作。UsagePanel显示真实调用、Provider Token、摘要次数/设置/消息数变化，历史字节诊断明确标注为历史，不展示新Run“最大字节额度”。
 
 本轮局部326项回归通过，Ruff/format、uv锁检查、前端build通过。Fake+MockTransport以同一实际Thread连续15问（首问复杂研究，混合追问/计算/Skill/再次研究），第二问首次模型调用前已摘要；应用重开后第16问成功。浏览器跨进程重启与真实模型合成材料Smoke证据见独立进度，分别标注Fake/Provider，不将合成来源当作真实公网。真实Tavily公网、模型窗口规格、人工审核、PyCharm GUI及其它OS仍未验证。
+
+## P08 文档解析
+
+在 `backend` 运行 `uv sync --locked --group dev` 安装锁版依赖。在根 `.env` 设置
+`KNOWLEDGE_ENABLED=true` 并重启后端，即可在当前会话上传 PDF、Markdown 或 TXT。
+在会话文件区点击「解析预览（未向量化）」查看解析状态和片段数。
+
+PDF 只处理文字层，关闭 OCR 和表格结构抽取。Docling 首次解析需要下载公开布局模型；
+资源不可用时预览会返回 `PARSER_UNAVAILABLE`。预览可用后可离线复用本机模型缓存。
+局部验证命令见 [P08 进度](docs/progress/P08.md)。

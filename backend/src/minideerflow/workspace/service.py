@@ -111,6 +111,19 @@ class WorkspaceService:
                 logger.error("Workspace read cancelled during cleanup")
             raise
 
+    async def read_document_bytes(self, thread_id: str, file_id: str) -> tuple[FileRecord, bytes]:
+        """仅允许读取当前 Thread 已登记上传的文档，复用磁盘大小和 SHA 校验。"""
+        record = await self.repository.get_file_for_thread(thread_id, file_id)
+        if record.kind != FileKind.UPLOAD or record.mime not in {
+            "application/pdf",
+            "text/markdown",
+            "text/plain",
+        }:
+            raise WorkspaceError(
+                "UNSUPPORTED_FILE_TYPE", "Expected an uploaded PDF, MD or TXT", 422
+            )
+        return record, await self._read_registered(record)
+
     async def read_text(self, thread_id: str, file_id: str) -> str:
         """读取指定Thread下的指定文件的文本内容。"""
         from minideerflow.workspace.models import READ_LIMIT

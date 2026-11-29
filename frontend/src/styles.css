@@ -114,3 +114,10 @@ article {
 [aria-label="会话文件"] button { margin-right: 8px; }
 
 .research-markdown { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.document-panel li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

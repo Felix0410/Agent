@@ -112,6 +112,29 @@ CREATE TABLE IF NOT EXISTS research_reports (
  created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS knowledge_documents (
+    id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES threads(id),
+    file_id TEXT NOT NULL UNIQUE REFERENCES files(id),
+    content_sha256 TEXT NOT NULL, active_version_id TEXT REFERENCES knowledge_index_versions(id),
+    latest_version_id TEXT REFERENCES knowledge_index_versions(id)
+);
+CREATE INDEX IF NOT EXISTS ix_knowledge_documents_thread ON knowledge_documents(thread_id);
+CREATE TABLE IF NOT EXISTS knowledge_index_versions (
+    id TEXT PRIMARY KEY, document_id TEXT NOT NULL REFERENCES knowledge_documents(id),
+    parser_version TEXT, chunker_version TEXT NOT NULL, embedding_profile TEXT,
+    status TEXT NOT NULL CHECK(status IN ('PARSING','PARSED','EMBEDDING','READY','FAILED')),
+    error_code TEXT, chunk_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL, finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_knowledge_versions_document ON knowledge_index_versions(document_id);
+CREATE TABLE IF NOT EXISTS knowledge_chunks (
+    id TEXT PRIMARY KEY, document_id TEXT NOT NULL REFERENCES knowledge_documents(id),
+    version_id TEXT NOT NULL REFERENCES knowledge_index_versions(id),
+    ordinal INTEGER NOT NULL, source_text TEXT NOT NULL, section TEXT, page_numbers TEXT,
+    source_ref TEXT NOT NULL, source_offsets TEXT NOT NULL, line_range TEXT,
+    UNIQUE(version_id, ordinal)
+);
+
 """
 
 

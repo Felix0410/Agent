@@ -9,11 +9,14 @@ from fastapi import FastAPI
 from minideerflow.api.capabilities import router as capabilities_router
 from minideerflow.api.demo import router
 from minideerflow.api.files import router as files_router
+from minideerflow.api.knowledge import router as knowledge_router
 from minideerflow.api.research import router as research_router
 from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
 from minideerflow.api.threads import router as threads_router
 from minideerflow.config import get_settings
+from minideerflow.knowledge.repository import KnowledgeRepository
+from minideerflow.knowledge.service import KnowledgeService
 from minideerflow.research.provider import TavilyProvider
 from minideerflow.research.repository import ResearchRepository
 from minideerflow.research.service import ResearchService
@@ -62,6 +65,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         storage.open()
         stack.callback(storage.close)
         app.state.workspace = WorkspaceService(WorkspaceRepository(database), storage)
+        knowledge_repository = KnowledgeRepository(database)
+        await knowledge_repository.reconcile_orphans()
+        app.state.knowledge = KnowledgeService(knowledge_repository, app.state.workspace, settings)
+        stack.push_async_callback(app.state.knowledge.shutdown)
         # 7. 初始化事件总线
         events = EventBus()
         events.start()
@@ -121,6 +128,7 @@ def create_app() -> FastAPI:
     app.include_router(tasks_router)
     app.include_router(capabilities_router)
     app.include_router(research_router)
+    app.include_router(knowledge_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

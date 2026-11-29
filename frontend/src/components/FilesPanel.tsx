@@ -1,3 +1,4 @@
+import DocumentPanel from "./DocumentPanel";
 import { useEffect, useRef, useState } from "react";
 import {
   listFiles,
@@ -92,7 +93,7 @@ export default function FilesPanel({
       <h2>会话文件</h2>
       <p>
         文本
-        txt/md/csv/json：UTF-8，最多2MiB。PDF最多10MiB，仅存储，暂不解析。每会话50项、30MiB。
+        txt/md/csv/json：UTF-8，最多2MiB。PDF最多10MiB。每会话50项、30MiB。
       </p>
       <label>
         选择上传文件
@@ -118,13 +119,11 @@ export default function FilesPanel({
             <strong>{file.display_name}</strong> ·{" "}
             {file.kind === "UPLOAD" ? "上传" : "产物"} · {file.size_bytes} bytes
             · {file.mime}
-            {file.mime === "application/pdf" && (
-              <span>（仅存储，暂不解析）</span>
-            )}
             <p className="thread-id">文件ID：{file.id}</p>
           </li>
         ))}
       </ul>
+      <DocumentPanel key={threadId} threadId={threadId} files={files} />
       <h3>实际产物</h3>
       {!loading && artifacts.length === 0 && <p>当前会话没有已登记产物。</p>}
       <ul>
