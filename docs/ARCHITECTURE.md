@@ -49,10 +49,14 @@ Mini DeerFlow 是面向单用户、本地/自托管的通用任务型 Agent，�
 ### 2.4 跨会话记忆与反馈驱动经验学习（P09 设计待实施）
 
 - 分层：工作记忆（P07 Checkpoint/原生摘要）、长期陈述记忆（用户偏好、事实、目标、纠正）、任务经验（真实 Run 与反馈）、程序性记忆（用户批准的 learned SKILL.md）。
-- 用户明确启用后，从新 Run 终态读取最少必要用户陈述，异步提取和去重/冲突更新，SQLite 为真相源，复用 P08 Embedding/Chroma 的独立 memory collection；新 Thread 在运行入口召回相关有效版本，不跨 Thread 复用文档或旧证据 ID。当前指令优先，失败降级为正常聊天。
+- 用户明确启用后，从新 Run 终态读取最少必要用户陈述，异步提取和去重/冲突更新，SQLite 为真相源，复用 P08 Embedding/Chroma 的独立 memory collection；新 Thread 在运行入口召回相关有效版本；记忆本身不授权跨 Thread 文档或旧证据 ID。当前指令优先，失败降级为正常聊天。
 - 任务反馈结合服务器核验的执行记录形成经验与 Skill 草稿；人工批准后由现有 SkillCatalog 发现并按需读取，后续实际复用和反馈生成修订候选。不能通过 Skill 扩权、执行脚本或重放旧副作用。保留公开 Skill 与现有 ToolGuard。
 - 本能力参考 DeerFlow v2.0.0 memory/skill evolution 和 Hermes Agent 陈述性/程序性记忆，最小适配本地单用户架构。不是模型训练，不保证自动判定任意任务质量；默认关闭，真实验收在 P09。
-- 详见 [P09 任务合同](tasks/P09-ABCD.md)，原最终交付顺延 P10。
+- 详见 [P09 任务合同](tasks/P09-ABCD.md)，原最终交付现顺延 P12。
+
+### 2.5 P10 检索增强（设计待实施）
+
+保留 Docling、Chroma、本地 Qwen3 Embedding/Rerank，增加 SQLite FTS5 词法召回与 RRF 融合，返回真实评分及故障降级状态；在现有 Lead/Research Child 的工具循环内自主改写、拆分、评估证据、补查，不建立第二套 Agent 图。用户显式将已索引文档加入命名知识库并关联当前 Thread 后可跨会话检索；只共享索引可见性，不复制文件或放宽 Workspace 权限，历史证据版本保留。真实收益待 P10 固定金标验证。详见 [P10 任务合同](tasks/P10-ABCD.md)。P11 可靠性/HITL/失败经验仅预案，最终交付 P12。
 
 ## 3. 最终技术架构（固定）
 
@@ -67,7 +71,7 @@ Mini DeerFlow 是面向单用户、本地/自托管的通用任务型 Agent，�
 | Persistence | SQLite + LangGraph SQLite Checkpointer | 多轮图状态、Thread/Run 元数据 |
 | File | 本地 Workspace + Artifact Registry | 上传、受控读写、产物与下载 |
 | Research | Web Search/Fetch 工具 + Research Skill | 真实来源收集、核验与报告生成 |
-| Knowledge | Docling + Embedding + Chroma | 文档解析、分块、索引和检索 |
+| Knowledge | Docling + Embedding + Chroma + Qwen3 Rerank；FTS5/RRF（P10 设计） | 文档解析、混合检索、证据评估与持久知识库 |
 | Memory / Learning | SQLite + 独立 Chroma collection + 现有 SKILL.md | 跨会话记忆、反馈经验与已批准技能版本（P09 设计） |
 | Quality | pytest、ruff、固定任务集 | 局部自动化测试、业务评测 |
 | Delivery | 本地启动；最终 Docker Compose | 单机可复现运行 |
