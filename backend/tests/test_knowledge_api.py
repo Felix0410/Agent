@@ -25,10 +25,9 @@ def wait_document(client, thread_id, status):
     raise AssertionError("Timed out waiting for document")
 
 
-def test_preview_scope_and_duplicate(monkeypatch):
+def test_index_scope_and_duplicate(monkeypatch, fake_embeddings):
     from minideerflow.knowledge import service
 
-    monkeypatch.setenv("KNOWLEDGE_ENABLED", "true")
     started, resume = Event(), Event()
     original = service.parse_document
 
@@ -51,21 +50,20 @@ def test_preview_scope_and_duplicate(monkeypatch):
             assert client.get(f"/api/threads/{other}/documents").json() == []
         finally:
             resume.set()
-        record = wait_document(client, thread, "PARSED")
+        record = wait_document(client, thread, "READY")
         assert record["latest"]["chunk_count"] == 1
-        assert record["active_version_id"] is None
+        assert record["active_version_id"] == record["latest"]["id"]
 
 
 def test_disabled(monkeypatch):
     with TestClient(create_app()) as client:
-        assert client.get("/api/knowledge/status").json() == {"enabled": False}
+        assert client.get("/api/knowledge/status").json()["enabled"] is False
         thread = client.post("/api/threads", json={}).json()["id"]
         file_id = upload_document(client, thread)
         assert client.post(f"/api/threads/{thread}/documents/{file_id}/index").status_code == 503
 
 
-def test_tampered_upload_and_invalid_id(monkeypatch, tmp_path):
-    monkeypatch.setenv("KNOWLEDGE_ENABLED", "true")
+def test_tampered_upload_and_invalid_id(fake_embeddings, tmp_path):
     with TestClient(create_app()) as client:
         thread = client.post("/api/threads", json={}).json()["id"]
         file_id = upload_document(client, thread, b"intact", "data.txt")
@@ -78,10 +76,9 @@ def test_tampered_upload_and_invalid_id(monkeypatch, tmp_path):
         assert record["latest"]["error_code"] == "INVALID_FILE_CONTENT"
 
 
-def test_shutdown_waits_for_parser(monkeypatch):
+def test_shutdown_waits_for_parser(monkeypatch, fake_embeddings):
     from minideerflow.knowledge import service
 
-    monkeypatch.setenv("KNOWLEDGE_ENABLED", "true")
     started, resume, finished = Event(), Event(), Event()
     original = service.parse_document
 
@@ -101,4 +98,20 @@ def test_shutdown_waits_for_parser(monkeypatch):
         Timer(0.15, resume.set).start()
     assert finished.is_set()
     with TestClient(create_app()) as client:
-        wait_document(client, thread, "PARSED")
+        wait_document(client, thread, "READY")
+
+
+def test_missing_embedding_configuration(monkeypatch):
+    monkeypatch.setenv("KNOWLEDGE_ENABLED", "true")
+    with TestClient(create_app()) as client:
+        assert client.get("/health").status_code == 200
+        assert client.get("/api/knowledge/status").json() == {
+            "enabled": True,
+            "configured": False,
+            "available": False,
+            "model": None,
+            "error_code": "EMBEDDING_NOT_CONFIGURED",
+        }
+        thread = client.post("/api/threads", json={}).json()["id"]
+        file = upload_document(client, thread)
+        assert client.post(f"/api/threads/{thread}/documents/{file}/index").status_code == 503

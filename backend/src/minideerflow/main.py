@@ -1,5 +1,6 @@
 """FastAPI 应用与 SQLite 资源生命周期；保留 P01 调试入口。"""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -15,8 +16,10 @@ from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
 from minideerflow.api.threads import router as threads_router
 from minideerflow.config import get_settings
+from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
 from minideerflow.knowledge.repository import KnowledgeRepository
 from minideerflow.knowledge.service import KnowledgeService
+from minideerflow.knowledge.vector_store import ChromaIndex
 from minideerflow.research.provider import TavilyProvider
 from minideerflow.research.repository import ResearchRepository
 from minideerflow.research.service import ResearchService
@@ -67,7 +70,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.workspace = WorkspaceService(WorkspaceRepository(database), storage)
         knowledge_repository = KnowledgeRepository(database)
         await knowledge_repository.reconcile_orphans()
-        app.state.knowledge = KnowledgeService(knowledge_repository, app.state.workspace, settings)
+        embedding = index = None
+        if settings.knowledge_enabled and embedding_configured(settings):
+            try:
+                path = settings.knowledge_chroma_path or settings.runtime_db_path.parent / "chroma"
+                if path.resolve().is_relative_to(settings.workspace_root_path.resolve()):
+                    raise ValueError("Chroma cannot be stored inside the workspace")
+                embedding = EmbeddingProvider(settings)
+                index = await asyncio.to_thread(ChromaIndex, path)
+            except Exception:  # noqa: BLE001 - 知识依赖失败时保持既有功能可用。
+                logging.getLogger("minideerflow").error("Knowledge initialization failed")
+        app.state.knowledge = KnowledgeService(
+            knowledge_repository, app.state.workspace, settings, embedding, index
+        )
         stack.push_async_callback(app.state.knowledge.shutdown)
         # 7. 初始化事件总线
         events = EventBus()

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import {
+  dropDocumentIndex,
   getKnowledgeStatus,
   listDocuments,
   startDocumentIndex,
 } from "../api/knowledge";
-import type { DocumentRecord } from "../api/knowledge";
+import type { DocumentRecord, KnowledgeStatus } from "../api/knowledge";
 import type { FileRecord } from "../api/files";
 
 const documentMimes = new Set(["application/pdf", "text/markdown", "text/plain"]);
@@ -24,7 +25,7 @@ export default function DocumentPanel({
   files: FileRecord[];
 }) {
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
-  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<KnowledgeStatus | null>(null);
   const [pending, setPending] = useState(false);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -40,7 +41,7 @@ export default function DocumentPanel({
           listDocuments(threadId),
         ]);
         if (!active) return;
-        setEnabled(status.enabled);
+        setStatus(status);
         setDocuments(records);
         if (records.some(({ latest }) =>
           latest.status === "PARSING" || latest.status === "EMBEDDING"
@@ -59,11 +60,11 @@ export default function DocumentPanel({
     };
   }, [threadId, revision]);
 
-  async function processFile(fileId: string) {
+  async function updateIndex(action: () => Promise<unknown>) {
     setPending(true);
     setError("");
     try {
-      await startDocumentIndex(threadId, fileId);
+      await action();
     } catch (reason) {
       setError(String(reason));
     } finally {
@@ -78,22 +79,48 @@ export default function DocumentPanel({
   return (
     <section className="document-panel" aria-label="文档处理">
       <h3>文档处理</h3>
-      {enabled === false && <p>文档处理未启用。</p>}
+      {status && !status.enabled && <p>文档处理未启用。</p>}
+      {status?.enabled && !status.configured && <p>Embedding 未配置。</p>}
+      {status?.enabled && status.configured && !status.available && <p>索引服务不可用。</p>}
+      {status?.available && (
+        <p>建立或重建索引会将文档片段发送给已配置的 Embedding 服务（{status.model}）。</p>
+      )}
       {error && <output role="alert">{error}</output>}
       <ul>
         {files.filter((file) =>
           file.kind === "UPLOAD" && documentMimes.has(file.mime)
         ).map((file) => {
-          const index = documents.find((record) => record.file_id === file.id)?.latest;
+          const record = documents.find((item) => item.file_id === file.id);
+          const index = record?.latest;
+          const label = index?.status === "READY" && !record?.active
+            ? "索引已移除"
+            : index ? statusLabel[index.status] : "尚未建索引";
           return (
             <li key={file.id}>
               <strong>{file.display_name}</strong>
-              <span>{index ? statusLabel[index.status] : "尚未处理"}</span>
-              {index?.status === "PARSED" && <span>{index.chunk_count} 个片段</span>}
+              <span>{record?.requires_rebuild && index?.status === "READY" ? "需重建" : label}</span>
+              {record?.active && (
+                <span>
+                  {record.active.chunk_count} 个已发布片段
+                  {record.requires_rebuild ? "（需重建）" : index?.status === "FAILED" ? "（旧索引仍可用）" : ""}
+                </span>
+              )}
+              {index?.status === "EMBEDDING" && <span>{index.chunk_count} 个待索引片段</span>}
               {index?.error_code && <span>{index.error_code}</span>}
-              <button disabled={!enabled || pending || processing} onClick={() => processFile(file.id)}>
-                解析预览（未向量化）
+              <button
+                disabled={!status?.available || pending || processing}
+                onClick={() => updateIndex(() => startDocumentIndex(threadId, file.id))}
+              >
+                {record?.active ? "重新索引" : "建立索引"}
               </button>
+              {record?.active && (
+                <button
+                  disabled={pending || processing}
+                  onClick={() => updateIndex(() => dropDocumentIndex(threadId, record.id))}
+                >
+                  移除索引
+                </button>
+              )}
             </li>
           );
         })}

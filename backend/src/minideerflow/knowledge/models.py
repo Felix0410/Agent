@@ -63,4 +63,25 @@ class DocumentRecord(BaseModel):
     filename: str
     content_sha256: str
     active_version_id: str | None
+    active: IndexVersion | None = None
+    requires_rebuild: bool = False
     latest: IndexVersion
+
+
+class VectorHit(BaseModel):
+    chunk_id: str
+    distance: float
+
+
+class KnowledgeHit(BaseModel):
+    chunk: ChunkRecord
+    filename: str
+    distance: float
+
+
+class KnowledgeStatus(BaseModel):
+    enabled: bool
+    configured: bool
+    available: bool
+    model: str | None
+    error_code: str | None = None

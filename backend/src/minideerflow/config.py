@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     knowledge_enabled: bool = False
+    knowledge_chroma_path: Path | None = None
+    embedding_model: str | None = None
+    embedding_api_key: SecretStr | None = None
+    embedding_base_url: str | None = None
+    embedding_batch_size: int = Field(default=16, ge=1, le=64)
+    embedding_timeout_seconds: float = Field(default=30, gt=0, le=120)
     knowledge_max_pages: int = Field(default=100, ge=1, le=100)
     knowledge_max_chunks: int = Field(default=2000, ge=1, le=2000)
     tavily_api_key: SecretStr | None = None
@@ -68,6 +74,12 @@ class Settings(BaseSettings):
         if not path.is_absolute():
             path = Path(__file__).resolve().parents[2] / path
         return path.resolve()
+
+    @field_validator("knowledge_chroma_path", mode="before")
+    @classmethod
+    def chroma_path(cls, value: str | Path | None) -> Path | None:
+        """默认使用业务库同级的 Chroma 目录，独立于 Workspace。"""
+        return cls.resolve_database_path(value) if value else None
 
     @model_validator(mode="after")
     def separate_database_files(self) -> "Settings":

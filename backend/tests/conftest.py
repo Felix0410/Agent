@@ -21,3 +21,34 @@ def isolated_runtime_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     yield
     # 2. 防止 Settings 缓存把临时路径或测试密钥带到下一个测试。
     get_settings.cache_clear()
+
+
+class DeterministicEmbedding:
+    """仅用于流程与隔离测试，固定向量不代表语义模型。"""
+
+    profile_key = "fake-embedding"
+    batch_size = 1
+    dimension = 2
+
+    def profile(self, dim):
+        return f"{self.profile_key}-{dim}"
+
+    def vector(self, text):
+        a, b = (1.0, 0.0) if "compass" in text.lower() else (0.0, 1.0)
+        return [a, b] + [0.0] * (self.dimension - 2)
+
+    async def embed_documents(self, texts):
+        return [self.vector(text) for text in texts]
+
+    async def embed_query(self, text):
+        return self.vector(text)
+
+
+@pytest.fixture
+def fake_embeddings(monkeypatch):
+    provider = DeterministicEmbedding()
+    monkeypatch.setenv("KNOWLEDGE_ENABLED", "true")
+    monkeypatch.setenv("EMBEDDING_MODEL", "synthetic")
+    monkeypatch.setenv("EMBEDDING_API_KEY", "synthetic")
+    monkeypatch.setattr("minideerflow.main.EmbeddingProvider", lambda _: provider)
+    return provider
