@@ -516,3 +516,15 @@ PDF 只处理文字层，关闭 OCR 和表格结构抽取。Docling 首次解析
 ChatModel，可在 `backend` 运行 `uv run --locked python examples/knowledge_eval.py`。
 评估使用临时库和工作区，只提交合成样本文本，逐题报告 Recall@5、查询耗时和引用有效率，
 并输出引用片段供人工复核。缺少配置时输出 `NOT_RUN_EXTERNAL_DEPENDENCY`。
+
+### 本地 oMLX 重排
+
+根 `.env` 的 `RERANK_MODEL=Qwen3-Reranker-0.6B-4bit` 会启用重排。它使用同一
+`EMBEDDING_BASE_URL` 和认证，地址必须是显式配置的回环地址（例如
+`http://127.0.0.1:8000/v1`）。有至少两个候选时，先在会话范围内从 Chroma 召回最多
+20 个片段，再由 oMLX 重排并取所需的前 1–5 个。重排只在查询时发生，现有索引可直接使用。
+留空 `RERANK_MODEL` 时沿用余弦距离排序。启用后若重排调用失败，工具报告错误。
+
+若 oMLX 已监听 8000，可在根 `.env` 设置 `MINIDEERFLOW_PORT=8001`，再启动
+`backend/src/minideerflow/main.py` 和 Vite。两个入口读取相同的端口配置。用 Uvicorn
+模块命令时，可显式指定 `--port 8001`。

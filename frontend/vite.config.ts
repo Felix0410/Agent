@@ -1,14 +1,17 @@
-import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, loadEnv } from 'vite';
 
-// 本地开发时将健康检查和 API 请求转发给 FastAPI，避免在浏览器中保存密钥。
-export default defineConfig({
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    strictPort: true,
-    proxy: {
-      '/health': 'http://127.0.0.1:8000',
-      '/api': 'http://127.0.0.1:8000',
+// 与 PyCharm 直接运行入口共用根目录的端口配置，代理保持在本机。
+export default defineConfig(({ mode }) => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const { MINIDEERFLOW_PORT } = loadEnv(mode, root, 'MINIDEERFLOW_PORT');
+  const backend = `http://127.0.0.1:${MINIDEERFLOW_PORT || '8000'}`;
+  return {
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+      strictPort: true,
+      proxy: { '/health': backend, '/api': backend },
     },
-  },
+  };
 });

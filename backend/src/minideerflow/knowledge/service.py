@@ -19,6 +19,7 @@ from minideerflow.knowledge.models import (
 )
 from minideerflow.knowledge.parser import parse_document
 from minideerflow.knowledge.repository import KnowledgeRepository
+from minideerflow.knowledge.reranker import RERANK_CANDIDATES, RerankProvider
 from minideerflow.knowledge.vector_store import ChromaIndex
 from minideerflow.workspace.models import FileKind, WorkspaceError
 from minideerflow.workspace.service import WorkspaceService
@@ -35,12 +36,14 @@ class KnowledgeService:
         settings: Settings,
         embedding: EmbeddingProvider | None = None,
         index: ChromaIndex | None = None,
+        reranker: RerankProvider | None = None,
     ) -> None:
         self.repository = repository
         self.workspace = workspace
         self.settings = settings
         self.embedding = embedding
         self.index = index
+        self.reranker = reranker
         self._profile: str | None = None
         self._lock = asyncio.Lock()
         self._task: asyncio.Task[None] | None = None
@@ -60,6 +63,8 @@ class KnowledgeService:
             available=available,
             model=self.settings.embedding_model if configured else None,
             error_code=error,
+            rerank_model=(self.settings.rerank_model or "").strip() or None,
+            rerank_available=available and self.reranker is not None,
         )
 
     def _require_index(self) -> tuple[EmbeddingProvider, ChromaIndex]:
@@ -219,6 +224,10 @@ class KnowledgeService:
         scope = await self._active_scope(thread_id, document_ids, embedding)
         if not scope:
             return []
+        if (self.settings.rerank_model or "").strip() and self.reranker is None:
+            raise KnowledgeError(
+                "RERANK_UNAVAILABLE", "Local reranker configuration is invalid", 503
+            )
         vector = await embedding.embed_query(query)
         profile = embedding.profile(len(vector))
         self._profile = profile
@@ -230,13 +239,30 @@ class KnowledgeService:
                 raise KnowledgeError(
                     "INDEX_REBUILD_REQUIRED", "Index must be rebuilt for this embedding", 409
                 )
-            hits = await index.search(profile, thread_id, version_ids, vector, top_k)
+            candidates = RERANK_CANDIDATES if self.reranker else top_k
+            hits = await index.search(profile, thread_id, version_ids, vector, candidates)
             resolved = await self.repository.resolve_hits(thread_id, version_ids, hits)
-            if context and resolved:
-                if context.budget_tracker:
-                    await context.budget_tracker.check()
-                return await self.repository.record_hits(context.run_id, thread_id, resolved)
-            return resolved
+            if self.reranker is None or len(resolved) < 2:
+                return await self._finalize_search(context, resolved)
+
+        # 3. 重排 I/O 不占用索引锁，返回后再次确认发布版本再截取 top_k 和登记证据。
+        if context and context.budget_tracker:
+            await context.budget_tracker.check()
+        reranked = await self.reranker.rank(query, resolved)
+        async with self._lock:
+            active = await self._active_scope(thread_id, document_ids, embedding)
+            current = {version.id for version in active if version.embedding_profile == profile}
+            selected = [hit for hit in reranked if hit.chunk.version_id in current][:top_k]
+            return await self._finalize_search(context, selected)
+
+    async def _finalize_search(
+        self, context: AgentRunContext | ChildContext | None, hits: list[KnowledgeHit]
+    ) -> list[KnowledgeHit]:
+        if context is None or not hits:
+            return hits
+        if context.budget_tracker:
+            await context.budget_tracker.check()
+        return await self.repository.record_hits(context.run_id, context.thread_id, hits)
 
     async def search(
         self,

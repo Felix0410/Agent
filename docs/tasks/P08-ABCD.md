@@ -74,3 +74,10 @@ C 验收：真实 LangChain ToolRuntime + Fake ChatModel + 真 Chroma + Fake emb
 ## 7. 停止条件 / Codex 不得自行设计的事项
 
 真实 Docling 兼容性/安装无法解决、依赖冲突需要升级已有 Agent 框架、文件路径越权/跨 Thread 检索、索引半写却标 READY、错误 profile 混查、模型伪造 ID 可被当有效引用、旧历史证据无法读取、Child 获得写权限、取消/超时/原生摘要回归失败：STOP，给出最小复现和 SHA，不绕过检查。只改必要文件，中文注释说明机制与边界。先确保真实文件解析及真实向量检索可用，不因没有 Embedding key 随意部署另一家服务。阶段任务严格 A→B→C→D，不能额外添加 Redis/MQ/新状态机/高级 RAG/自研预算门禁。
+
+## 8. D 后补充 · 本地 oMLX 重排
+
+2026-11-29 用户明确增加本地 Qwen3-Reranker-0.6B-4bit。该补充只扩展查询排序，
+继续沿用现有 Agent、ToolGuard、索引和引用机制。在当前范围中从 Chroma 召回最多 20 个
+候选，由同址本地 oMLX 的 `/v1/rerank` 排序，复核当前索引版本后再取前 1–5 个。
+验证同址真实模型、候选范围、重排期间移除索引和工具回执。其他 P08 验收边界见进度文档。

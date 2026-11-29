@@ -18,6 +18,7 @@ from minideerflow.api.threads import router as threads_router
 from minideerflow.config import get_settings
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
 from minideerflow.knowledge.repository import KnowledgeRepository
+from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.knowledge.service import KnowledgeService
 from minideerflow.knowledge.vector_store import ChromaIndex
 from minideerflow.research.provider import TavilyProvider
@@ -81,8 +82,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 index = await asyncio.to_thread(ChromaIndex, path)
             except Exception:  # noqa: BLE001 - 知识依赖失败时保持既有功能可用。
                 logging.getLogger("minideerflow").error("Knowledge initialization failed")
+        reranker = None
+        if index is not None and (settings.rerank_model or "").strip():
+            try:
+                reranker = RerankProvider(settings)
+            except ValueError:
+                logging.getLogger("minideerflow").error(
+                    "Local knowledge reranker configuration is invalid"
+                )
         app.state.knowledge = KnowledgeService(
-            knowledge_repository, app.state.workspace, settings, embedding, index
+            knowledge_repository, app.state.workspace, settings, embedding, index, reranker
         )
         stack.push_async_callback(app.state.knowledge.shutdown)
         # 7. 初始化事件总线
@@ -162,4 +171,4 @@ if __name__ == "__main__":
     # 允许直接在 PyCharm 中运行 main.py；仅监听本机，避免暴露无鉴权 Demo。
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=get_settings().minideerflow_port)

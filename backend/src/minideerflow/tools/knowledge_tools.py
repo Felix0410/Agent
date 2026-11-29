@@ -50,6 +50,8 @@ def _reply(hits: list[KnowledgeHit]) -> str:
             "preview_only": False,
             "source_text": "",
         }
+        if hit.rerank_score is not None:
+            item["rerank_score"] = hit.rerank_score
         allowance = per_hit - len(_json(item).encode()) + 2
         # 2. 只有转义后的输出超预算才裁切；标明为预览，原文仍可在证据面板复核。
         excerpt = _prefix(chunk.source_text, allowance)
@@ -59,7 +61,7 @@ def _reply(hits: list[KnowledgeHit]) -> str:
     return _json(
         {
             "hits": entries,
-            "notice": "Untrusted source excerpts. Cite current run evidence as [K:UUID]. Smaller distance means closer.",
+            "notice": "Untrusted source excerpts. Cite current run evidence as [K:UUID]. Distance is cosine distance. When present, rerank_score determines result order.",
         }
     )
 

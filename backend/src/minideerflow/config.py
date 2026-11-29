@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    minideerflow_port: int = Field(default=8000, ge=1, le=65535)
     knowledge_enabled: bool = False
     knowledge_chroma_path: Path | None = None
     embedding_model: str | None = None
@@ -28,6 +29,7 @@ class Settings(BaseSettings):
     embedding_base_url: str | None = None
     embedding_batch_size: int = Field(default=16, ge=1, le=64)
     embedding_timeout_seconds: float = Field(default=30, gt=0, le=120)
+    rerank_model: str | None = None
     knowledge_max_pages: int = Field(default=100, ge=1, le=100)
     knowledge_max_chunks: int = Field(default=2000, ge=1, le=2000)
     tavily_api_key: SecretStr | None = None

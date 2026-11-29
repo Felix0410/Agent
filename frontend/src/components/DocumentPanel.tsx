@@ -95,6 +95,13 @@ export default function DocumentPanel({
       {status?.available && (
         <p>建立或重建索引会将文档片段发送给已配置的 Embedding 服务（{status.model}）。</p>
       )}
+      {status?.enabled && status.rerank_model && (
+        <p>
+          {status.rerank_available
+            ? `本地重排已配置（${status.rerank_model}），查询和候选片段发送至同一个本地服务。`
+            : `本地重排配置不可用（${status.rerank_model}）。`}
+        </p>
+      )}
       {documents.some((record) => record.active) && status?.available && (
         <p>需要限定问答范围时，在消息中提供要检索的文档 ID。</p>
       )}

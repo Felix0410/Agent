@@ -27,6 +27,8 @@ export type KnowledgeStatus = {
   available: boolean;
   model: string | null;
   error_code: string | null;
+  rerank_model: string | null;
+  rerank_available: boolean;
 };
 
 export function getKnowledgeStatus(): Promise<KnowledgeStatus> {

@@ -75,6 +75,7 @@ class VectorHit(BaseModel):
 
 class KnowledgeHit(BaseModel):
     evidence_id: str | None = None
+    rerank_score: float | None = None
     chunk: ChunkRecord
     filename: str
     distance: float
@@ -86,6 +87,8 @@ class KnowledgeStatus(BaseModel):
     available: bool
     model: str | None
     error_code: str | None = None
+    rerank_model: str | None = None
+    rerank_available: bool = False
 
 
 class KnowledgeEvidence(BaseModel):
