@@ -423,7 +423,8 @@ def test_stream_message_validation_and_delta_filters(mode):
         async def aget_state(self, config):
             self.reads += 1
             return SimpleNamespace(
-                values={"messages": [old] if self.reads == 1 else [old, call, tool, final]}
+                values={"messages": [old] if self.reads == 1 else [old, call, tool, final]},
+                tasks=(),
             )
 
         async def astream(self, *args, **kwargs):

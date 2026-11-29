@@ -3,12 +3,13 @@
 import asyncio
 
 from fastapi import APIRouter, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from starlette.background import BackgroundTask
 
 from minideerflow.agents.service import AgentExecutionError
 from minideerflow.api.demo import AgentRequest
 from minideerflow.core.model import ModelNotConfigured
+from minideerflow.runtime.approval import ApprovalError, ApprovalRequest
 from minideerflow.runtime.events import EventBus, EventStreamError, Subscription
 from minideerflow.runtime.models import RunAccepted, RunDto
 from minideerflow.runtime.repository import RepositoryError
@@ -38,6 +39,8 @@ async def event_frames(bus: EventBus, run_id: str, subscription: Subscription):
             yield f"{identifier}event: {event.type}\ndata: {event.model_dump_json()}\n\n"
             # 处理运行结束事件或流结束事件
             if event.type in ("run_end", "stream_gap"):
+                return
+            if event.type == "approval_required" and not subscription.initial:
                 return
     finally:
         await bus.unsubscribe(run_id, subscription)
@@ -117,9 +120,12 @@ async def get_usage(run_id: str, request: Request):
 @router.get("/api/runs/{run_id}/events")
 async def get_events(
     run_id: str, request: Request, last_event_id: str | None = Header(default=None)
-) -> StreamingResponse:
+) -> Response:
     """订阅一个运行任务的事件流"""
-    await get_run(run_id, request)
+    run = await get_run(run_id, request)
+    # 停在审批点时由 GET 提供状态，204 避免 EventSource 反复重连并阻塞关停。
+    if run.execution_phase == "WAITING_APPROVAL":
+        return Response(status_code=204)
     bus: EventBus = request.app.state.events
     try:
         subscription = await bus.subscribe(run_id, last_event_id)
@@ -133,3 +139,33 @@ async def get_events(
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         background=BackgroundTask(bus.unsubscribe, run_id, subscription),
     )
+
+
+@router.get("/api/runs/{run_id}/approval")
+async def get_approval(run_id: str, request: Request):
+    """从业务库读取当前审批，刷新后仍能看到原审查内容。"""
+    try:
+        _, approval, _ = await request.app.state.runner.approvals.read(run_id)
+    except RepositoryError as exc:
+        raise HTTPException(404, detail={"code": exc.code, "message": exc.message}) from None
+    if approval is None:
+        return None
+    return {key: approval[key] for key in ("id", "revision", "state", "actions", "decision")}
+
+
+@router.post("/api/runs/{run_id}/approval/{approval_id}/decide", status_code=202)
+async def decide_approval(run_id: str, approval_id: str, body: ApprovalRequest, request: Request):
+    """仅接受同一版本审批的完整决定，幂等复用原请求。"""
+    try:
+        queued = await request.app.state.runner.decide_approval(run_id, approval_id, body)
+        return {"run_id": run_id, "approval_id": approval_id, "queued": queued}
+    except RepositoryError as exc:
+        raise HTTPException(404, detail={"code": exc.code, "message": exc.message}) from None
+    except RunServiceError as exc:
+        raise HTTPException(exc.status_code, detail={"code": exc.code}) from None
+    except ApprovalError as exc:
+        status = {
+            "APPROVAL_INVALID_DECISIONS": 422,
+            "RUN_QUEUE_FULL": 429,
+        }.get(exc.code, 409)
+        raise HTTPException(status, detail={"code": exc.code}) from None

@@ -1,3 +1,4 @@
+import ApprovalPanel from "./ApprovalPanel";
 import RunFeedbackPanel from "./RunFeedbackPanel";
 import RunMemoryPanel from "./RunMemoryPanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
@@ -18,7 +19,7 @@ export type LiveRun = {
   answer: string | null;
   tools: Record<
     string,
-    { name: string; args: unknown; result?: string; ok?: boolean }
+    { name: string; args: unknown; result?: string; ok?: boolean; state?: string }
   >;
 };
 
@@ -47,6 +48,9 @@ export default function RunStatus({
           ? "（正在取消）"
           : ""}
       </p>
+      {(run.execution_phase === "WAITING_APPROVAL" || run.execution_phase === "RESUME_QUEUED") && (
+        <ApprovalPanel key={run.execution_phase} runId={run.id} phase={run.execution_phase} />
+      )}
       {onCancel &&
         !["SUCCEEDED", "FAILED", "CANCELLED"].includes(run.status) && (
           <button
@@ -120,11 +124,13 @@ export default function RunStatus({
           <output>
             {live.answer ?? Object.values(live.fragments).join("\n")}
           </output>
-          {Object.entries(live.tools).map(([id, tool]) => (
+          {Object.entries(live.tools)
+            .filter(([id]) => !run.tool_calls.some((trace) => trace.tool_call_id === id))
+            .map(([id, tool]) => (
             <div className="tool-trace" key={id}>
               <strong>
                 {tool.name} ·{" "}
-                {tool.ok === undefined ? "调用中" : tool.ok ? "成功" : "失败"}
+                {tool.state === "PROPOSED" ? "已提议" : tool.state === "REJECTED" ? "已拒绝，未执行" : tool.ok === undefined ? "调用中" : tool.ok ? "成功" : "失败"}
               </strong>
               <p className="thread-id">调用 ID：{id}</p>
               <pre>{JSON.stringify(tool.args, null, 2)}</pre>
@@ -138,7 +144,8 @@ export default function RunStatus({
       {run.tool_calls.map((call, index) => (
         <div key={index} className="tool-trace">
           <strong>
-            {call.name} · {call.ok ? "成功" : "失败"}
+            {call.name} · {call.execution_state === "REJECTED" ? "已拒绝，未执行" : call.ok ? "成功" : "失败"}
+            {call.execution_state === "EDITED" ? "（使用审核参数）" : ""}
           </strong>
           <pre>{JSON.stringify(call.args, null, 2)}</pre>
           <output>{call.result}</output>

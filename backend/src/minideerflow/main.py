@@ -74,7 +74,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         saver = await stack.enter_async_context(open_checkpointer(settings.checkpoint_db_path))
         # 4. 初始化运行时仓库
         repository = RuntimeRepository(database)
-        await repository.reconcile_orphans()
         app.state.database = database
         app.state.checkpointer = saver
         app.state.repository = repository
@@ -234,6 +233,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         runner.memory_service = memory
         app.state.knowledge.assessment_model_factory = lambda: runner.model_factory(settings)
         # 13. 启动运行服务
+        await runner.reconcile_orphans()
         runner.start()
         stack.push_async_callback(runner.shutdown)
         app.state.runner = runner

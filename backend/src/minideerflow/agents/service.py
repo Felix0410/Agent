@@ -6,7 +6,7 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from openai import APIError, APITimeoutError
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from minideerflow.agents.lead import build_lead_agent
 from minideerflow.config import get_settings
@@ -30,6 +30,8 @@ class ToolTrace(BaseModel):
     args: dict[str, Any]
     result: str
     ok: bool
+    tool_call_id: str | None = Field(None, exclude_if=lambda value: value is None)
+    execution_state: str | None = Field(None, exclude_if=lambda value: value is None)
 
 
 class AgentResponse(BaseModel):

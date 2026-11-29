@@ -77,6 +77,9 @@ export default function ChatPanel({
         const run = await getRun(activeRun!);
         if (!live || ticket !== version) return;
         setRuns((old) => [...old.filter((item) => item.id !== run.id), run]);
+        if (run.execution_phase === "WAITING_APPROVAL" || run.execution_phase === "RESUME_QUEUED") {
+          attempts = 0;
+        }
         if (isTerminal(run)) {
           stopStream();
           onRunFinished();
@@ -113,7 +116,10 @@ export default function ChatPanel({
       (event) => {
         if (!live) return;
         const p = event.payload;
-        if (event.type === "run_cancel_requested") void poll();
+        if (event.type === "approval_required") stopStream();
+        if (["run_cancel_requested", "approval_required", "approval_decided", "run_resumed"].includes(event.type)) {
+          void poll();
+        }
         if (
           [
             "research_search_completed",
@@ -204,7 +210,7 @@ export default function ChatPanel({
           const name = p.name;
           setLiveRun((old) => ({
             ...old,
-            tools: { ...old.tools, [id]: { name, args: p.args } },
+            tools: { ...old.tools, [id]: { name, args: p.args, state: p.execution_state as string | undefined } },
           }));
         } else if (
           event.type === "tool_end" &&
@@ -221,7 +227,13 @@ export default function ChatPanel({
                   ...old,
                   tools: {
                     ...old.tools,
-                    [id]: { ...old.tools[id], result, ok },
+                    [id]: {
+                      ...old.tools[id],
+                      args: p.args ?? old.tools[id].args,
+                      state: p.execution_state as string | undefined,
+                      result,
+                      ok,
+                    },
                   },
                 }
               : old,

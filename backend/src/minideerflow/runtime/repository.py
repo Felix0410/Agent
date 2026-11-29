@@ -30,7 +30,11 @@ async def _thread(connection: aiosqlite.Connection, thread_id: str) -> ThreadDto
 
 async def _run(connection: aiosqlite.Connection, run_id: str) -> RunDto:
     """查询 Run 详情"""
-    async with connection.execute("SELECT * FROM runs WHERE id=?", (run_id,)) as cursor:
+    async with connection.execute(
+        """SELECT r.*, CASE WHEN r.status='RUNNING' THEN COALESCE(e.phase,'RUNNING') END AS execution_phase
+           FROM runs r LEFT JOIN run_execution e ON r.id=e.run_id WHERE r.id=?""",
+        (run_id,),
+    ) as cursor:
         row = await cursor.fetchone()
     if row is None:
         raise RepositoryError("RUN_NOT_FOUND", "Run not found")
@@ -82,7 +86,9 @@ class RuntimeRepository:
         async with self.database.transaction() as conn:
             await _thread(conn, thread_id)
             async with conn.execute(
-                "SELECT * FROM runs WHERE thread_id=? ORDER BY created_at DESC, id DESC LIMIT ?",
+                """SELECT r.*, CASE WHEN r.status='RUNNING' THEN COALESCE(e.phase,'RUNNING') END AS execution_phase
+                   FROM runs r LEFT JOIN run_execution e ON r.id=e.run_id
+                   WHERE r.thread_id=? ORDER BY r.created_at DESC, r.id DESC LIMIT ?""",
                 (thread_id, limit),
             ) as cursor:
                 return [_run_dto(row) for row in reversed(await cursor.fetchall())]
@@ -225,7 +231,13 @@ class RuntimeRepository:
                     target.value,
                     answer if target == RunStatus.SUCCEEDED else None,
                     partial_answer if target == RunStatus.FAILED else None,
-                    json.dumps([t.model_dump() for t in (tool_calls or [])], ensure_ascii=False),
+                    json.dumps(
+                        [
+                            t.model_dump()
+                            for t in (current.tool_calls if tool_calls is None else tool_calls)
+                        ],
+                        ensure_ascii=False,
+                    ),
                     error_code if target == RunStatus.FAILED else None,
                     now if target == RunStatus.RUNNING else current.started_at,
                     now if terminal else None,
@@ -233,6 +245,20 @@ class RuntimeRepository:
                     current.status.value,
                 ),
             )
+            if terminal:
+                await self._close_approval_wait(conn, run_id, now)
+                await conn.execute(
+                    """UPDATE run_approvals SET state=? WHERE run_id=?
+                       AND state IN ('PENDING','DECIDED','RESUMING')""",
+                    (
+                        "CANCELLED"
+                        if target == RunStatus.CANCELLED
+                        else "STALE"
+                        if needs_recovery
+                        else "RESOLVED",
+                        run_id,
+                    ),
+                )
             # 4. 更新会话状态
             await conn.execute(
                 "UPDATE threads SET updated_at=?, needs_recovery=MAX(needs_recovery,?) WHERE id=?",
@@ -245,6 +271,15 @@ class RuntimeRepository:
             # 5. 返回更新后的 Run 状态
             result = await _run(conn, run_id)
         return result
+
+    @staticmethod
+    async def _close_approval_wait(conn, run_id, now):
+        await conn.execute(
+            """UPDATE run_execution SET phase='RUNNING',updated_at=?,
+               waiting_ms=waiting_ms + MAX(0,CAST(ROUND((julianday(?) - julianday(updated_at))*86400000) AS INTEGER))
+               WHERE run_id=? AND phase='WAITING_APPROVAL'""",
+            (now, now, run_id),
+        )
 
     async def request_cancel(self, run_id):
         """请求取消 Run"""
@@ -259,7 +294,22 @@ class RuntimeRepository:
                 return current, False
             now = utc_now_iso()
             # 3. 更新 Run 状态为 CANCELLED
-            if current.status == RunStatus.CREATED:
+            if current.execution_phase in {"WAITING_APPROVAL", "RESUME_QUEUED"}:
+                # 没有活动 Worker，直接取消仍带原生 pending calls 的 Thread。
+                await self._close_approval_wait(conn, run_id, now)
+                await conn.execute(
+                    "UPDATE runs SET status='CANCELLED',cancel_requested_at=?,finished_at=? WHERE id=?",
+                    (now, now, run_id),
+                )
+                await conn.execute(
+                    "UPDATE threads SET needs_recovery=1,updated_at=? WHERE id=?",
+                    (now, current.thread_id),
+                )
+                await conn.execute(
+                    "UPDATE run_approvals SET state='CANCELLED' WHERE run_id=? AND state IN ('PENDING','DECIDED')",
+                    (run_id,),
+                )
+            elif current.status == RunStatus.CREATED:
                 await conn.execute(
                     "UPDATE runs SET status='CANCELLED',cancel_requested_at=?,finished_at=? WHERE id=? AND status='CREATED'",
                     (now, now, run_id),
@@ -271,7 +321,7 @@ class RuntimeRepository:
                 )
             return await _run(conn, run_id), True
 
-    async def complete_cancel(self, run_id, needs_recovery=False):
+    async def complete_cancel(self, run_id, needs_recovery=False, tool_calls=None):
         """成功取消 Run记录"""
         current = await self.get_run(run_id)
         if current.status not in (RunStatus.CREATED, RunStatus.RUNNING):
@@ -282,7 +332,7 @@ class RuntimeRepository:
                 {RunStatus.CREATED, RunStatus.RUNNING},
                 RunStatus.CANCELLED,
                 None,
-                None,
+                tool_calls,
                 None,
                 needs_recovery,
             )
@@ -292,20 +342,24 @@ class RuntimeRepository:
                 return current
             raise
 
-    async def reconcile_orphans(self) -> int:
+    async def reconcile_orphans(self, preserved: set[str] | None = None) -> int:
         """保守标记遗留活动 Run 与所属会话；不声称能无损续跑 Graph。"""
         async with self.database.transaction() as conn:
             # 1. 必须先标记 Thread，再改 Run 状态，防止失去关联查询条件。
             now = utc_now_iso()
+            # JSON 参数避免为潜在长时间等待的审批拼接 SQL 占位符。
+            allowed = json.dumps(sorted(preserved or ()))
             await conn.execute(
                 """UPDATE threads SET needs_recovery=1, updated_at=? WHERE id IN
-                   (SELECT thread_id FROM runs WHERE status IN ('CREATED','RUNNING'))""",
-                (now,),
+                   (SELECT thread_id FROM runs WHERE status IN ('CREATED','RUNNING')
+                    AND id NOT IN (SELECT value FROM json_each(?)))""",
+                (now, allowed),
             )
-            # 2. 成功和失败的既有终态不变；所有遗留活动记录统一中断失败。
+            # 2. 仅经真实 Saver 核验的等待点不走旧版 orphan 失败路径。
             async with conn.execute(
                 """UPDATE runs SET status='FAILED', error_code='RUN_INTERRUPTED', answer=NULL,
-                   finished_at=? WHERE status IN ('CREATED','RUNNING')""",
-                (now,),
+                   finished_at=? WHERE status IN ('CREATED','RUNNING')
+                   AND id NOT IN (SELECT value FROM json_each(?))""",
+                (now, allowed),
             ) as cursor:
                 return cursor.rowcount

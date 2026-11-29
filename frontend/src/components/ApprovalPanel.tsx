@@ -1,0 +1,130 @@
+import { useEffect, useState } from "react";
+import { decideApproval, getApproval, type ApprovalDecision, type ApprovalDto } from "../api/runtime";
+
+export default function ApprovalPanel({
+  runId,
+  phase,
+}: {
+  runId: string;
+  phase: "WAITING_APPROVAL" | "RESUME_QUEUED";
+}) {
+  const [approval, setApproval] = useState<ApprovalDto | null>(null);
+  const [decisions, setDecisions] = useState<(ApprovalDecision | null)[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    // 刷新后从服务器获取审查内容和已保存决定，未选择的动作保持待审核。
+    getApproval(runId)
+      .then((data) => {
+        if (!live || !data) return;
+        setApproval(data);
+        setDecisions(data.actions.map((_, i) => {
+          const previous = data.decision?.[i];
+          if (!previous) return null;
+          if (previous.type === "edit") {
+            return { type: "edit", args: previous.edited_action!.args };
+          }
+          return { type: previous.type, ...(previous.message ? { reason: previous.message } : {}) };
+        }));
+      })
+      .catch((error) => {
+        if (live) setNotice(String(error));
+      });
+    return () => { live = false; };
+  }, [runId, phase]);
+
+  function select(index: number, decision: ApprovalDecision) {
+    setDecisions((old) => old.map((value, i) => i === index ? decision : value));
+  }
+
+  async function submit() {
+    if (!approval || busy || decisions.some((item) => item === null)) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      await decideApproval(runId, approval.id, approval.revision, decisions as ApprovalDecision[]);
+      setSent(true);
+      setNotice("决定已保存，正在等待原 Run 恢复。");
+    } catch (error) {
+      setNotice(String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section aria-label="工具审批">
+      <h3>{phase === "WAITING_APPROVAL" ? "等待审批" : "等待恢复"}</h3>
+      {approval?.actions.map((action, i) => {
+        const choice = decisions[i];
+        const locked = busy || sent || phase === "RESUME_QUEUED";
+        return (
+          <fieldset key={action.tool_call_id} disabled={locked}>
+            <legend>{action.name}</legend>
+            <details open>
+              <summary>查看完整参数</summary>
+              <pre>{JSON.stringify(action.args, null, 2)}</pre>
+            </details>
+            <label>
+              审批决定
+              <select
+                value={choice?.type ?? ""}
+                onChange={(event) => {
+                  const type = event.target.value as ApprovalDecision["type"];
+                  if (type === "edit") {
+                    select(i, { type, args: {
+                      filename: String(action.args.filename ?? ""),
+                      content: String(action.args.content ?? ""),
+                    } });
+                  } else {
+                    select(i, { type });
+                  }
+                }}
+              >
+                <option value="" disabled>请选择</option>
+                {action.allowed_decisions.map((type) => (
+                  <option key={type} value={type}>
+                    {{ approve: "批准", edit: "编辑后批准", reject: "拒绝" }[type]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {choice?.type === "edit" && (
+              <>
+                <label>
+                  文件名
+                  <input value={choice.args.filename} onChange={(event) => {
+                    select(i, { ...choice, args: { ...choice.args, filename: event.target.value } });
+                  }} />
+                </label>
+                <label>
+                  文件正文
+                  <textarea value={choice.args.content} onChange={(event) => {
+                    select(i, { ...choice, args: { ...choice.args, content: event.target.value } });
+                  }} />
+                </label>
+              </>
+            )}
+            {choice?.type === "reject" && (
+              <label>
+                拒绝原因（可选）
+                <input maxLength={300} value={choice.reason ?? ""} onChange={(event) => {
+                  select(i, { type: "reject", reason: event.target.value });
+                }} />
+              </label>
+            )}
+          </fieldset>
+        );
+      })}
+      {approval && (
+        <button disabled={busy || sent || decisions.some((item) => item === null)} onClick={() => void submit()}>
+          {phase === "WAITING_APPROVAL" ? "提交审批" : "用已保存的决定尝试恢复"}
+        </button>
+      )}
+      {notice && <p role="status">{notice}</p>}
+    </section>
+  );
+}

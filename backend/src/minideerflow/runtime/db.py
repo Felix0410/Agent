@@ -178,6 +178,8 @@ class RuntimeDatabase:
 
     async def init_schema(self) -> None:
         """仅初始化本项目业务表，不修改 Saver 的数据库结构。"""
+        from minideerflow.runtime.approval_repository import APPROVAL_SCHEMA
+
         async with self._lock:
             try:
                 await self.connection.executescript(
@@ -190,6 +192,7 @@ class RuntimeDatabase:
                     + LIBRARY_SCHEMA
                     + MEMORY_SCHEMA
                     + LEARNING_SCHEMA
+                    + APPROVAL_SCHEMA
                     + "\nCOMMIT;"
                 )
                 await self.connection.execute("BEGIN IMMEDIATE")
@@ -202,6 +205,14 @@ class RuntimeDatabase:
                     )
                 if "partial_answer" not in columns:
                     await self.connection.execute("ALTER TABLE runs ADD COLUMN partial_answer TEXT")
+                async with self.connection.execute(
+                    "PRAGMA table_info(run_approval_actions)"
+                ) as cursor:
+                    action_columns = {row["name"] for row in await cursor.fetchall()}
+                if "receipt_json" not in action_columns:
+                    await self.connection.execute(
+                        "ALTER TABLE run_approval_actions ADD COLUMN receipt_json TEXT"
+                    )
                 # P06分项提交产生的旧usage表也可原地补齐统计来源。
                 async with self.connection.execute("PRAGMA table_info(usage_calls)") as cursor:
                     usage_columns = {row["name"] for row in await cursor.fetchall()}

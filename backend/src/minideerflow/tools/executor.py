@@ -6,9 +6,11 @@ import json
 from jsonschema import ValidationError as JSONSchemaError
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import ToolMessage
+from langgraph.errors import GraphBubbleUp
 from pydantic import ValidationError
 
 from minideerflow.agents.context import AgentRunContext, ChildContext
+from minideerflow.runtime.approval import ApprovalError
 from minideerflow.runtime.budget import BudgetError
 from minideerflow.tools.registry import ToolPolicy, ToolPolicyError, ToolRegistry
 from minideerflow.workspace.service import WorkspaceService
@@ -17,8 +19,10 @@ from minideerflow.workspace.service import WorkspaceService
 class ToolGuardMiddleware(AgentMiddleware):
     """工具执行安全中间件"""
 
-    def __init__(self, registry: ToolRegistry):
+    def __init__(self, registry: ToolRegistry, approvals=None, gated_names=frozenset()):
         self.registry = registry
+        self.approvals = approvals
+        self.gated_names = gated_names
 
     async def awrap_tool_call(self, request, handler):
         """工具执行安全中间件"""
@@ -42,6 +46,7 @@ class ToolGuardMiddleware(AgentMiddleware):
         call = request.tool_call
         call_id = call.get("id", "")
         definition = None
+        approval_id = None
         execution_started = False
         execution_confirmed = False
         try:
@@ -112,8 +117,26 @@ class ToolGuardMiddleware(AgentMiddleware):
             tracker = getattr(context, "budget_tracker", None)
             if tracker:
                 await tracker.check()
+            if name in self.gated_names:
+                try:
+                    approval_id = await self.approvals.begin_action(context.run_id, call)
+                except ApprovalError as exc:
+                    if exc.code == "RUN_CANCEL_REQUESTED":
+                        raise asyncio.CancelledError from None
+                    if exc.code == "OUTCOME_UNKNOWN" and tracker:
+                        tracker.outcome_unknown = True
+                    raise BudgetError(exc.code) from None
             execution_started = True
             result = await asyncio.wait_for(handler(request), timeout=definition.timeout_seconds)
+            if approval_id:
+                # STARTED 撤不回；只有真实、匹配的回执才登记明确结果。
+                if not isinstance(result, ToolMessage) or result.tool_call_id != call_id:
+                    if tracker:
+                        tracker.outcome_unknown = True
+                    raise BudgetError("OUTCOME_UNKNOWN")
+                await self.approvals.confirm_action(approval_id, call, result)
+                if isinstance(result.content, str) and result.content.startswith("ERROR["):
+                    result = result.model_copy(update={"status": "error"})
             execution_confirmed = True
             if definition.source == "mcp":
                 # MCP仅允许纯文本，原始错误/结构化artifact已由SDK拦截器清理。
@@ -131,7 +154,7 @@ class ToolGuardMiddleware(AgentMiddleware):
                 )
                 result = result.model_copy(update={"content": text, "artifact": None})
             return result
-        except BudgetError:
+        except (BudgetError, GraphBubbleUp):
             raise
         except asyncio.CancelledError:
             tracker = getattr(request.runtime.context, "budget_tracker", None)
@@ -175,6 +198,11 @@ class ToolGuardMiddleware(AgentMiddleware):
             if definition is not None and definition.source == "mcp":
                 code = "MCP_UNAVAILABLE"
                 self.registry.mark_origin_offline(definition.origin)
+        finally:
+            if approval_id and execution_started and not execution_confirmed:
+                tracker = getattr(request.runtime.context, "budget_tracker", None)
+                if tracker:
+                    tracker.outcome_unknown = True
         # 3. 不把超时写操作当失败可重试；结果未知，由用户/后续工具复核。
         return ToolMessage(
             content=f"ERROR[{code}]: Tool call failed; do not retry writes automatically",

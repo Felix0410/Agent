@@ -35,6 +35,7 @@ class RunUsage(BaseModel):
     estimator_version: str | None = None
     estimated_token_unit: str = "estimated_tokens_v2"
     elapsed_ms: int = 0
+    approval_wait_ms: int = 0
     compaction_count: int = 0
     output_externalized_count: int = 0
     budget: dict = Field(default_factory=dict)
@@ -171,12 +172,21 @@ class UsageRepository:
     async def get(self, run_id):
         """读取同Run权威累计，未开始时Provider数字仍为NULL。"""
         async with self.database.transaction() as conn:
-            await _run(conn, run_id)
+            run = await _run(conn, run_id)
             async with conn.execute("SELECT * FROM run_usage WHERE run_id=?", (run_id,)) as cur:
                 row = await cur.fetchone()
             if row is None:
                 return RunUsage(run_id=run_id)
             data = dict(row)
+            async with conn.execute(
+                """SELECT waiting_ms + CASE WHEN phase='WAITING_APPROVAL' AND ?='RUNNING'
+                   THEN MAX(0,CAST(ROUND((julianday('now')-julianday(updated_at))*86400000) AS INTEGER))
+                   ELSE 0 END FROM run_execution WHERE run_id=?""",
+                (run.status.value, run_id),
+            ) as cur:
+                waiting = await cur.fetchone()
+            if waiting:
+                data["approval_wait_ms"] = waiting[0]
             data["recorded"] = True
             data["budget"] = json.loads(data.pop("budget_json"))
             data["context_breakdown"] = data["budget"].get("context_breakdown")

@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     # P06 持久Run最长600秒，与前端720秒轮询配套；P01单轮仍为45秒。
     run_timeout_seconds: float = Field(default=600, gt=0, le=600)
     # 未知窗口不猜模型规格；官方近似Token/消息数只触发摘要，不作为执行许可。
+    hitl_enabled: bool = False
     loop_detection_enabled: bool = True
     loop_warn_threshold: int = Field(default=3, ge=1)
     loop_hard_threshold: int = Field(default=5, ge=2)

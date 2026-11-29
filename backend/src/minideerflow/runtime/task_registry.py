@@ -64,11 +64,16 @@ class TaskRegistry:
         finally:
             state.tasks.discard(work)
 
-    async def close_run(self, run_id: str):
+    def restore_calls(self, run_id: str, calls: int) -> None:
+        """继续使用同一个 Run 已消费的子任务额度。"""
+        if calls:
+            self._runs[run_id] = _RunTasks(asyncio.Semaphore(self.concurrency), calls=calls)
+
+    async def close_run(self, run_id: str) -> int:
         """关闭当前run下的所有子任务"""
         state = self._runs.get(run_id)
         if state is None:
-            return
+            return 0
         state.closing = True
         for task in tuple(state.tasks):
             if not task.done() and not task.cancelling():
@@ -77,6 +82,7 @@ class TaskRegistry:
             await _drain(tuple(state.tasks))
         finally:
             self._runs.pop(run_id, None)
+        return state.calls
 
     async def shutdown(self):
         """先停止准入，再回收所有 Run 的任务句柄。"""

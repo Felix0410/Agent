@@ -47,6 +47,19 @@ class LoopDetectionMiddleware(AgentMiddleware):
         self.stopped = False
         self.emit = emit
 
+    def snapshot(self):
+        """跨审批仅保存有界哈希窗口与待发提醒，不保存工具参数。"""
+        return {
+            "history": list(self.history),
+            "warned": sorted(self.warned),
+            "warning_pending": self.warning_pending,
+        }
+
+    def hydrate(self, state):
+        self.history.extend(state["history"])
+        self.warned.update(state["warned"])
+        self.warning_pending = state["warning_pending"]
+
     async def awrap_model_call(self, request, handler):
         """仅在模型请求副本插入提醒，保持 Graph 中 AI/Tool 配对和用户消息原样。"""
         # 1. 官方模型节点已完成上一批 ToolMessage 配对；临时系统指令不进入历史。

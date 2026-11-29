@@ -115,6 +115,19 @@ class RunBudgetTracker:
             },
         )
 
+    async def hydrate(self, active_elapsed_ms):
+        """恢复本 Run 的累计诊断，人工等待时间不计入 active deadline。"""
+        usage = await self.repository.get(self.run_id)
+        self.started = time.monotonic() - active_elapsed_ms / 1000
+        self.model_calls = usage.model_calls
+        self.tool_calls = usage.tool_calls
+        self.estimated = usage.estimated_input_tokens
+        self.compactions = usage.compaction_count
+        self.externalized = usage.output_externalized_count
+
+    def remaining_seconds(self):
+        return max(0, self.budget.max_seconds - (time.monotonic() - self.started))
+
     async def record_context(self, breakdown, reason="WITHIN_LIMIT"):
         """SQL保存最后一次分项，日志只记录数值和固定原因枚举。"""
         data = {**asdict(breakdown), "phase": "before_model", "reason": reason}

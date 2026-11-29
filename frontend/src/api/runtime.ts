@@ -15,11 +15,14 @@ export type RunDto = {
   input_message: string;
   status: "CREATED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
   answer: string | null;
+  execution_phase?: "RUNNING" | "WAITING_APPROVAL" | "RESUME_QUEUED" | null;
   tool_calls: {
     name: string;
     args: Record<string, unknown>;
     result: string;
     ok: boolean;
+    tool_call_id?: string;
+    execution_state?: string;
   }[];
   partial_answer?: string | null;
   error_code: string | null;
@@ -112,6 +115,9 @@ export function subscribeRunEvents(
     "error",
     "loop_warning",
     "loop_stopped",
+    "approval_required",
+    "approval_decided",
+    "run_resumed",
     "run_end",
     "stream_gap",
   ];
@@ -243,6 +249,7 @@ export type RunUsage = {
     reason: string;
   } | null;
   elapsed_ms: number;
+  approval_wait_ms?: number;
   compaction_count: number;
   tool_history_compaction_count: number;
   output_externalized_count: number;
@@ -269,4 +276,42 @@ export async function cancelRun(runId: string): Promise<{
   if (!response.ok)
     throw new Error(data.detail?.message ?? "Cancel request failed");
   return data;
+}
+
+export type ApprovalDecision =
+  | { type: "approve" }
+  | { type: "reject"; reason?: string }
+  | { type: "edit"; args: { filename: string; content: string } };
+
+export type ApprovalDto = {
+  id: string;
+  revision: number;
+  state: "PENDING" | "DECIDED" | "RESUMING" | "RESOLVED" | "CANCELLED" | "STALE";
+  actions: {
+    tool_call_id: string;
+    name: string;
+    args: Record<string, unknown>;
+    allowed_decisions: ApprovalDecision["type"][];
+  }[];
+  decision?: {
+    type: ApprovalDecision["type"];
+    message?: string;
+    edited_action?: { args: { filename: string; content: string } };
+  }[] | null;
+};
+
+export function getApproval(runId: string): Promise<ApprovalDto | null> {
+  return request(`/api/runs/${encodeURIComponent(runId)}/approval`);
+}
+
+export function decideApproval(
+  runId: string,
+  approvalId: string,
+  revision: number,
+  decisions: ApprovalDecision[],
+): Promise<{ queued: boolean }> {
+  return request(`/api/runs/${encodeURIComponent(runId)}/approval/${encodeURIComponent(approvalId)}/decide`, {
+    expected_revision: revision,
+    decisions,
+  });
 }

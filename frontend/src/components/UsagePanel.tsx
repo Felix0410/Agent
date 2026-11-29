@@ -93,11 +93,14 @@ export default function UsagePanel({
             <p>已压缩本轮工具历史：{usage.tool_history_compaction_count} 次，完整来源仍保留。</p>
           )}
           <p>
-            已记录耗时：{(usage.elapsed_ms / 1000).toFixed(2)} /{" "}
+            执行耗时：{(usage.elapsed_ms / 1000).toFixed(2)} /{" "}
             {usage.budget.max_seconds ?? "—"}秒；上下文压缩：
             {usage.compaction_count}；长结果引用：
             {usage.output_externalized_count}
           </p>
+          {!!usage.approval_wait_ms && (
+            <p>人工审批等待：{(usage.approval_wait_ms / 1000).toFixed(2)} 秒。</p>
+          )}
         </>
       )}
     </section>
