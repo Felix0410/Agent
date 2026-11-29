@@ -8,9 +8,9 @@
 
 Mini DeerFlow 是面向单用户、本地/自托管的通用任务型 Agent，不是只会对话的 Chatbot，也不是完整的 DeerFlow 平台。用户提出多步骤任务，主智能体决定是否规划、选工具、是否委派子 Agent、何时汇总；系统维护可观察的执行记录、状态和工作文件。
 
-**最终必须具备**：Lead Agent、结构化 Todo、Sub-Agent、工具/MCP、Skills、Workspace、上下文预算/压缩、SQLite Checkpoint、Run 状态、SSE、轻量 Web、Deep Research、文档 RAG、基础任务评测。
+**最终必须具备**：Lead Agent、结构化 Todo、Sub-Agent、工具/MCP、Skills、Workspace、原生上下文压缩、SQLite Checkpoint、Run 状态、SSE、轻量 Web、Deep Research、文档 RAG、分层跨会话长期记忆、反馈驱动经验及 Skills 复用、基础任务评测。
 
-**刻意不做**：多用户/SSO/RBAC、企业网关、IM 多渠道、K8s、分布式运行、Agent 市场、自动升级自身、音视频生成、全能 Coding Agent、未经隔离的任意 Shell/Python。长期记忆、复杂多模型调度、Redis/MQ、浏览器自动操作属于非 V1 必需。
+**刻意不做**：多用户/SSO/RBAC、企业网关、IM 多渠道、K8s、分布式运行、Agent 市场、自动升级自身、音视频生成、全能 Coding Agent、未经隔离的任意 Shell/Python。复杂外部记忆平台、复杂多模型调度、Redis/MQ、浏览器自动操作属于非 V1 必需。
 
 ## 2. 三个真正要交付的业务
 
@@ -46,6 +46,14 @@ Mini DeerFlow 是面向单用户、本地/自托管的通用任务型 Agent，�
 
 普通单轮聊天、工具问答、多轮追问，是三条业务共享的底座，不另建三套工作流。
 
+### 2.4 跨会话记忆与反馈驱动经验学习（P09 设计待实施）
+
+- 分层：工作记忆（P07 Checkpoint/原生摘要）、长期陈述记忆（用户偏好、事实、目标、纠正）、任务经验（真实 Run 与反馈）、程序性记忆（用户批准的 learned SKILL.md）。
+- 用户明确启用后，从新 Run 终态读取最少必要用户陈述，异步提取和去重/冲突更新，SQLite 为真相源，复用 P08 Embedding/Chroma 的独立 memory collection；新 Thread 在运行入口召回相关有效版本，不跨 Thread 复用文档或旧证据 ID。当前指令优先，失败降级为正常聊天。
+- 任务反馈结合服务器核验的执行记录形成经验与 Skill 草稿；人工批准后由现有 SkillCatalog 发现并按需读取，后续实际复用和反馈生成修订候选。不能通过 Skill 扩权、执行脚本或重放旧副作用。保留公开 Skill 与现有 ToolGuard。
+- 本能力参考 DeerFlow v2.0.0 memory/skill evolution 和 Hermes Agent 陈述性/程序性记忆，最小适配本地单用户架构。不是模型训练，不保证自动判定任意任务质量；默认关闭，真实验收在 P09。
+- 详见 [P09 任务合同](tasks/P09-ABCD.md)，原最终交付顺延 P10。
+
 ## 3. 最终技术架构（固定）
 
 | 层 | 技术 | 职责 |
@@ -60,6 +68,7 @@ Mini DeerFlow 是面向单用户、本地/自托管的通用任务型 Agent，�
 | File | 本地 Workspace + Artifact Registry | 上传、受控读写、产物与下载 |
 | Research | Web Search/Fetch 工具 + Research Skill | 真实来源收集、核验与报告生成 |
 | Knowledge | Docling + Embedding + Chroma | 文档解析、分块、索引和检索 |
+| Memory / Learning | SQLite + 独立 Chroma collection + 现有 SKILL.md | 跨会话记忆、反馈经验与已批准技能版本（P09 设计） |
 | Quality | pytest、ruff、固定任务集 | 局部自动化测试、业务评测 |
 | Delivery | 本地启动；最终 Docker Compose | 单机可复现运行 |
 
@@ -244,8 +253,8 @@ SSE 事件包含 `event_id, run_id, thread_id, type, timestamp, payload`，子�
 | Web 任务事件 | `frontend/src/core/tasks/context.tsx` | 子任务进度显示 |
 | Deep Research | `skills/public/deep-research/SKILL.md` | 多轮检索、覆盖与核查方法 |
 
-**不照搬**：原仓库大量渠道集成、完整 Gateway 协议、线程池后台执行细节、多种沙箱 Provider、复杂长期记忆和平台管理 UI。DeerFlow 的研究 Skill 不是 RAG 引擎，RAG 后端另行实现。
+**不照搬**：原仓库大量渠道集成、完整 Gateway 协议、线程池后台执行细节、多种沙箱 Provider、复杂外部记忆平台和平台管理 UI。DeerFlow 的研究 Skill 不是 RAG 引擎，RAG 后端另行实现。
 
 ## 9. 交付标准
 
-三个真实业务演示：带核验来源的研究报告；至少两份文档的跨文档问答与原文定位；多步骤文件任务生成可下载产物。附带真实执行状态、必要测试、失败案例与模型/Token 成本记录，不预设成功率或性能数字。开发顺序和**仅测试本次改动**规则见 [DEVELOPMENT.md](DEVELOPMENT.md)。
+三个原业务真实演示：带核验来源的研究报告；至少两份文档的跨文档问答与原文定位；多步骤文件任务生成可下载产物。另验证 P09 跨 Thread 记忆纠正/删除和反馈驱动 Skill 真实复用。附带真实执行状态、必要测试、失败案例与模型/Token 成本记录，不预设成功率或性能数字。开发顺序和**仅测试本次改动**规则见 [DEVELOPMENT.md](DEVELOPMENT.md)。
