@@ -1166,31 +1166,30 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 - 参考：[DeerFlow v2.0.0 deep-research SKILL](https://github.com/bytedance/deer-flow/blob/v2.0.0/skills/public/deep-research/SKILL.md)、[Tavily Search](https://docs.tavily.com/documentation/api-reference/endpoint/search)、[Tavily Extract](https://docs.tavily.com/documentation/api-reference/endpoint/extract)、[OWASP SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)；API具体字段和异常类型由 Codex 以锁版 `httpx` + 实际 Tavily官方响应/Mock实测为准。
 
 
-### P08 — Docling + Chroma 多文档 RAG
+### P08 — Docling + Chroma 多文档 RAG（详细方案）
 
-**业务链**：用户从 P03 上传 PDF/Markdown/TXT → `DocumentService` 识别格式并调用 Parser → 保留真实页码/章节/文本结构 → Chunk → Embedding → Chroma 本地索引 → `search_knowledge(scope,query,top_k)` 返回真实 Evidence → Lead 生成带证据 ID 的回答；上传/解析失败或没有可用片段时拒答或标记不足。
+> **PLAN_READY：只完成设计，尚无 P08 源码/测试。** 基线 refactor/p07-native-summarization @ 3e9ad353ec332905f7c1391a5506b84d5acb253c，分支 feat/p08-document-rag。P07 仍 PENDING_REVIEW，原生摘要/观察式用量统计已交付，保持不变。精确逐文件接口、状态、错误与测试以 [P08-A/B/C/D 任务书](tasks/P08-ABCD.md) 为准；结果只记录 [P08 进度](progress/P08.md)。
 
-**Embedding 决策**：使用 `langchain-openai.OpenAIEmbeddings` 的一个经测试支持的服务（独立 `EMBEDDING_MODEL`、`EMBEDDING_API_KEY`、`EMBEDDING_BASE_URL` 配置，允许明确继承模型配置但不能假定 ChatModel 与 Embedding API 一致）；不用额外部署大型本地 Embedding 推理服务。调用失败则标记索引 FAILED，不写“已建库”。
+**原版对照**：固定 DeerFlow v2.0.0 的 tools/tools.py（get_available_tools）、skills/public/deep-research/SKILL.md（研究方法）、agents/lead_agent/agent.py（Agent 与官方摘要接入）、config.example.yaml 已核对。未确认该固定版本具备可直接复用的完整本地向量知识库；不是声称原版没有任何 RAG。沿用现有 Workspace、Agent、ToolRegistry、ToolGuard、SkillCatalog、Research Child 和原生 SummarizationMiddleware；仅补此前已批准的 Docling/Embedding/Chroma 文档检索适配，不增加 RAG 工作流、调度平台或自研上下文门禁。
 
-| 新增/修改文件 | 编码必须完成的具体内容 |
-| --- | --- |
-| `knowledge/models.py` | `DocumentRecord(id,thread_id,filename,content_sha256,parser_version,index_status)`；`ChunkRecord(id,document_id,index_version,source_text,page?,section?,offset?)`；`KnowledgeHit(chunk_id,document_id,excerpt,page?,score)`。页码无法可靠获得时为 null，不猜测。 |
-| `knowledge/parser.py` | `parse_document(file_ref)->ParsedDocument`：文本直接解码；PDF 使用 Docling `DocumentConverter().convert(path)`，检查转换状态，提取结构化文档、页码/章节与原文。使用结构元素/provenance 保留真实位置；不要仅 export_to_markdown 后通过正则假推页码。重型同步解析放入线程，不阻塞 Async API。 |
-| `knowledge/chunker.py` | `chunk_document(parsed,max_chars=1200,overlap=150)`：优先章节/段落边界，超长文本定长切片；产生稳定 `chunk_id=hash(document_id,index_version,position,source_hash)`，记录原文与真实位置。源文和用于召回的可选文本分开。 |
-| `knowledge/embedding.py` | `EmbeddingProvider.embed_documents/embed_query`：单一模型与 API 适配，控制 batch/超时，记录 embedding model/version/dim；不把用户文档写进日志。 |
-| `knowledge/vector_store.py` | `ChromaIndex.upsert/delete_document/search`：`chromadb.PersistentClient` 存 `data/chroma`，每条记录含 document_id、thread_id、chunk_id、index_version、page（可空时按驱动规则处理）；检索时强制使用 scope 过滤，返回 score/distance 的含义需准确声明。更新版本需先写新数据验证，再切换可见版本，不能混查新旧。 |
-| `knowledge/service.py` | `ingest_document(file_id)`：P03 受控读取→解析→分块→Embedding→Chroma upsert→索引状态 READY；失败写 FAILED 并清理不完整版本。 `search_knowledge(thread_id,document_ids,query,top_k)`：校验归属和索引版本，只返回实际检索到的原文片段与引用位置。 |
-| `knowledge/repository.py` | SQLite `documents`、`index_versions` 元数据，支持查看处理状态、重新建索引、删除过期索引；文件存储与 Chroma 不能假设有跨库事务，需要失败补偿。 |
-| `tools/knowledge_tools.py` | `search_knowledge` Tool Schema、scope 白名单和 Evidence ID，不允许模型给出任意用户路径；只允许当前 Thread 已授权文档。 |
-| `api/knowledge.py` | `POST /api/threads/{id}/documents/{file_id}/index`、`GET /api/threads/{id}/documents` 等最小接口（异步建索引可查询状态）；不能把耗时 Docling 解析直接堵塞事件循环。 |
-| `frontend/src/components/DocumentPanel.tsx` | 上传后索引按钮/状态、文档选择、可跳转的来源页码或片段；不承诺具备完整 PDF 阅读器。 |
-| `tests/test_parser.py`、`test_chunker.py`、`test_vector_store.py`、`test_knowledge_api.py` | 一份文本型 PDF/MD 解析、Chunk 位置一致性、索引检索、文档 Scope、无命中拒答、重建版本清理和失败恢复。 |
+**业务链**：P03 上传 PDF/Markdown/TXT → 用户显式建立索引（提示文档片段发送至其配置的 Embedding 服务）→ Workspace 安全读取并校验 SHA → Docling PDF 结构解析/文本 UTF-8 解码 → 按页/段落/章节分块 → LangChain OpenAIEmbeddings → Chroma 本地持久索引 → SQLite 发布 READY → Lead 调用 search_knowledge(query,document_ids?,top_k=5) → 当前 Thread READY 文档中真实检索片段 → 服务端登记 Run scoped K evidence ID → 回答引用 [K:UUID] → 前端展示可核对的原文与页码/行号。复杂比较可调用已有 research Child 的只读知识检索，general 不扩大权限。后续追问重新检索并使用当前 Run 的证据 ID。
 
-**固定检索逻辑**：V1 先 `top_k=5` 向量检索，命中片段附 `document_id/chunk_id/page/section` 及证据 ID；无可靠页码时只引用文件和片段，不伪造 PDF 页码。答案只能引用真实返回的 Evidence ID，禁止把生成摘要或虚构元数据当作原文事实。暂不做 Hybrid/Rerank、多级知识图谱和复杂智能路由，后续需有独立评测收益才扩展。
+**关键边界**：
+- 文档只支持有文字层 PDF/MD/TXT；原有 PDF 10MiB、文本 2MiB、每Thread配额保留。Docling 禁用OCR/远程资源及无关图片处理，使用真实 provenance；无可靠位置显示未知，不从 Markdown 猜页码。同步解析/Chroma 放线程，单机一次只处理一个索引任务，使用现有 lifespan 管理，无新 MQ/Job 平台。
+- 分块为简单结构化分组，目标最多1200字符且1600 UTF-8字节，约150字符以内重叠，真实页/行/原文与用于 embedding 的附加标题分开。暂定处理上限100页/2000块可配置，超限明确失败而非静默截断。
+- Embedding 配置独立 EMBEDDING_MODEL/API_KEY/BASE_URL；不默认沿用 chat key 或偷偷下载默认本地模型；缺配置时旧 Agent 正常使用，知识索引/检索提示未配置。真实模型和维度须由实际响应确认。安装依赖时兼容现有 Python3.12/uv锁，不能擅自升级 Agent 框架。
+- SQLite 保存不可变 chunks/索引版本，Chroma 只存向量及可信 ID 元数据；使用同一 embedding profile 的 collection，cosine distance（越小越相近，不是置信度），强制 thread_id + active_version_ids 过滤并经 SQL 复核。新版本全部写入成功后才切换 active；失败旧有效版本可用、staging 不可检索；重启不自动重发收费调用。移除索引保留原件和历史引用。
+- search_knowledge 是单个只读 ToolRuntime 工具，默认 top_k=5、最大5；可指定本会话文档 ID，绝不跨Thread/回退全库。父/Research Child 共享本Run真实知识证据。K ID 与 P07 web evidence 分离，不修改旧研究报告 schema。最终引用按当前 Run 登记集合校验，仅有效 ID 可映射来源；存在真实引用不等于内容语义已验证。无资料/证据不足时说明局限，暂不设无评测依据的硬阈值或宣称概率。
+- UI 每子阶段同步：解析预览 → 索引状态/重建/移除 → 对话来源卡片 → 完整业务验收；不建新聊天界面/PDF 阅读器。保留原生摘要、取消、Run/Checkpoint/SSE、工具权限和统计。
 
-**实现次序**：P08-A Docling Parser/Chunk → P08-B Embedding/Chroma → P08-C Ingest/Search Tool 与引用 → P08-D 文档 UI 与局部金标 QA。只测 `knowledge` 当前模块及直接 Tool/API 消费者，不重跑 Deep Research 全套任务。
+| 阶段 | 文件与职责概览 | 验收 |
+| --- | --- | --- |
+| P08-A | knowledge/models, parser, chunker, repository, service; workspace/service; runtime/db; api/knowledge; DocumentPanel; docling 依赖 | 真 PDF/MD/TXT 解析、真实位置、分块、错误与权限、解析预览（未向量化） |
+| P08-B | knowledge/embedding, vector_store; 现有知识服务/索引版本; config/main; Chroma 依赖和 UI | 真 Chroma + Fake embedding 复现排序、过滤、重建/失败/重启，真实 embedding 有配置时独立 smoke |
+| P08-C | knowledge evidence; tools/knowledge_tools; context/runner/registry/Child; document-analysis Skill; evidence HTTP/UI | 真实 ToolRuntime 检索、跨文档问答、引用真实原文、父子只读、无命中/伪造引用/隔离 |
+| P08-D | 固定非隐私样本、局部 E2E 与 eval、README/进度 | 同Thread问答/追问/重启，Recall@5、引用有效率、人工核对支持度，分别记录真实与 Fake；前端完整验收 |
 
-**参考**：DeerFlow 的 Workspace/Tool/Skill 接入形式；RAG 内部是我们独立实现，不把其 `deep-research/SKILL.md` 当向量数据库实现。Docling 官方从 `DocumentConverter` 返回 `ConversionResult`，应检查 `result.status` 并利用 `result.document` 的 provenance 信息，具体 API 用锁定版本实测。
+**明确不做**：Hybrid/Rerank、GraphRAG、扫描OCR、多用户/知识库分享、外部知识库产品、新 Agent 图和队列、修改 P07 原生摘要算法。官方库优先，若兼容性或安全需求迫使改变既定选型，先报告最小差异，不能让 Codex 自行重做架构。只测 P08 新增/修改和直接受影响调用方；每阶段独立 commit、局部测试、前端构建，最终 PENDING_REVIEW，用户人工审核前不自动进入 P09。
 
 ### P09 — UI 完善、部署、定版评测与最终交付
 
