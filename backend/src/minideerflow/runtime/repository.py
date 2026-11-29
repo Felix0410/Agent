@@ -160,6 +160,7 @@ class RuntimeRepository:
         *,
         status: RunStatus,
         answer: str | None = None,
+        partial_answer: str | None = None,
         tool_calls: list[ToolTrace] | None = None,
         error_code: str | None = None,
         needs_recovery: bool = False,
@@ -175,6 +176,7 @@ class RuntimeRepository:
             tool_calls,
             error_code,
             needs_recovery,
+            partial_answer,
         )
 
     async def _update_run(
@@ -186,6 +188,7 @@ class RuntimeRepository:
         tool_calls: list[ToolTrace] | None,
         error_code: str | None,
         needs_recovery: bool,
+        partial_answer: str | None = None,
     ) -> RunDto:
         """更新 Run 状态"""
         async with self.database.transaction() as conn:
@@ -202,7 +205,9 @@ class RuntimeRepository:
             }
             if current.status not in expected or (current.status, target) not in allowed:
                 raise RepositoryError("INVALID_RUN_TRANSITION", "Run transition rejected")
-            if target == RunStatus.SUCCEEDED and current.cancel_requested_at is not None:
+            if (
+                target == RunStatus.SUCCEEDED or error_code == "LOOP_DETECTED"
+            ) and current.cancel_requested_at is not None:
                 raise RepositoryError("RUN_CANCEL_REQUESTED", "Cancellation already requested")
             if target == RunStatus.CANCELLED and current.cancel_requested_at is None:
                 raise RepositoryError("INVALID_RUN_TRANSITION", "Cancellation was not requested")
@@ -214,11 +219,12 @@ class RuntimeRepository:
             now = utc_now_iso()
             # 3. 更新 Run 状态
             await conn.execute(
-                """UPDATE runs SET status=?, answer=?, tool_trace_json=?, error_code=?,
+                """UPDATE runs SET status=?, answer=?, partial_answer=?, tool_trace_json=?, error_code=?,
                    started_at=?, finished_at=? WHERE id=? AND status=?""",
                 (
                     target.value,
                     answer if target == RunStatus.SUCCEEDED else None,
+                    partial_answer if target == RunStatus.FAILED else None,
                     json.dumps([t.model_dump() for t in (tool_calls or [])], ensure_ascii=False),
                     error_code if target == RunStatus.FAILED else None,
                     now if target == RunStatus.RUNNING else current.started_at,

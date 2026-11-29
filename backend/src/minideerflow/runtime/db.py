@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS runs (
     answer TEXT,
     tool_trace_json TEXT NOT NULL DEFAULT '[]',
     error_code TEXT,
+    partial_answer TEXT,
     created_at TEXT NOT NULL,
     started_at TEXT,
     finished_at TEXT
@@ -199,6 +200,8 @@ class RuntimeDatabase:
                     await self.connection.execute(
                         "ALTER TABLE runs ADD COLUMN cancel_requested_at TEXT"
                     )
+                if "partial_answer" not in columns:
+                    await self.connection.execute("ALTER TABLE runs ADD COLUMN partial_answer TEXT")
                 # P06分项提交产生的旧usage表也可原地补齐统计来源。
                 async with self.connection.execute("PRAGMA table_info(usage_calls)") as cursor:
                     usage_columns = {row["name"] for row in await cursor.fetchall()}

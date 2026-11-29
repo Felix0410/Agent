@@ -11,11 +11,12 @@ from openai import APIError, APITimeoutError
 
 from minideerflow.agents.context import AgentRunContext
 from minideerflow.agents.lead import build_lead_agent
+from minideerflow.agents.loop_detection import LoopDetectionMiddleware
 from minideerflow.agents.middleware import (
     ModelUsageMiddleware,
     ToolUsageMiddleware,
 )
-from minideerflow.agents.service import AgentExecutionError, validate_message
+from minideerflow.agents.service import AgentExecutionError, AgentResponse, validate_message
 from minideerflow.agents.state import P04AgentState
 from minideerflow.agents.subagents.dispatcher import TaskDispatcher
 from minideerflow.agents.summarization import (
@@ -237,6 +238,9 @@ class RunService:
                     " For relevant tasks, discover approved learned skills via list_skills and read_skill. "
                     "Use current user intent and current tool results. Never replay prior writes on your own."
                 )
+            detector = LoopDetectionMiddleware(
+                self.settings, lambda kind, payload: self._emit(run.id, kind, payload)
+            )
             # 5. 创建运行上下文
             context = None
             # 6. 检查是否有工作空间
@@ -298,6 +302,7 @@ class RunService:
                     state_schema=P04AgentState if p04 else None,
                     middleware=[
                         *summarization_middleware(model, self.settings),
+                        detector,
                         ModelUsageMiddleware(),
                         ToolOutputBudgetMiddleware(),
                         ToolGuardMiddleware(self.tool_registry),
@@ -305,6 +310,7 @@ class RunService:
                     if p04
                     else [
                         *summarization_middleware(model, self.settings),
+                        detector,
                         ModelUsageMiddleware(),
                         ToolUsageMiddleware("parent"),
                     ],
@@ -330,7 +336,9 @@ class RunService:
                         "List document IDs if needed. Rewrite referential questions into specific standalone searches. "
                         "For complex comparisons use scoped subqueries and assess_knowledge_evidence. "
                         "If assessment finds gaps, use a different targeted query for missing facts. "
-                        "If evidence is insufficient or conflicting, say so. Simple facts need no assessment. "
+                        "For a single fact, search once first and answer directly if supported. "
+                        "Avoid repeating list/read/delegation when evidence already supports the answer. "
+                        "If evidence is insufficient or conflicting, say so. "
                         "Honor explicit document scope, and only use web sources if requested or explicitly authorized. "
                         "Use [K:UUID] only for this run's actual evidence. "
                         "Search again for follow-ups; if excerpts do not support a claim, say what is missing. "
@@ -358,6 +366,7 @@ class RunService:
                     prompt_suffix=memory_notice,
                     middleware=[
                         *summarization_middleware(model, self.settings),
+                        detector,
                         ModelUsageMiddleware(),
                         ToolUsageMiddleware("parent"),
                     ],
@@ -387,8 +396,15 @@ class RunService:
                 if self.research_service:
                     await self.research_service.repository.finish_run_requests(run.id)
                 await tracker.flush()
-            if tracker.outcome_unknown:
-                raise BudgetError("OUTCOME_UNKNOWN")
+            if tracker.outcome_unknown or detector.stopped:
+                # 已配对的 trace 保留；未知写入优先于循环停止。
+                await self._fail_run(
+                    run.id,
+                    "OUTCOME_UNKNOWN" if tracker.outcome_unknown else "LOOP_DETECTED",
+                    tracker.outcome_unknown,
+                    response=response,
+                )
+                return
             # 8. 持久化最终答案和工具调用轨迹
             await self._emit(run.id, "assistant_final", {"answer": response.answer})
             await self.repository.complete_run(
@@ -477,7 +493,9 @@ class RunService:
             if self.events:
                 await self.events.close_run(run_id)
 
-    async def _fail_run(self, run_id: str, code: str, graph_started: bool) -> None:
+    async def _fail_run(
+        self, run_id: str, code: str, graph_started: bool, *, response: AgentResponse | None = None
+    ) -> None:
         """处理运行失败异常，记录错误并发送事件。"""
         try:
             # 1. 检查运行是否已取消
@@ -491,7 +509,12 @@ class RunService:
                 return
             # 3. 记录错误并持久化失败状态
             await self.repository.complete_run(
-                run_id, status=RunStatus.FAILED, error_code=code, needs_recovery=graph_started
+                run_id,
+                status=RunStatus.FAILED,
+                error_code=code,
+                needs_recovery=graph_started,
+                partial_answer=response.answer if response and code == "LOOP_DETECTED" else None,
+                tool_calls=response.tool_calls if response else None,
             )
             # 4. 发送错误事件和运行结束事件
             await self._emit(run_id, "error", {"code": code, "message": "Run execution failed"})
@@ -499,6 +522,11 @@ class RunService:
             # 5. 关闭事件通道
             if self.events is not None:
                 await self.events.close_run(run_id)
+        except RepositoryError as exc:
+            if exc.code == "RUN_CANCEL_REQUESTED":
+                await self._finish_cancel(run_id, graph_started, entry[1] if entry else None)
+            else:
+                logger.error("Run failure transition rejected (run_id=%s)", run_id)
         except Exception:  # noqa: BLE001 - 边界统一脱敏，保持取消和既有失败语义
             logger.error("Run failure persistence failed (run_id=%s)", run_id)
 

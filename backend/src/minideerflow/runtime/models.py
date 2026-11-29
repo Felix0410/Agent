@@ -33,6 +33,7 @@ class RunDto(BaseModel):
     input_message: str
     status: RunStatus
     answer: str | None = None
+    partial_answer: str | None = None
     tool_calls: list[ToolTrace] = Field(default_factory=list)
     error_code: str | None = None
     created_at: str

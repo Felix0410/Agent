@@ -21,6 +21,7 @@ export type RunDto = {
     result: string;
     ok: boolean;
   }[];
+  partial_answer?: string | null;
   error_code: string | null;
   created_at: string;
   started_at: string | null;
@@ -109,6 +110,8 @@ export function subscribeRunEvents(
     "tool_end",
     "assistant_final",
     "error",
+    "loop_warning",
+    "loop_stopped",
     "run_end",
     "stream_gap",
   ];

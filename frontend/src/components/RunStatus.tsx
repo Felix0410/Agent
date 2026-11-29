@@ -11,6 +11,7 @@ import type { RunDto } from "../api/runtime";
 
 /** 只展示持久化终态，不把模型的“完成”措辞作为成功证据。 */
 export type LiveRun = {
+  loopState?: "warning" | "stopped";
   todos?: TodoItem[];
   subtasks?: Record<string, TaskRecord>;
   fragments: Record<string, string>;
@@ -57,6 +58,9 @@ export default function RunStatus({
               : "取消运行"}
           </button>
         )}
+      {run.error_code === "LOOP_DETECTED" && (
+        <p role="alert">{run.partial_answer ?? "检测到重复工具调用，运行已停止。"}</p>
+      )}
       {run.error_code === "OUTCOME_UNKNOWN" && (
         <p role="alert">
           部分已启动操作结果未知，请检查已登记产物或外部系统；不会自动重试。
@@ -107,6 +111,11 @@ export default function RunStatus({
       )}
       {live && !["SUCCEEDED", "FAILED", "CANCELLED"].includes(run.status) && (
         <div aria-live="polite">
+          {live.loopState && (
+            <p role="status">
+              {live.loopState === "warning" ? "检测到重复调用，已提醒模型调整策略。" : "已拦截重复调用，正在保存结果。"}
+            </p>
+          )}
           <p>流式内容（待服务端确认终态）</p>
           <output>
             {live.answer ?? Object.values(live.fragments).join("\n")}

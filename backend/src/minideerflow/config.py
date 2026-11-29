@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     # P06 持久Run最长600秒，与前端720秒轮询配套；P01单轮仍为45秒。
     run_timeout_seconds: float = Field(default=600, gt=0, le=600)
     # 未知窗口不猜模型规格；官方近似Token/消息数只触发摘要，不作为执行许可。
+    loop_detection_enabled: bool = True
+    loop_warn_threshold: int = Field(default=3, ge=1)
+    loop_hard_threshold: int = Field(default=5, ge=2)
+    loop_window_size: int = Field(default=20, ge=2)
     summarization_enabled: bool = True
     summarization_trigger_tokens: int = Field(default=6000, ge=128, le=1000000)
     summarization_trigger_messages: int = Field(default=24, ge=3, le=1000)
@@ -93,6 +97,8 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def separate_database_files(self) -> "Settings":
         """业务库与 Graph 库必须分开，不能误认为两者有原子事务。"""
+        if not self.loop_warn_threshold < self.loop_hard_threshold <= self.loop_window_size:
+            raise ValueError("loop thresholds must satisfy warn < hard <= window")
         if self.summarization_trigger_messages <= self.summarization_keep_messages:
             raise ValueError("summary message trigger must exceed retained messages")
         if self.runtime_db_path == self.checkpoint_db_path:

@@ -8,6 +8,7 @@ from langgraph.errors import GraphRecursionError
 from openai import APIError, APITimeoutError
 
 from minideerflow.agents.context import ChildContext
+from minideerflow.agents.loop_detection import LoopDetectionMiddleware
 from minideerflow.agents.middleware import (
     ModelUsageMiddleware,
     ToolTraceObserver,
@@ -37,13 +38,16 @@ async def execute_child(
         # 1. 创建子任务Agent
         model = model_factory()
         traces = []
+        settings = settings or get_settings()
+        detector = LoopDetectionMiddleware(settings)
         agent = create_agent(
             model,
             tools,
             checkpointer=None,
             middleware=[
                 ToolTraceObserver(traces),
-                *summarization_middleware(model, settings or get_settings(), source="child"),
+                *summarization_middleware(model, settings, source="child"),
+                detector,
                 ModelUsageMiddleware("child"),
                 # 新可信Child使用Guard统一计数；旧直接调用接口保留原路径，不叠加。
                 ToolGuardMiddleware(child_context.tool_registry)
@@ -64,7 +68,7 @@ async def execute_child(
         # 3. 提取子任务结果
         messages = state["messages"]
         answer = extract_final_answer(messages)
-        if any(not trace.ok for trace in traces):
+        if not detector.stopped and any(not trace.ok for trace in traces):
             return TaskResult(
                 task_id=task_id, status=TaskStatus.FAILED, error_code="SUBTASK_TOOL_ERROR"
             )
@@ -81,7 +85,8 @@ async def execute_child(
         # 5. 返回子任务结果
         return TaskResult(
             task_id=task_id,
-            status=TaskStatus.COMPLETED,
+            status=TaskStatus.FAILED if detector.stopped else TaskStatus.COMPLETED,
+            error_code="LOOP_DETECTED" if detector.stopped else None,
             summary=answer[:1600],
             truncated=len(answer) > 1600,
             source_file_ids=sources,
