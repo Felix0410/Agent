@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  forgetMemory, listMemories, listMemoryJobs, memoryStatus, patchMemory, retryMemoryJob,
+  forgetMemory, listMemories, listMemoryJobs, memoryStatus, patchMemory, reindexMemory, retryMemoryJob,
 } from "../api/memory";
 import type { MemoryEntry, MemoryJob, MemoryStatus } from "../api/memory";
 
@@ -45,10 +45,12 @@ export default function MemoryPanel() {
         <p>
           {status.enabled ? "提取已启用。" : "提取已停用。"}
           启用后，最少必要的用户陈述会发送至配置的 ChatModel，该服务可能位于远程。
-          {status.recall === "unavailable" && " 当前未接入语义召回。"}
+          {status.recall === "degraded" && " 当前使用确定性匹配。"}
+          {status.recall === "available" && " 已配置语义索引。"}
         </p>
       )}
       <button onClick={refresh}>刷新记忆与任务</button>
+      {status?.enabled && <button onClick={() => update(reindexMemory)}>重建记忆索引</button>}
       {error && <output role="alert">{error}</output>}
       <ul>
         {entries.map((entry) => (

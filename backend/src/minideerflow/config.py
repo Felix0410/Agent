@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     minideerflow_port: int = Field(default=8000, ge=1, le=65535)
     memory_enabled: bool = False
     experience_learning_enabled: bool = False
+    memory_allow_remote_embedding: bool = False
+    memory_recall_timeout_seconds: float = Field(default=3, gt=0, le=10)
     memory_extract_timeout_seconds: float = Field(default=20, gt=0, le=60)
     knowledge_enabled: bool = False
     knowledge_chroma_path: Path | None = None

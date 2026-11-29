@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 
@@ -12,6 +13,7 @@ from minideerflow.api.demo import router
 from minideerflow.api.files import router as files_router
 from minideerflow.api.knowledge import router as knowledge_router
 from minideerflow.api.memory import router as memory_router
+from minideerflow.api.memory import run_router as run_memory_router
 from minideerflow.api.research import router as research_router
 from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
@@ -23,6 +25,7 @@ from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.knowledge.service import KnowledgeService
 from minideerflow.knowledge.vector_store import ChromaIndex
 from minideerflow.memory.extractor import MemoryExtractor
+from minideerflow.memory.index import MemoryIndex
 from minideerflow.memory.repository import MemoryRepository
 from minideerflow.memory.service import MemoryService
 from minideerflow.memory.worker import MemoryWorker
@@ -142,6 +145,29 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             research_service=app.state.research,
             knowledge_service=app.state.knowledge,
         )
+        memory_index = None
+        if settings.memory_enabled and embedding_configured(settings):
+            try:
+                host = urlsplit(settings.embedding_base_url or "").hostname
+                if (
+                    host in {"127.0.0.1", "::1", "localhost"}
+                    or settings.memory_allow_remote_embedding
+                ):
+                    if index is None:
+                        path = (
+                            settings.knowledge_chroma_path
+                            or settings.runtime_db_path.parent / "chroma"
+                        )
+                        if path.resolve().is_relative_to(settings.workspace_root_path.resolve()):
+                            raise ValueError("Memory index must be outside the workspace")
+                        memory_chroma = await asyncio.to_thread(ChromaIndex, path)
+                    else:
+                        memory_chroma = index
+                    memory_index = MemoryIndex(
+                        memory_chroma.client, embedding or EmbeddingProvider(settings)
+                    )
+            except Exception:  # noqa: BLE001 - 索引初始化失败时降级为确定性 SQL 匹配。
+                logging.getLogger("minideerflow").warning("Memory index initialization unavailable")
         # 学习使用同一模型工厂的无工具调用，独立于 Agent 的终态和用量。
         memory = MemoryService(
             MemoryRepository(database),
@@ -150,12 +176,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 lambda: runner.model_factory(settings), settings.memory_extract_timeout_seconds
             ),
             settings,
+            memory_index,
         )
         app.state.memory = memory
         app.state.memory_worker = MemoryWorker(memory)
         await app.state.memory_worker.start()
         stack.push_async_callback(app.state.memory_worker.shutdown)
         runner.memory_worker = app.state.memory_worker
+        runner.memory_service = memory
         # 13. 启动运行服务
         runner.start()
         stack.push_async_callback(runner.shutdown)
@@ -176,6 +204,7 @@ def create_app() -> FastAPI:
     app.include_router(research_router)
     app.include_router(knowledge_router)
     app.include_router(memory_router)
+    app.include_router(run_memory_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

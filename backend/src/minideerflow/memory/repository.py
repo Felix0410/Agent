@@ -1,5 +1,6 @@
 """在现有业务事务中维护记忆当前值、版本、来源与任务。"""
 
+import json
 from uuid import uuid4
 
 from minideerflow.memory.models import (
@@ -299,3 +300,45 @@ class MemoryRepository:
             )
             if result.rowcount != 1:
                 raise MemoryError("MEMORY_RETRY_UNAVAILABLE", "This job cannot be retried", 409)
+
+    async def active_entries(self, memory_id=None):
+        """召回始终以当前 SQL 值为准，不从向量库读取正文。"""
+        async with self.database.transaction() as conn:
+            return await rows(
+                conn,
+                SELECT_ENTRIES
+                + """ AND e.status='ACTIVE' AND (? IS NULL OR e.id=?)
+                ORDER BY e.pinned DESC,e.updated_at DESC,e.id""",
+                (memory_id, memory_id),
+            )
+
+    async def indexed(self, memory_id, revision, profile):
+        async with self.database.transaction() as conn:
+            await conn.execute(
+                """UPDATE memory_entries SET index_profile=?, index_status=?
+                WHERE id=? AND revision=? AND status='ACTIVE'""",
+                (profile, "READY" if profile else "DIRTY", memory_id, revision),
+            )
+
+    async def save_recall(self, run_id, status, refs):
+        """只持久化实际装配给 Lead 的引用元数据。"""
+        async with self.database.transaction() as conn:
+            await conn.execute(
+                "INSERT OR REPLACE INTO memory_run_recall VALUES(?,?,?)",
+                (run_id, status, json.dumps(refs)),
+            )
+
+    async def read_recall(self, run_id):
+        async with self.database.transaction() as conn:
+            record = await one(conn, "SELECT * FROM memory_run_recall WHERE run_id=?", (run_id,))
+            if record is None:
+                return {"status": "unavailable", "references": []}
+            refs = json.loads(record["refs_json"])
+            for ref in refs:
+                entry = await one(
+                    conn, "SELECT status,revision FROM memory_entries WHERE id=?", (ref["id"],)
+                )
+                ref["current"] = bool(
+                    entry and entry["status"] == "ACTIVE" and entry["revision"] == ref["revision"]
+                )
+            return {"status": record["status"], "references": refs}

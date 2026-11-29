@@ -36,7 +36,7 @@ async def jobs(
 @router.patch("/entries/{memory_id}")
 async def patch_entry(memory_id: str, patch: MemoryPatch, request: Request):
     try:
-        return {"revision": await request.app.state.memory.repository.patch(memory_id, patch)}
+        return {"revision": await request.app.state.memory.patch(memory_id, patch)}
     except MemoryError as exc:
         raise workspace_http_error(exc) from None
 
@@ -44,7 +44,7 @@ async def patch_entry(memory_id: str, patch: MemoryPatch, request: Request):
 @router.delete("/entries/{memory_id}", status_code=204)
 async def forget(memory_id: str, request: Request):
     try:
-        await request.app.state.memory.repository.forget(memory_id)
+        await request.app.state.memory.forget(memory_id)
     except MemoryError as exc:
         raise workspace_http_error(exc) from None
     return Response(status_code=204)
@@ -57,3 +57,27 @@ async def retry(job_id: str, request: Request):
     except MemoryError as exc:
         raise workspace_http_error(exc) from None
     return {"status": "PENDING"}
+
+
+@router.post("/reindex")
+async def reindex(request: Request):
+    service = request.app.state.memory
+    if not service.settings.memory_enabled:
+        raise workspace_http_error(
+            MemoryError("MEMORY_DISABLED", "Memory learning is disabled", 409)
+        )
+    return await service.reindex()
+
+
+run_router = APIRouter()
+
+
+@run_router.get("/api/runs/{run_id}/memory")
+async def run_memory(run_id: str, request: Request):
+    from minideerflow.runtime.repository import RepositoryError
+
+    try:
+        await request.app.state.repository.get_run(run_id)
+    except RepositoryError:
+        raise workspace_http_error(MemoryError("RUN_NOT_FOUND", "Run not found", 404)) from None
+    return await request.app.state.memory.repository.read_recall(run_id)

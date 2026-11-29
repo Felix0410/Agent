@@ -30,4 +30,8 @@ CREATE TABLE IF NOT EXISTS memory_jobs (
 CREATE TABLE IF NOT EXISTS memory_suppressions (
     suppression_hash TEXT PRIMARY KEY, forgotten_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS memory_run_recall (
+    run_id TEXT PRIMARY KEY REFERENCES runs(id), status TEXT NOT NULL, refs_json TEXT NOT NULL
+);
 """

@@ -54,3 +54,16 @@ export function patchMemory(entry: MemoryEntry, patch: { content?: string; pinne
 export function forgetMemory(id: string) {
   return mutate(id, "DELETE");
 }
+
+export type RunMemory = {
+  status: string;
+  references: { id: string; revision: number; source_type: string; current: boolean }[];
+};
+
+export function getRunMemory(runId: string) {
+  return request<RunMemory>(`/api/runs/${encodeURIComponent(runId)}/memory`);
+}
+
+export function reindexMemory() {
+  return request<{ ready: number; dirty: number }>("/api/memory/reindex", {});
+}

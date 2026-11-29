@@ -1,3 +1,4 @@
+import RunMemoryPanel from "./RunMemoryPanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
 import ResearchPanel from "./ResearchPanel";
 import UsagePanel from "./UsagePanel";
@@ -70,6 +71,9 @@ export default function RunStatus({
       )}
       {run.error_code === "AGENT_RECURSION_LIMIT" && (
         <p role="alert">工具循环已达到图递归保护上限；已有结果仍保留。</p>
+      )}
+      {["SUCCEEDED", "FAILED", "CANCELLED"].includes(run.status) && (
+        <RunMemoryPanel key={run.id} runId={run.id} />
       )}
       <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={planRevision} />
       <UsagePanel

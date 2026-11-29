@@ -83,6 +83,7 @@ class RunService:
         self.research_service = research_service
         self.knowledge_service = knowledge_service
         self.memory_worker = None
+        self.memory_service = None
         self.skill_service = skill_service
         self.tool_registry = tool_registry
         self.plans = plans
@@ -221,6 +222,12 @@ class RunService:
                 if self.settings.memory_enabled
                 else ""
             )
+            if self.memory_service and self.settings.memory_enabled:
+                try:
+                    snapshot = await self.memory_service.recall(run)
+                    memory_notice += snapshot.prompt
+                except Exception:  # noqa: BLE001 - 记忆服务边界独立于普通 Agent。
+                    logger.warning("Memory snapshot unavailable (run_id=%s)", run.id)
             # 5. 创建运行上下文
             context = None
             # 6. 检查是否有工作空间
