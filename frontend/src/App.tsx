@@ -1,3 +1,4 @@
+import MemoryPanel from "./components/MemoryPanel";
 import CapabilityPanel from "./components/CapabilityPanel";
 import { useEffect, useRef, useState } from "react";
 import { request } from "./api";
@@ -213,6 +214,7 @@ export default function App() {
         )}
       </section>
 
+      <MemoryPanel />
       <CapabilityPanel />
       <footer>
         当前已实现：P00 健康 / P01 单轮 Agent 与计算 / P02 会话记忆 / 后台 Run /

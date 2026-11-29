@@ -1,0 +1,33 @@
+"""长期记忆业务表，随现有 SQLite 初始化增量安装。"""
+
+MEMORY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS memory_entries (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL CHECK(owner='local'),
+    kind TEXT NOT NULL, subject TEXT NOT NULL, attribute TEXT NOT NULL, scope_key TEXT NOT NULL,
+    slot_key TEXT NOT NULL, content_hash TEXT, revision INTEGER NOT NULL, status TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    source_order TEXT NOT NULL, index_status TEXT NOT NULL DEFAULT 'DIRTY', index_profile TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_memory_active_value
+    ON memory_entries(owner, slot_key, content_hash) WHERE status='ACTIVE';
+CREATE TABLE IF NOT EXISTS memory_revisions (
+    memory_id TEXT NOT NULL REFERENCES memory_entries(id), revision INTEGER NOT NULL,
+    content TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY(memory_id,revision)
+);
+CREATE TABLE IF NOT EXISTS memory_sources (
+    id TEXT PRIMARY KEY, memory_id TEXT NOT NULL, revision INTEGER NOT NULL,
+    thread_id TEXT REFERENCES threads(id), run_id TEXT REFERENCES runs(id),
+    source_type TEXT NOT NULL, feedback_revision INTEGER, quote TEXT,
+    FOREIGN KEY(memory_id,revision) REFERENCES memory_revisions(memory_id,revision)
+);
+CREATE TABLE IF NOT EXISTS memory_jobs (
+    id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id),
+    kind TEXT NOT NULL, event_version INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL,
+    error_code TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    UNIQUE(run_id,kind,event_version)
+);
+CREATE TABLE IF NOT EXISTS memory_suppressions (
+    suppression_hash TEXT PRIMARY KEY, forgotten_at TEXT NOT NULL
+);
+"""

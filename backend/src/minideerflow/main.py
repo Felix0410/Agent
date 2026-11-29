@@ -11,6 +11,7 @@ from minideerflow.api.capabilities import router as capabilities_router
 from minideerflow.api.demo import router
 from minideerflow.api.files import router as files_router
 from minideerflow.api.knowledge import router as knowledge_router
+from minideerflow.api.memory import router as memory_router
 from minideerflow.api.research import router as research_router
 from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
@@ -21,6 +22,10 @@ from minideerflow.knowledge.repository import KnowledgeRepository
 from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.knowledge.service import KnowledgeService
 from minideerflow.knowledge.vector_store import ChromaIndex
+from minideerflow.memory.extractor import MemoryExtractor
+from minideerflow.memory.repository import MemoryRepository
+from minideerflow.memory.service import MemoryService
+from minideerflow.memory.worker import MemoryWorker
 from minideerflow.research.provider import TavilyProvider
 from minideerflow.research.repository import ResearchRepository
 from minideerflow.research.service import ResearchService
@@ -137,6 +142,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             research_service=app.state.research,
             knowledge_service=app.state.knowledge,
         )
+        # 学习使用同一模型工厂的无工具调用，独立于 Agent 的终态和用量。
+        memory = MemoryService(
+            MemoryRepository(database),
+            repository,
+            MemoryExtractor(
+                lambda: runner.model_factory(settings), settings.memory_extract_timeout_seconds
+            ),
+            settings,
+        )
+        app.state.memory = memory
+        app.state.memory_worker = MemoryWorker(memory)
+        await app.state.memory_worker.start()
+        stack.push_async_callback(app.state.memory_worker.shutdown)
+        runner.memory_worker = app.state.memory_worker
         # 13. 启动运行服务
         runner.start()
         stack.push_async_callback(runner.shutdown)
@@ -156,6 +175,7 @@ def create_app() -> FastAPI:
     app.include_router(capabilities_router)
     app.include_router(research_router)
     app.include_router(knowledge_router)
+    app.include_router(memory_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

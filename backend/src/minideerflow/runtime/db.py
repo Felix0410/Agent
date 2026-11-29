@@ -7,6 +7,8 @@ from pathlib import Path
 
 import aiosqlite
 
+from minideerflow.memory.schema import MEMORY_SCHEMA
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS threads (
     id TEXT PRIMARY KEY NOT NULL,
@@ -180,7 +182,9 @@ class RuntimeDatabase:
         """仅初始化本项目业务表，不修改 Saver 的数据库结构。"""
         async with self._lock:
             try:
-                await self.connection.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nCOMMIT;")
+                await self.connection.executescript(
+                    "BEGIN IMMEDIATE;\n" + SCHEMA + MEMORY_SCHEMA + "\nCOMMIT;"
+                )
                 await self.connection.execute("BEGIN IMMEDIATE")
                 # 旧库CREATE IF NOT EXISTS不会增列，必须实际检查后幂等迁移。
                 async with self.connection.execute("PRAGMA table_info(runs)") as cursor:
