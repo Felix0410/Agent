@@ -32,7 +32,7 @@
 | **局部测试与验收** | 本次新增/修改内容和直接受影响接口的测试、可复现命令、必要真实 Smoke、失败或未运行的如实记录 |
 | 交付与停止条件 | 文件变更、提交分支和 SHA、进度文档更新、阻塞时如何处理、需用户批准才能继续的边界 |
 
-**当前架构文档和 P00–P10 的逐文件规划属于“全局参考基线”，不等于未来每个阶段已完成最终审核。** 在启动 P01、P02……之前，需以最新代码重新复核对应章节、细化和必要时修正，先取得用户同意。禁止让 Codex 根据大纲自行决定各种尚未确认的实现细节，也禁止因为已有详细预案就跳过当阶段设计。
+**当前架构文档和 P00–P12 的逐文件规划属于“全局参考基线”，不等于未来每个阶段已完成最终审核。** 在启动 P01、P02……之前，需以最新代码重新复核对应章节、细化和必要时修正，先取得用户同意。禁止让 Codex 根据大纲自行决定各种尚未确认的实现细节，也禁止因为已有详细预案就跳过当阶段设计。
 
 **阶段与任务的区别**：阶段设计通过后，在同一阶段内部按批准的子任务 A/B/C 顺序开发，每个子任务执行局部测试并提交；若出现合同变更、库版本冲突或新增复杂风险，回到 ChatGPT 设计和用户审核，而不是让 Codex随意改实现。**不要求每个小任务重新设计整个阶段**，但关键决策变化必须重新审核。
 
@@ -94,7 +94,7 @@ Codex 报告必须明确列出“本次改了什么 → 测了哪些 → 为什�
 
 ## 4. 全局接口合同与预设文件规划（当前阶段审核后才最终执行）
 
-> 本节与后续 P00–P10 提供全项目的实现基线与逐文件参考规格，**不是对尚未开始阶段的不可更改任务指令**。开始某阶段时，必须先核对实际代码及对应上游文件，并通过“阶段设计先行”流程确认本阶段最终文件、函数及实现顺序。总体业务目标以 ARCHITECTURE.md 为准。以下 Python 代码路径默认相对 `backend/src/minideerflow/`，测试相对 `backend/tests/`，Web 文件相对 `frontend/src/`。**不要求 P00 一次建齐**；只在实现当前阶段时创建其文件。
+> 本节与后续 P00–P12 提供全项目的实现基线与逐文件参考规格，**不是对尚未开始阶段的不可更改任务指令**。开始某阶段时，必须先核对实际代码及对应上游文件，并通过“阶段设计先行”流程确认本阶段最终文件、函数及实现顺序。总体业务目标以 ARCHITECTURE.md 为准。以下 Python 代码路径默认相对 `backend/src/minideerflow/`，测试相对 `backend/tests/`，Web 文件相对 `frontend/src/`。**不要求 P00 一次建齐**；只在实现当前阶段时创建其文件。
 
 ### 4.1 开发责任边界
 
@@ -602,7 +602,7 @@ WHERE status IN ('CREATED', 'RUNNING');
 - 启动对孤儿 Run 保守标 `FAILED/RUN_INTERRUPTED` 并显示需恢复提示；未实现暂停/无损恢复时不得假称能恢复。
 - P01 健康/计算/一次性 Agent/CLI 保留；新增、修改后端的局部 pytest + Ruff 与前端 TypeScript/build 通过，真实模型和 Mock 的结果分开报告；每任务同步最简 Web 功能。
 - 所有新改 Python/TS/TSX 关键逻辑遵守根目录 `AGENTS.md`：中文解释复杂机制，长流程 `1./2./3.` 分段；接口/模型描述保持现有行为。
-- 只运行当前任务及直接受影响接口测试；不要因为迁移到 P02 就无边界跑 P00–P10 全集。关键行为改变/库冲突/Store API 无法按锁版实现，停止相关编码并提交精确证据给用户审核，Codex 不自行改技术栈。
+- 只运行当前任务及直接受影响接口测试；不要因为迁移到 P02 就无边界跑 P00–P12 全集。关键行为改变/库冲突/Store API 无法按锁版实现，停止相关编码并提交精确证据给用户审核，Codex 不自行改技术栈。
 
 **Git/停止条件**：本方案及 P02-A 代码已经位于 `feat/p02-runtime-web` 分支。B/C/D 以 [合并任务书](tasks/P02-BD.md) 一次交给 Codex，顺序实施，分别测试和提交 SHA，遇阻塞立即停下，不 reset/clean/force push，也不覆盖本地文件。最终 P02 Demo 完成后只标记 `PENDING_REVIEW`，用户审核通过才能 `ACCEPTED`；不得自动进入 P03。
 
@@ -1208,9 +1208,32 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 
 **边界**：只从真实用户陈述/显式反馈与服务器核验的执行记录学习，不以 SUCCEEDED 或 LLM 自评证明正确；未批准草稿不可被 Agent 读取，批准版本仅指导当前授权工具，不执行脚本、不重放历史写入、不修改公共 Skills。自动更新陈述记忆和自动生成程序性草稿，不等于模型参数训练或完全自主上线技能。记忆服务异常时继续正常对话。具体数据、接口、合并规则、审批及测试依任务书。每阶段独立提交、局部测试、前端同步。完成后 PENDING_REVIEW，不自动进入 P10。
 
-### P10 — UI 完善、部署、定版评测与最终交付
+### P10 — 混合检索、Agentic RAG 与持久知识库
 
-**补充交付**：纳入 P09 跨会话记忆与反馈驱动 Skill 复用真实 Demo，P08 Embedding+Rerank 对比评测；本期只收尾不新增主要业务机制。
+> PLAN_READY，仅设计；基线 feat/p09-adaptive-memory @ 9ac49a943ab9923e2ab8f922d8d04229f92c48e0；分支 feat/p10-agentic-rag。[逐文件实施合同](tasks/P10-ABCD.md)，[实际进度](progress/P10.md)。P09 仍 PENDING_REVIEW，原最终交付顺延 P12。
+
+**原版优先**：DeerFlow v2.0.0 的 Tool/Skill、Lead 与 Research Child 原生机制不变；参照 LangGraph 官方 Agentic RAG 的改写、证据评估与再检索思路，在已有工具循环内实现，不新增 Agent 图。P08 Chroma 本地 query 与 SQLite FTS5 官方组件复用，既有 Qwen3 模型不变。
+
+| 阶段 | 实现 | 验收 |
+| --- | --- | --- |
+| A | FTS5 BM25、RRF、现有 Rerank、明确降级 | 同授权 scope Top20+Top20→RRF20→Rerank Top1–5；中文/英文/技术词，旧索引 backfill 不重做向量，旧 K 引用兼容，重排失败保留有效召回 |
+| B | Query 改写/拆分、list_knowledge_documents、assess_knowledge_evidence、Skill 指导自主补查 | 简单任务不强制额外调用，复杂问题证据不足→补查→引用；真实 grader 不等于事实证明，超时/失败降级，复用原有工具和计量 |
+| C | 知识库成员及 Thread 显式关联 | 引用已有索引而不复制文件/向量；当前 Thread + 授权库并集，检索和登记证据均重核权限，历史引用保留；不放宽 Workspace 文件权限 |
+| D | 固定金标、真实检索和 Agent 对照、浏览器 | 至少24题，四种检索策略、单轮/Agentic 对照，Recall@5、MRR、nDCG、覆盖率、正确性、实际延迟和调用成本；真实/Fake 分开 |
+
+**关键边界**：不引入 Elasticsearch/Milvus/新 RAG 框架；FTS5 兼容探测，不可用时 dense 降级；中文不假称标准分词；所有分数按真实来源，纯词法命中无 cosine distance，历史 evidence 迁移不得丢失。知识库仅为显式文档引用集合，源会话/源版本仍需存在，解除关联不删除历史记录。长期记忆与知识库独立。默认检索策略以 D 实测决定，不宣称必然提升。逐文件任务与停止条件见合同。每项独立提交/局部测试/前端同步，最终 PENDING_REVIEW，不自动进入 P11。
+
+### P11 — Agent 可靠性与人机协同（预案，NOT_STARTED）
+
+待 P10 真实验收后再按当时源码细化，不作为当前 Codex 编码任务。
+- P11-A：参照 DeerFlow 固定版 loop detection middleware，检测重复工具名与规范化参数、重复失败/无进展，提醒改策略或结束循环；禁止恢复无依据的全局 Token/调用硬预算。
+- P11-B：优先官方 LangGraph interrupt / Command(resume=...) 或 LangChain HITL middleware，利用现有 Checkpoint、Run 生命周期实现等待审批/拒绝/参数修改/恢复；明确取消、重启、幂等、授权，避免重复副作用；先核对真实可批准工具和运行时契约。
+- P11-C：基于现有 P09 负反馈及真实失败记录提炼可核对教训，区分失败经验与已验证成功 Skill；用户审核、不自动固化错误流程、权限不提升。
+- P11-D：真实中断/重启/取消/循环与失败学习端到端验收，局部回归、前端同步。待详细设计审批后才实施。
+
+### P12 — UI 完善、部署、定版评测与最终交付
+
+**补充交付**：纳入 P09 跨会话记忆与反馈驱动 Skill 复用真实 Demo，P10 混合检索与 Agentic RAG 对比评测、P11 可靠性与审批恢复演示；本期只收尾不新增主要业务机制。
 
 **业务链**：在干净开发机按 README 启动 FastAPI + React → Web 创建/继续 Thread → 运行一个真实 Research 任务并下载报告 → 上传至少两份真实文档做跨文档问答 → 用 Workspace 工具生成真实文件 → 展示任务状态/错误/局部指标。这个阶段交付真实演示和可重复测量，不引入全新大功能。
 
@@ -1225,7 +1248,7 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 | `README.md` | 安装、配置、PyCharm/终端启动、Docker、三条业务真实 Demo、已知局限和 DeerFlow 参考/源码许可；只列实际已实现功能。 |
 | `tests/test_release_smoke.py`、前端对应组件测试 | 只验证本次新增部署/时间线/日志/发布合同；另实际运行三条**完整最终 Demo**，属于交付阶段约定而非每阶段全量回归。 |
 
-**实施次序**：P10-A 前端体验/错误状态 → P10-B 定版样本和 Eval Runner → P10-C 单机 Docker/环境复现 → P10-D 三条业务与记忆/Skill真实 Demo、来源归属与安全复核。若没有模型/搜索/Embedding Key，明确将对应真实 Demo 标记 BLOCKED 或 NOT_RUN，不编造演示结果。
+**实施次序**：P12-A 前端体验/错误状态 → P12-B 定版样本和 Eval Runner → P12-C 单机 Docker/环境复现 → P12-D 三条业务与记忆/Skill真实 Demo、来源归属与安全复核。若没有模型/搜索/Embedding Key，明确将对应真实 Demo 标记 BLOCKED 或 NOT_RUN，不编造演示结果。
 
 **固定评测口径**：Research 报告中实际引用有效性与人工支持度；RAG 的 Hit@K、引用可定位率、无命中拒答；文件任务实际产物校验；记录调用次数、时间和 Token（提供方返回或标 estimated）。不用 LLM 自评冒充人工真值。实测数据不足时不强行给 P95 等指标下结论。
 
@@ -1249,7 +1272,7 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 
 ## 7. 决策与风险（本文件集中维护，不再另建决策/测试文档）
 
-**已固定：** 独立新建项目、模块化单体、Python/FastAPI/LangGraph、React/Vite、SQLite、少量 Tools/MCP/Skills、Docling+Chroma、P00–P10 顺序、局部增量测试、逐阶段审核。
+**已固定：** 独立新建项目、模块化单体、Python/FastAPI/LangGraph、React/Vite、SQLite、少量 Tools/MCP/Skills、Docling+Chroma、P00–P12 顺序、局部增量测试、逐阶段审核。
 
 **可依据事实调整：** 锁定的具体依赖小版本、首个可用模型、联网搜索供应商；调整要写出触发原因与替代方案，不得影响架构主线。
 
@@ -1271,7 +1294,9 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 - [P07 进度记录](progress/P07.md)
 - [P08 进度记录](progress/P08.md)
 - [P09 进度记录 · 自适应记忆](progress/P09.md)
-- [P10 进度记录 · 最终交付](progress/P10.md)
+- [P10 进度记录 · Agentic RAG](progress/P10.md)
+- [P11 进度记录 · Agent 可靠性](progress/P11.md)
+- [P12 进度记录 · 最终交付](progress/P12.md)
 
 记录标准：实际执行日期、任务 ID、分支/提交 SHA、修改文件、仅本次变更涉及的测试命令与真实结果、未测/失败项、阻塞或设计偏差、人工审核意见。禁止根据“计划已写好”自动把开发状态改为完成。阶段状态为 `NOT_STARTED / PLAN_READY / IN_PROGRESS / PENDING_REVIEW / ACCEPTED / BLOCKED / DEFERRED`；未经人工验收不得设置 `ACCEPTED`。
 
