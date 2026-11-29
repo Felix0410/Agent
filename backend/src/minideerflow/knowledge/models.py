@@ -89,6 +89,9 @@ class RetrievalCandidate(RetrievalScores):
 
 
 class KnowledgeHit(RetrievalScores):
+    source_thread_id: str | None = None
+    base_id: str | None = None
+    base_name: str | None = None
     evidence_id: str | None = None
     chunk: ChunkRecord
     filename: str
@@ -123,6 +126,9 @@ class SearchResult(BaseModel):
 
 
 class KnowledgeEvidence(RetrievalScores):
+    source_thread_id: str | None = None
+    base_id: str | None = None
+    base_name: str | None = None
     id: str
     run_id: str
     thread_id: str
@@ -145,6 +151,8 @@ class ScopedDocument:
     filename: str
     active_version_id: str | None
     embedding_profile: str | None
+    base_id: str | None = None
+    base_name: str | None = None
 
 
 AssessmentText = Annotated[str, Field(min_length=1, max_length=240)]

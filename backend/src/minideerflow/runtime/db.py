@@ -7,7 +7,13 @@ from pathlib import Path
 
 import aiosqlite
 
-from minideerflow.knowledge.schema import EVIDENCE_INDEX, EVIDENCE_SCHEMA, migrate_evidence
+from minideerflow.knowledge.schema import (
+    EVIDENCE_INDEX,
+    EVIDENCE_SCHEMA,
+    LIBRARY_SCHEMA,
+    migrate_evidence,
+    migrate_library_evidence,
+)
 from minideerflow.memory.schema import LEARNING_SCHEMA, MEMORY_SCHEMA
 
 SCHEMA = """
@@ -180,6 +186,7 @@ class RuntimeDatabase:
                     + ";\n"
                     + EVIDENCE_INDEX
                     + ";\n"
+                    + LIBRARY_SCHEMA
                     + MEMORY_SCHEMA
                     + LEARNING_SCHEMA
                     + "\nCOMMIT;"
@@ -215,6 +222,7 @@ class RuntimeDatabase:
                                 f"ALTER TABLE {table} ADD COLUMN {name} {declaration}"
                             )
                 await migrate_evidence(self.connection)
+                await migrate_library_evidence(self.connection)
                 await self.connection.commit()
             except BaseException:
                 await self.connection.rollback()

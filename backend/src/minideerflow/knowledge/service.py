@@ -298,7 +298,6 @@ class KnowledgeService:
         before = perf_counter()
         try:
             dense = await self._dense(
-                thread_id,
                 initial,
                 query,
                 limit if hybrid or self.reranker and enable_rerank else top_k,
@@ -359,9 +358,8 @@ class KnowledgeService:
 
         # 3. SQL 复核当前范围后才将原文发送给重排，重排返回再核验一次。
         async with self._lock:
-            current = await self._current_versions(thread_id, initial)
             resolved = await self.repository.resolve_hits(
-                thread_id, list(current), [candidates[key] for key, _ in fused]
+                thread_id, initial, [candidates[key] for key, _ in fused]
             )
         if context and context.budget_tracker:
             await context.budget_tracker.check()
@@ -394,7 +392,7 @@ class KnowledgeService:
         items = await self.repository.authorize_scope(thread_id)
         return {item.active_version_id for item in items if item.active_version_id in initial}
 
-    async def _dense(self, thread_id, initial, query, limit, diag):
+    async def _dense(self, initial, query, limit, diag):
         if not self.embedding or not self.index:
             raise KnowledgeError("DENSE_UNAVAILABLE", "Dense retrieval is unavailable", 503)
         started = perf_counter()
@@ -410,7 +408,12 @@ class KnowledgeService:
             raise KnowledgeError(
                 "INDEX_REBUILD_REQUIRED", "Index must be rebuilt for this embedding", 409
             )
-        return await self.index.search(profile, thread_id, matching, vector, limit)
+        return await self.index.search_scoped(
+            profile,
+            {version: initial[version].source_thread_id for version in matching},
+            vector,
+            limit,
+        )
 
     async def _check_run(self, context):
         if context.knowledge_service is not self or context.workspace_service is not self.workspace:
@@ -454,7 +457,13 @@ class KnowledgeService:
                         else "REBUILD_REQUIRED"
                     )
             documents.append(
-                {"document_id": row.document_id, "filename": row.filename, "status": status}
+                {
+                    "document_id": row.document_id,
+                    "filename": row.filename,
+                    "status": status,
+                    "source_thread_id": row.source_thread_id,
+                    "base_name": row.base_name,
+                }
             )
         return {
             "documents": documents,

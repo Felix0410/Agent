@@ -14,6 +14,7 @@ from minideerflow.api.capabilities import router as capabilities_router
 from minideerflow.api.demo import router
 from minideerflow.api.files import router as files_router
 from minideerflow.api.knowledge import router as knowledge_router
+from minideerflow.api.knowledge_bases import router as knowledge_bases_router
 from minideerflow.api.memory import router as memory_router
 from minideerflow.api.memory import run_router as run_memory_router
 from minideerflow.api.research import router as research_router
@@ -23,6 +24,7 @@ from minideerflow.api.threads import router as threads_router
 from minideerflow.config import get_settings
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
 from minideerflow.knowledge.lexical import LexicalIndex
+from minideerflow.knowledge.library_repository import KnowledgeBaseRepository
 from minideerflow.knowledge.repository import KnowledgeRepository
 from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.knowledge.service import KnowledgeService
@@ -85,6 +87,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         stack.callback(storage.close)
         app.state.workspace = WorkspaceService(WorkspaceRepository(database), storage)
         knowledge_repository = KnowledgeRepository(database)
+        app.state.knowledge_bases = KnowledgeBaseRepository(database)
         await knowledge_repository.reconcile_orphans()
         if settings.knowledge_enabled:
             try:
@@ -249,6 +252,7 @@ def create_app() -> FastAPI:
     app.include_router(capabilities_router)
     app.include_router(research_router)
     app.include_router(knowledge_router)
+    app.include_router(knowledge_bases_router)
     app.include_router(memory_router)
     app.include_router(run_memory_router)
 

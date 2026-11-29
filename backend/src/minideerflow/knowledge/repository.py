@@ -2,10 +2,10 @@
 
 import json
 import sqlite3
-from collections.abc import Sequence
 from uuid import uuid4
 
 from minideerflow.knowledge.chunker import CHUNKER_VERSION
+from minideerflow.knowledge.library_repository import scoped_documents
 from minideerflow.knowledge.models import (
     ChunkRecord,
     DocumentRecord,
@@ -237,39 +237,49 @@ class KnowledgeRepository:
             return [(row["id"], row["embedding_profile"]) for row in await cursor.fetchall()]
 
     async def resolve_hits(
-        self, thread_id: str, version_ids: Sequence[str], hits: list[RetrievalCandidate]
+        self, thread_id: str, initial: dict[str, ScopedDocument], hits: list[RetrievalCandidate]
     ) -> list[KnowledgeHit]:
-        """从 SQLite 复核唯一可见版本和 chunk 归属，保持实际召回顺序。"""
+        """核对原始授权 pair，只返回仍可见的真实 SQL 切片。"""
         if not hits:
             return []
-        placeholders = ",".join("?" for _ in hits)
-        async with (
-            self.database.transaction() as conn,
-            conn.execute(
-                f"""SELECT c.*,f.display_name FROM knowledge_chunks c
-                    JOIN knowledge_documents d ON d.id=c.document_id AND d.active_version_id=c.version_id
-                    JOIN knowledge_index_versions v ON v.id=c.version_id AND v.document_id=d.id
-                    JOIN files f ON f.id=d.file_id AND f.thread_id=d.thread_id
-                    WHERE d.thread_id=? AND v.status='READY' AND c.id IN ({placeholders})""",
-                (thread_id, *(h.chunk_id for h in hits)),
-            ) as cursor,
-        ):
-            rows = {row["id"]: dict(row) for row in await cursor.fetchall()}
-        result = []
-        for hit in hits:
-            row = rows.get(hit.chunk_id)
-            if row is None or row["version_id"] not in version_ids:
-                raise KnowledgeError("INDEX_INCONSISTENT", "Index references an invalid chunk", 503)
-            for key in ("page_numbers", "source_offsets", "line_range"):
-                row[key] = json.loads(row[key])
-            result.append(
-                KnowledgeHit(
-                    chunk=ChunkRecord.model_validate(row),
-                    filename=row["display_name"],
-                    **hit.model_dump(exclude={"chunk_id"}),
-                )
+        async with self.database.transaction() as conn:
+            rows = await conn.execute_fetchall(
+                """SELECT c.*,d.thread_id,f.display_name
+                FROM knowledge_chunks c JOIN knowledge_documents d ON d.id=c.document_id
+                JOIN knowledge_index_versions v ON v.id=c.version_id AND v.document_id=d.id
+                JOIN files f ON f.id=d.file_id AND f.thread_id=d.thread_id
+                WHERE v.status='READY' AND c.id IN (SELECT value FROM json_each(?))""",
+                (json.dumps([h.chunk_id for h in hits]),),
             )
-        return result
+            by_id = {row["id"]: dict(row) for row in rows}
+            now = {row.active_version_id: row for row in await scoped_documents(conn, thread_id)}
+            result = []
+            for hit in hits:
+                row = by_id.get(hit.chunk_id)
+                scope = initial.get(row["version_id"]) if row else None
+                if not scope or (scope.document_id, scope.source_thread_id) != (
+                    row["document_id"],
+                    row["thread_id"],
+                ):
+                    raise KnowledgeError(
+                        "INDEX_INCONSISTENT", "Index references an invalid chunk", 503
+                    )
+                visible = now.get(row["version_id"])
+                if not visible:
+                    continue
+                for key in ("page_numbers", "source_offsets", "line_range"):
+                    row[key] = json.loads(row[key])
+                result.append(
+                    KnowledgeHit(
+                        chunk=ChunkRecord.model_validate(row),
+                        filename=row["display_name"],
+                        source_thread_id=visible.source_thread_id,
+                        base_id=visible.base_id,
+                        base_name=visible.base_name,
+                        **hit.model_dump(exclude={"chunk_id"}),
+                    )
+                )
+            return result
 
     async def record_hits(
         self, run_id: str, thread_id: str, hits: list[KnowledgeHit]
@@ -283,14 +293,25 @@ class KnowledgeRepository:
             ) as cursor:
                 if await cursor.fetchone() is None:
                     raise KnowledgeError("INVALID_KNOWLEDGE_RUN", "Run is not active", 409)
+            visible = {
+                doc.active_version_id: doc for doc in await scoped_documents(conn, thread_id)
+            }
             result = []
             for hit in hits:
+                source = visible.get(hit.chunk.version_id)
+                if (
+                    not source
+                    or source.document_id != hit.chunk.document_id
+                    or source.source_thread_id != hit.source_thread_id
+                ):
+                    continue
                 # FOREIGN KEY 保留历史；写入时再验证当前版本、切片和 Thread 的关系。
                 async with conn.execute(
                     """INSERT INTO knowledge_evidence
                          (id,run_id,thread_id,document_id,version_id,chunk_id,distance,retrieved_at,
-                          dense_rank,lexical_rank,lexical_score,lexical_method,rrf_score,rerank_score,retrieval_mode)
-                       SELECT ?,?,d.thread_id,d.id,c.version_id,c.id,?,?,?,?,?,?,?,?,?
+                          dense_rank,lexical_rank,lexical_score,lexical_method,rrf_score,rerank_score,retrieval_mode,
+                          source_thread_id,base_id,base_name)
+                       SELECT ?,?,?,d.id,c.version_id,c.id,?,?,?,?,?,?,?,?,?,d.thread_id,?,?
                        FROM knowledge_chunks c JOIN knowledge_documents d
                          ON d.id=c.document_id AND d.active_version_id=c.version_id
                        JOIN knowledge_index_versions v
@@ -301,10 +322,13 @@ class KnowledgeRepository:
                     (
                         str(uuid4()),
                         run_id,
+                        thread_id,
                         hit.distance,
                         utc_now_iso(),
                         *(getattr(hit, key) for key in SCORE_COLUMNS),
-                        thread_id,
+                        source.base_id,
+                        source.base_name,
+                        source.source_thread_id,
                         hit.chunk.id,
                         hit.chunk.document_id,
                         hit.chunk.version_id,
@@ -315,7 +339,15 @@ class KnowledgeRepository:
                     raise KnowledgeError(
                         "INDEX_INCONSISTENT", "Index references an invalid chunk", 503
                     )
-                result.append(hit.model_copy(update={"evidence_id": row["id"]}))
+                result.append(
+                    hit.model_copy(
+                        update={
+                            "evidence_id": row["id"],
+                            "base_id": source.base_id,
+                            "base_name": source.base_name,
+                        }
+                    )
+                )
             return result
 
     async def list_evidence(
@@ -327,12 +359,12 @@ class KnowledgeRepository:
             self.database.transaction() as conn,
             conn.execute(
                 """SELECT c.*,e.id AS evidence_id,e.run_id,e.thread_id,e.distance,e.retrieved_at,
-                          f.display_name,f.id AS file_id,e.dense_rank,e.lexical_rank,e.lexical_score,e.lexical_method,e.rrf_score,e.rerank_score,e.retrieval_mode
+                          f.display_name,f.id AS file_id,e.source_thread_id,e.base_id,e.base_name,e.dense_rank,e.lexical_rank,e.lexical_score,e.lexical_method,e.rrf_score,e.rerank_score,e.retrieval_mode
                    FROM knowledge_evidence e JOIN runs r ON r.id=e.run_id AND r.thread_id=e.thread_id
                    JOIN knowledge_chunks c ON c.id=e.chunk_id AND c.version_id=e.version_id
                       AND c.document_id=e.document_id
-                   JOIN knowledge_documents d ON d.id=e.document_id AND d.thread_id=e.thread_id
-                   JOIN files f ON f.id=d.file_id AND f.thread_id=e.thread_id
+                   JOIN knowledge_documents d ON d.id=e.document_id AND d.thread_id=e.source_thread_id
+                   JOIN files f ON f.id=d.file_id AND f.thread_id=d.thread_id
                    WHERE e.run_id=? AND e.thread_id=?
                    AND (? IS NULL OR e.id IN (SELECT value FROM json_each(?)))
                    ORDER BY e.retrieved_at,e.id""",
@@ -352,6 +384,9 @@ class KnowledgeRepository:
                     thread_id=thread_id,
                     filename=row["display_name"],
                     file_id=row["file_id"],
+                    source_thread_id=row["source_thread_id"],
+                    base_id=row["base_id"],
+                    base_name=row["base_name"],
                     **{key: row[key] for key in ("distance", *SCORE_COLUMNS)},
                     retrieved_at=row["retrieved_at"],
                     chunk=ChunkRecord.model_validate(chunk),
@@ -360,25 +395,12 @@ class KnowledgeRepository:
         return evidence
 
     async def authorize_scope(self, thread_id, document_ids=None):
-        """返回当前线程真实拥有的文档及活跃版本。"""
-        records = await self.list_documents(thread_id)
-        selected = self.select_scope(records, document_ids)
-        return [
-            ScopedDocument(
-                item.id,
-                item.thread_id,
-                item.filename,
-                item.active_version_id,
-                item.active.embedding_profile if item.active else None,
-            )
-            for item in selected
-        ]
-
-    @staticmethod
-    def select_scope(records, document_ids):
+        """只允许自己的文档或当前关联的未归档库成员。"""
+        async with self.database.transaction() as conn:
+            records = await scoped_documents(conn, thread_id)
         if document_ids is None:
             return records
-        by_id = {item.id: item for item in records}
+        by_id = {item.document_id: item for item in records}
         if not set(document_ids) <= by_id.keys():
             raise KnowledgeError("INVALID_DOCUMENT_SCOPE", "Unknown document in this scope", 422)
         return [by_id[key] for key in dict.fromkeys(document_ids)]

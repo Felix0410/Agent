@@ -1,3 +1,4 @@
+import KnowledgeBasePanel from "./KnowledgeBasePanel";
 import DocumentPanel from "./DocumentPanel";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -124,6 +125,7 @@ export default function FilesPanel({
         ))}
       </ul>
       <DocumentPanel key={threadId} threadId={threadId} files={files} />
+      <KnowledgeBasePanel threadId={threadId} />
       <h3>实际产物</h3>
       {!loading && artifacts.length === 0 && <p>当前会话没有已登记产物。</p>}
       <ul>

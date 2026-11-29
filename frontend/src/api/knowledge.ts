@@ -60,6 +60,8 @@ export type KnowledgeEvidence = {
   id: string;
   run_id: string;
   thread_id: string;
+  source_thread_id?: string | null;
+  base_name?: string | null;
   filename: string;
   file_id: string;
   distance: number | null;
@@ -95,4 +97,67 @@ export function listKnowledgeEvidence(runId: string): Promise<KnowledgeReference
 
 export function rebuildLexicalIndex() {
   return request<KnowledgeStatus>("/api/knowledge/lexical/reindex", {});
+}
+
+export type KnowledgeBase = {
+  id: string;
+  name: string;
+  description: string | null;
+  archived_at: string | null;
+};
+export type ScopeDocument = {
+  document_id: string;
+  source_thread_id: string;
+  filename: string;
+  active_version_id: string | null;
+  base_name?: string | null;
+};
+
+const basesPath = "/api/knowledge-bases";
+const basePath = (id: string) => `${basesPath}/${encodeURIComponent(id)}`;
+const attachmentPath = (threadId: string) => `/api/threads/${encodeURIComponent(threadId)}/knowledge-bases`;
+
+export function listKnowledgeBases() {
+  return request<KnowledgeBase[]>(basesPath);
+}
+export function createKnowledgeBase(name: string) {
+  return request<KnowledgeBase>(basesPath, { name });
+}
+export function listBaseMembers(id: string) {
+  return request<ScopeDocument[]>(`${basePath(id)}/documents`);
+}
+export function addBaseMember(id: string, documentId: string, threadId: string) {
+  return request<ScopeDocument[]>(`${basePath(id)}/documents`, {
+    document_id: documentId, source_thread_id: threadId,
+  });
+}
+export function listAttachments(threadId: string) {
+  return request<KnowledgeBase[]>(attachmentPath(threadId));
+}
+export function getKnowledgeScope(threadId: string) {
+  return request<ScopeDocument[]>(`/api/threads/${encodeURIComponent(threadId)}/knowledge-scope`);
+}
+
+async function change(path: string, method: "PUT" | "PATCH" | "DELETE", body?: object) {
+  const response = await fetch(path, {
+    method,
+    ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
+  if (!response.ok) {
+    const data = await response.json();
+    throw new Error(data.detail?.message ?? String(response.status));
+  }
+}
+
+export function renameKnowledgeBase(id: string, name: string) {
+  return change(basePath(id), "PATCH", { name });
+}
+export function archiveKnowledgeBase(id: string) {
+  return change(basePath(id), "DELETE");
+}
+export function removeBaseMember(id: string, documentId: string) {
+  return change(`${basePath(id)}/documents/${encodeURIComponent(documentId)}`, "DELETE");
+}
+export function setAttachments(threadId: string, ids: string[]) {
+  return change(attachmentPath(threadId), "PUT", { base_ids: ids });
 }

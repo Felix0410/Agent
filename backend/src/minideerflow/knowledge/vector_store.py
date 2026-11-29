@@ -101,12 +101,19 @@ class ChromaIndex:
         await _chroma_call(self._delete_document, profile, thread_id, document_id, version_id)
 
     def _search(
-        self, profile: str, thread_id: str, version_ids: list[str], vector: list[float], top_k: int
+        self,
+        profile: str,
+        thread_ids: list[str],
+        version_ids: list[str],
+        vector: list[float],
+        top_k: int,
     ) -> list[VectorHit]:
         result = self._collection(profile).query(
             query_embeddings=[vector],
             n_results=top_k,
-            where={"$and": [{"thread_id": thread_id}, {"version_id": {"$in": version_ids}}]},
+            where={
+                "$and": [{"thread_id": {"$in": thread_ids}}, {"version_id": {"$in": version_ids}}]
+            },
             include=["distances"],
         )
         return [
@@ -121,4 +128,19 @@ class ChromaIndex:
         """强制带 Thread 和当前可见版本过滤，距离越小越接近。"""
         if not version_ids:
             return []
-        return await _chroma_call(self._search, profile, thread_id, version_ids, vector, top_k)
+        return await self.search_scoped(
+            profile, {version: thread_id for version in version_ids}, vector, top_k
+        )
+
+    async def search_scoped(self, profile, allowed_sources, vector, top_k) -> list[VectorHit]:
+        """查询使用源 Thread 与版本过滤，授权 pair 由 SQLite 核对。"""
+        if not allowed_sources:
+            return []
+        return await _chroma_call(
+            self._search,
+            profile,
+            sorted(set(allowed_sources.values())),
+            list(allowed_sources),
+            vector,
+            top_k,
+        )

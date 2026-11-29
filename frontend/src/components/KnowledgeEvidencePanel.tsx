@@ -71,6 +71,7 @@ export default function KnowledgeEvidencePanel({
               <details id={target(item.id)} key={item.id}>
                 <summary>
                   {item.filename}
+                  {item.base_name && ` · 库 ${item.base_name}`}
                   {chunk.page_numbers?.length ? ` · 第 ${chunk.page_numbers.join("、")} 页` : ""}
                   {chunk.line_range && ` · 第 ${chunk.line_range.join("–")} 行`}
                   {chunk.section && ` · ${chunk.section}`}
