@@ -1223,13 +1223,25 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 
 **关键边界**：不引入 Elasticsearch/Milvus/新 RAG 框架；FTS5 兼容探测，不可用时 dense 降级；中文不假称标准分词；所有分数按真实来源，纯词法命中无 cosine distance，历史 evidence 迁移不得丢失。知识库仅为显式文档引用集合，源会话/源版本仍需存在，解除关联不删除历史记录。长期记忆与知识库独立。默认检索策略以 D 实测决定，不宣称必然提升。逐文件任务与停止条件见合同。每项独立提交/局部测试/前端同步，最终 PENDING_REVIEW，不自动进入 P11。
 
-### P11 — Agent 可靠性与人机协同（预案，NOT_STARTED）
+### P11 — Agent 可靠性、人机协同与失败经验学习
 
-待 P10 真实验收后再按当时源码细化，不作为当前 Codex 编码任务。
-- P11-A：参照 DeerFlow 固定版 loop detection middleware，检测重复工具名与规范化参数、重复失败/无进展，提醒改策略或结束循环；禁止恢复无依据的全局 Token/调用硬预算。
-- P11-B：优先官方 LangGraph interrupt / Command(resume=...) 或 LangChain HITL middleware，利用现有 Checkpoint、Run 生命周期实现等待审批/拒绝/参数修改/恢复；明确取消、重启、幂等、授权，避免重复副作用；先核对真实可批准工具和运行时契约。
-- P11-C：基于现有 P09 负反馈及真实失败记录提炼可核对教训，区分失败经验与已验证成功 Skill；用户审核、不自动固化错误流程、权限不提升。
-- P11-D：真实中断/重启/取消/循环与失败学习端到端验收，局部回归、前端同步。待详细设计审批后才实施。
+> PLAN_READY，仅设计。基线 feat/p10-agentic-rag @ 7927bdf44529d2e587d24a678a8a95db3e40916a；分支 feat/p11-agent-reliability。详见 [P11-A/B/C/D 逐文件合同](tasks/P11-ABCD.md)、[真实进度](progress/P11.md)。P02–P10 原验收状态不变，P12 最终交付仍待审核。
+
+**原版对照**：DeerFlow v2.0.0 loop_detection_middleware/config 的规范化指纹、滑动窗口与延迟警告；采用重复模式检测，不照搬同工具总次数硬停止。官方 LangChain HumanInTheLoopMiddleware 与 LangGraph interrupt/Command(resume=...)，基于现锁 LangChain 1.4.9/LangGraph 1.2.20/SQLite Saver 3.1.3 实测 batched 审批语义；不升级框架或另建 Agent 图。DeerFlow 纠正记忆、Hermes 程序性记忆与现有 P09 反馈/索引/审批机制直接复用。
+
+| 阶段 | 实施内容 | 验收 |
+| --- | --- | --- |
+| P11-A | Lead/Child 独立重复检测；窗口20、3次提醒、5次前停止；真实部分结果与停止原因 | 同参数/同批循环被阻止，不同 query/文档/参数的合法多次操作正常；配对、摘要、取消、计数不回归 |
+| P11-B | 官方 HITL batched 审批 write_text/save_research_report；批准/拒绝，write_text 可编辑；持久化审批和同 Run checkpoint 恢复 | 暂停无副作用、释放 worker、刷新/重启后审批、拒绝/编辑/重复决策、权限与取消竞态、未知副作用保守停止 |
+| P11-C | NEGATIVE 反馈触发真实失败教训草稿，人工批准后作为 LESSON 记忆召回 | 真实失败记录、引用校验、删除/撤回、跨 Thread 召回、正向经验/Skill 仍需独立验证与审批 |
+| P11-D | 确定性可靠性测试、真实模型 smoke、浏览器及固定局部评测 | 正常批量/重复停止、同 Run 恢复不重放、失败教训复用，明确 Fake/真实差异及未测项 |
+
+**关键设计边界**：
+- 原生摘要与观察型用量统计保持；循环检测针对重复模式，不恢复总 Token/调用数硬门禁。P10 合成检索覆盖饱和且 Agentic 成本偏高；简单问题一次查证优先，缺口再补查，循环检测不保证准确率提升。
+- HITL 默认关闭，启用后仅门控 Lead 已注册指定写工具。保留原 SQL RunStatus 与活动 Thread 唯一索引（大量外键依赖 runs），新增执行阶段 WAITING_APPROVAL/RESUME_QUEUED 与审批记录；暂停释放 worker，仍独占 Thread 活动槽，等待不占实际执行时限。只接受真实 checkpoint interrupt 对应审批，官方 Command 恢复同 Run，保留 trace、用量、Todo、引用与冻结记忆快照；每段重新校验权限/取消。
+- 审批防重仅针对批准的实际 tool_call ID/参数指纹。已开始但无确认的写入标 OUTCOME_UNKNOWN，不自动重试；重启仅恢复可验证审批暂停点，不保证任意崩溃无损续跑或全系统 exactly-once。取消暂停 Run 收回审批并标 Thread needs_recovery，不声称回滚已完成副作用。SSE 只观察，GET/SQL/checkpoint 是恢复依据。
+- 负反馈不等于已知根因：仅从用户明确安全反馈和真实执行状态/回执提炼候选；审批后才进入 LESSON，不生成成功 Skill、不自动改变权限。撤回/删除同步撤销召回。默认复用 P09 学习开关。
+- 每子阶段独立提交、局部测试与前端同步；依赖兼容、混合 batch 暂停/编辑/拒绝语义必须先实测；重大不一致按任务书 STOP。全部完成后 PENDING_REVIEW，不进入 P12。
 
 ### P12 — UI 完善、部署、定版评测与最终交付
 
