@@ -1,25 +1,30 @@
-/** P01 本地调试页的统一请求入口，封装成功响应与结构化错误。 */
-export async function request<T>(path: string, body?: object): Promise<T> {
-  // 1. 无请求体时使用 GET；有请求体时发送 JSON POST，交给 Vite 代理转发。
-  const response = await fetch(
-    path,
-    body === undefined
-      ? undefined
-      : {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
-  );
-
-  // 2. 按后端约定提取业务错误码；成功时返回原始数据供各测试区独立展示。
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'object' && !Array.isArray(data.detail)
-        ? `${data.detail.code}: ${data.detail.message}`
-        : JSON.stringify(data.detail),
-    );
+/** 同源 API 的可读错误类型；避免向界面回显验证输入或代理返回的 HTML。 */
+export class HttpError extends Error {
+  constructor(public readonly status: number, public readonly code: string, message: string) {
+    super(message);
   }
-  return data;
+}
+
+export async function request<T>(path: string, body?: object): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, body === undefined ? undefined : {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new HttpError(0, "NETWORK_ERROR", "暂时无法连接服务，请检查后端是否已启动。");
+  }
+  const data = await response.json().catch(() => undefined);
+  if (!response.ok) {
+    const detail = data?.detail;
+    const code = detail?.code ?? `HTTP_${response.status}`;
+    const message = typeof detail?.message === "string" ? detail.message : "请求未完成";
+    throw new HttpError(response.status, code, `${message}（${code}）`);
+  }
+  if (data === undefined) {
+    throw new HttpError(response.status, "INVALID_RESPONSE", "服务未返回预期的 API 响应。");
+  }
+  return data as T;
 }

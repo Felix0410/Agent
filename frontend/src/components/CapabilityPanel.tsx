@@ -39,6 +39,8 @@ export default function CapabilityPanel() {
       <p>
         只读目录。MCP 状态来自启动发现和实际调用，故障恢复后需重启后端。
         Research 可使用已配置的联网工具和当前会话文档索引。General 保持离线。
+        目录中的可用表示工具已绑定，外部服务结果以执行回执为准。
+        启用 HITL 后，已配置的写工具会在执行前出现在审批面板。
       </p>
       {error && <p role="alert">{error}</p>}
       {loading && <p>正在读取目录…</p>}

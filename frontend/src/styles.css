@@ -131,3 +131,25 @@ article {
 .document-sources details {
   margin-block: 0.5rem;
 }
+
+.run-answer {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.run-timeline {
+  margin-block: 0.7rem;
+}
+
+.run-timeline time,
+.run-timeline small {
+  color: #52617a;
+}
+
+.run-timeline pre {
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -72,6 +72,7 @@ export type RunEvent = {
   run_id: string;
   thread_id: string;
   type: string;
+  task_id?: string | null;
   timestamp: string;
   payload: Record<string, unknown>;
 };
@@ -106,6 +107,9 @@ export function subscribeRunEvents(
     "budget_updated",
     "context_compacted",
     "tool_output_externalized",
+    "research_search_completed",
+    "research_evidence_updated",
+    "research_report_created",
     "run_cancel_requested",
     "run_start",
     "assistant_delta",
@@ -131,6 +135,7 @@ export function subscribeRunEvents(
           event.run_id !== runId ||
           event.thread_id !== threadId ||
           event.type !== kind ||
+          (kind !== "stream_gap" && raw.lastEventId !== event.event_id) ||
           !event.payload ||
           typeof event.payload !== "object"
         ) {
@@ -171,7 +176,7 @@ export function subscribeRunEvents(
   source.onerror = (event) => {
     // 服务端 error 是带数据的业务事件，不能误算成网络重连失败。
     if (event instanceof MessageEvent) return;
-    if (!closed && ++reconnects >= 3) unavailable();
+    if (!closed && (source.readyState === EventSource.CLOSED || ++reconnects >= 3)) unavailable();
   };
   return stop;
 }

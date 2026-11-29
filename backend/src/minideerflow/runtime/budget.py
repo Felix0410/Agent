@@ -196,11 +196,15 @@ class RunBudgetTracker:
         await self.repository.finish(self.run_id, call)
         await self.flush()
 
+    def elapsed_ms(self) -> int:
+        """返回已累计的实际执行时长，审批等待时间已从起点扣除。"""
+        return int((time.monotonic() - self.started) * 1000)
+
     async def flush(self):
         """只发布数值统计，任何正文/Key都不进入预算事件。"""
         await self.repository.metrics(
             self.run_id,
-            int((time.monotonic() - self.started) * 1000),
+            self.elapsed_ms(),
             self.compactions,
             self.externalized,
         )

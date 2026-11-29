@@ -135,6 +135,7 @@ class EventBus:
                 type=kind,
                 timestamp=utc_now_iso(),
                 payload=payload,
+                task_id=payload.get("task_id") if isinstance(payload.get("task_id"), str) else None,
             )
             # 4. 缓冲事件写入
             record.events.append(event)

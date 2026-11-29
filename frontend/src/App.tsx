@@ -152,68 +152,74 @@ export default function App() {
         />
       )}
 
-      {/* 健康检查和计算器独立运行，不依赖模型配置。 */}
-      <section>
-        <h2>服务健康</h2>
-        <button disabled={healthBusy} onClick={checkHealth}>
-          {healthBusy ? "检查中…" : "检查健康"}
-        </button>
-        <output aria-live="polite">{health}</output>
-      </section>
+      <details>
+        <summary>服务调试</summary>
+        {/* 健康检查和计算器独立运行，不依赖模型配置。 */}
+        <section>
+          <h2>服务健康</h2>
+          <button disabled={healthBusy} onClick={checkHealth}>
+            {healthBusy ? "检查中…" : "检查健康"}
+          </button>
+          <output aria-live="polite">{health}</output>
+        </section>
 
-      <section>
-        <h2>安全计算器</h2>
-        <label>
-          算式
-          <input
-            value={expression}
-            onChange={(event) => setExpression(event.target.value)}
-          />
-        </label>
-        <button disabled={calcBusy} onClick={compute}>
-          {calcBusy ? "计算中…" : "计算"}
-        </button>
-        <output aria-live="polite">{result}</output>
-      </section>
+        <section>
+          <h2>安全计算器</h2>
+          <label>
+            算式
+            <input
+              value={expression}
+              onChange={(event) => setExpression(event.target.value)}
+            />
+          </label>
+          <button disabled={calcBusy} onClick={compute}>
+            {calcBusy ? "计算中…" : "计算"}
+          </button>
+          <output aria-live="polite">{result}</output>
+        </section>
 
-      <section>
-        <h2>Agent 问答</h2>
-        <p>需配置支持 Tool Calling 的模型。每次请求独立，不保留历史。</p>
-        <label>
-          问题
-          <textarea
-            value={message}
-            maxLength={2000}
-            onChange={(event) => setMessage(event.target.value)}
-          />
-        </label>
-        <button disabled={agentBusy || !message.trim()} onClick={askAgent}>
-          {agentBusy ? "等待模型…" : "发送"}
-        </button>
-        {agentError && <output role="alert">{agentError}</output>}
+        <section>
+          <h2>Agent 问答</h2>
+          <p>需配置支持 Tool Calling 的模型。每次请求独立，不保留历史。</p>
+          <label>
+            问题
+            <textarea
+              value={message}
+              maxLength={2000}
+              onChange={(event) => setMessage(event.target.value)}
+            />
+          </label>
+          <button disabled={agentBusy || !message.trim()} onClick={askAgent}>
+            {agentBusy ? "等待模型…" : "发送"}
+          </button>
+          {agentError && <output role="alert">{agentError}</output>}
 
-        {agentResponse && (
-          <>
-            <h3>最终答复</h3>
-            <output>{agentResponse.answer}</output>
-            <h3>实际工具调用轨迹</h3>
-            {agentResponse.tool_calls.length === 0 ? (
-              <p>本次没有工具调用</p>
-            ) : (
-              agentResponse.tool_calls.map((call, index) => (
-                <article key={index}>
-                  <strong>
-                    {index + 1}. {call.name} · {call.ok ? "成功" : "失败"}
-                  </strong>
-                  <pre>{JSON.stringify(call.args, null, 2)}</pre>
-                  <output>{call.result}</output>
-                </article>
-              ))
-            )}
-          </>
-        )}
-      </section>
+          {agentResponse && (
+            <>
+              <h3>最终答复</h3>
+              <output>{agentResponse.answer}</output>
+              <h3>实际工具调用轨迹</h3>
+              {agentResponse.tool_calls.length === 0 ? (
+                <p>本次没有工具调用</p>
+              ) : (
+                agentResponse.tool_calls.map((call, index) => (
+                  <article key={index}>
+                    <strong>
+                      {index + 1}. {call.name} · {call.ok ? "成功" : "失败"}
+                    </strong>
+                    <details>
+                      <summary>查看参数和回执</summary>
+                      <pre>{JSON.stringify(call.args, null, 2)}</pre>
+                      <output>{call.result}</output>
+                    </details>
+                  </article>
+                ))
+              )}
+            </>
+          )}
+        </section>
 
+      </details>
       <MemoryPanel />
       <CapabilityPanel />
       <footer>

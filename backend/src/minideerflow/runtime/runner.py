@@ -28,6 +28,7 @@ from minideerflow.agents.summarization import (
     summary_configuration,
 )
 from minideerflow.config import Settings
+from minideerflow.core.logging import log_event, log_run
 from minideerflow.core.model import ModelNotConfigured, build_chat_model
 from minideerflow.runtime.approval import (
     GRAPH_VERSION,
@@ -562,7 +563,10 @@ class RunService:
         try:
             # 1. 首段与恢复段共用同一个 Run；审批等待仍占 Thread 活动槽。
             if run.status == RunStatus.CREATED:
-                await self.repository.transition_run(run.id, RunStatus.CREATED, RunStatus.RUNNING)
+                started = await self.repository.transition_run(
+                    run.id, RunStatus.CREATED, RunStatus.RUNNING
+                )
+                log_run("run_started", started)
                 await self._emit(run.id, "run_start", {"status": "RUNNING"})
             else:
                 _, approval, execution = await self.approvals.read(run.id)
@@ -608,6 +612,7 @@ class RunService:
                         approval["actions"], approval["decision"], strict=True
                     )
                 }
+                log_event("run_resumed", run_id=run.id, thread_id=run.thread_id, status="RUNNING")
                 await self._emit(run.id, "run_resumed", {"approval_id": approval["id"]})
             # 7. 执行智能体
             if frozen is not None:
@@ -666,6 +671,14 @@ class RunService:
                             "memory_notice_digest": arguments_digest(notice),
                         },
                     )
+                    log_event(
+                        "approval_required",
+                        run_id=run.id,
+                        thread_id=run.thread_id,
+                        status="WAITING_APPROVAL",
+                        elapsed_ms=usage.elapsed_ms,
+                        tool_count=len(trace.traces),
+                    )
                     await tracker.emit("approval_required", {"approval_id": approval_id})
                 return
             if detector.stopped:
@@ -679,12 +692,13 @@ class RunService:
                 )
                 return
             # 8. 持久化最终答案和工具调用轨迹
-            await self.repository.complete_run(
+            finished = await self.repository.complete_run(
                 run.id,
                 status=RunStatus.SUCCEEDED,
                 answer=response.answer,
                 tool_calls=response.tool_calls,
             )
+            log_run("run_finished", finished, elapsed_ms=tracker.elapsed_ms())
             # 9. SQL 先确认终态，避免已取消 Run 发出成功答复。
             await tracker.emit("assistant_final", {"answer": response.answer})
             await tracker.emit("run_end", {"status": "SUCCEEDED"})
@@ -739,6 +753,9 @@ class RunService:
         async with self._admission:
             run, changed = await self.repository.request_cancel(run_id)
         if changed:
+            log_run("run_cancel_requested", run)
+            if run.status == RunStatus.CANCELLED:
+                log_run("run_finished", run)
             # SQL已经接收请求；观察通道失败不能阻止真正取消。
             try:
                 await self._emit(
@@ -773,6 +790,7 @@ class RunService:
             traces = await self.approvals.merge_confirmed(run_id, traces)
         run = await self.repository.complete_cancel(run_id, graph_started, traces)
         if run.status == RunStatus.CANCELLED:
+            log_run("run_finished", run, elapsed_ms=tracker.elapsed_ms() if tracker else None)
             await self._emit(run_id, "run_end", {"status": "CANCELLED"})
             if self.events:
                 await self.events.close_run(run_id)
@@ -801,13 +819,19 @@ class RunService:
             traces = trace.traces if trace else run.tool_calls
             if self.approval_tools:
                 traces = await self.approvals.merge_confirmed(run_id, traces)
-            await self.repository.complete_run(
+            finished = await self.repository.complete_run(
                 run_id,
                 status=RunStatus.FAILED,
                 error_code=code,
                 needs_recovery=graph_started,
                 partial_answer=response.answer if response and code == "LOOP_DETECTED" else None,
                 tool_calls=traces,
+            )
+            log_run(
+                "run_finished",
+                finished,
+                level=logging.WARNING,
+                elapsed_ms=entry[1].elapsed_ms() if entry else None,
             )
             # 4. 发送错误事件和运行结束事件
             await self._emit(run_id, "error", {"code": code, "message": "Run execution failed"})

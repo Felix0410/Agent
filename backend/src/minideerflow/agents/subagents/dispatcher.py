@@ -11,6 +11,7 @@ from minideerflow.agents.subagents.config import (
 )
 from minideerflow.agents.subagents.executor import execute_child
 from minideerflow.agents.subagents.models import TaskResult, TaskStatus
+from minideerflow.core.logging import log_event
 from minideerflow.knowledge.models import KNOWLEDGE_READ_TOOLS
 from minideerflow.runtime.plan_repository import PlanError
 from minideerflow.runtime.plan_service import safe_emit
@@ -200,4 +201,12 @@ class TaskDispatcher:
         else:
             payload["error_code"] = result.error_code
             kind = "subtask_failed"
+        log_event(
+            kind,
+            run_id=context.run_id,
+            thread_id=context.thread_id,
+            task_id=result.task_id,
+            status=result.status.value,
+            error_code=result.error_code,
+        )
         await safe_emit(context, kind, payload)

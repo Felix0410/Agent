@@ -22,6 +22,7 @@ from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
 from minideerflow.api.threads import router as threads_router
 from minideerflow.config import get_settings
+from minideerflow.core.logging import configure_logging, log_event
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
 from minideerflow.knowledge.lexical import LexicalIndex
 from minideerflow.knowledge.library_repository import KnowledgeBaseRepository
@@ -64,7 +65,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """FastAPI 应用与 SQLite 资源生命周期管理"""
     # 1. 初始化配置
     settings = get_settings()
-    logging.getLogger("minideerflow").setLevel(settings.log_level)
+    configure_logging(settings.log_level)
     async with AsyncExitStack() as stack:
         # 2. 初始化数据库连接
         database = await RuntimeDatabase.open(settings.runtime_db_path)
@@ -237,6 +238,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         runner.start()
         stack.push_async_callback(runner.shutdown)
         app.state.runner = runner
+        log_event("application_ready")
         yield
 
 
@@ -270,4 +272,4 @@ if __name__ == "__main__":
     # 允许直接在 PyCharm 中运行 main.py；仅监听本机，避免暴露无鉴权 Demo。
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=get_settings().minideerflow_port)
+    uvicorn.run(app, host="127.0.0.1", port=get_settings().minideerflow_port, access_log=False)
