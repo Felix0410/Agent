@@ -32,7 +32,7 @@
 | 文档 | 作用 |
 |---|---|
 | [总体业务与系统架构](docs/ARCHITECTURE.md) | 功能范围、真实业务流程、模块边界、状态、接口、技术栈、DeerFlow 源码参考 |
-| [完整开发方案](docs/DEVELOPMENT.md) | P00–P10 增量开发任务、局部测试规则、每阶段验收、Codex 协作 |
+| [完整开发方案](docs/DEVELOPMENT.md) | P00–P12 增量开发任务、局部测试规则、每阶段验收、Codex 协作 |
 | [P02-A Codex 执行清单](docs/tasks/P02-A.md) | 可按文件实施的 SQLite / Checkpointer / Thread API 与前端同步任务 |
 | [P02-B/C/D 联合执行任务书](docs/tasks/P02-BD.md) | 一次性交给 Codex，按 B→C→D 连续实现、分别测试提交并同步前端 |
 | [P03-A/B/C 实施任务书](docs/tasks/P03-ABC.md) | 本阶段 Workspace / ToolRuntime / Artifact 三任务的逐文件编码、局部测试与安全约束 |
@@ -41,7 +41,7 @@
 | [P06-A/B/C/D Codex 任务书](docs/tasks/P06-ABCD.md) | 父子共享Run预算、真实/估算Usage、长工具输出引用、Graph历史压缩、取消与恢复逐文件实现 |
 | [P07-A/B/C/D Codex 任务书](docs/tasks/P07-ABCD.md) | Tavily固定API、真实EvidenceStore、受限Research Child、结构化报告、前端与测试 |
 | [代码可读性与 Codex 规则](AGENTS.md) | 中文注释、复杂逻辑编号分段、只测本次变更、同步前端 |
-| [阶段进度记录](docs/progress/) | P00–P10 每阶段独立记录真实代码变更、局部测试、Commit 与审核结论 |
+| [阶段进度记录](docs/progress/) | P00–P12 每阶段独立记录真实代码变更、局部测试、Commit 与审核结论 |
 
 **执行原则**：逐阶段落实并记录真实测试与 Git SHA；每次新增用户可见功能同步 Web 验证台。P02–P05 已有代码与局部验证记录，但用户最终手动验收状态不自动改变；P06 已按 A→B→C→D 实现并局部验证，等待用户手动验收。P07 已按正式合同完成，关键失败需停止，不自动进入 P08。
 
@@ -532,9 +532,9 @@ ChatModel，可在 `backend` 运行 `uv run --locked python examples/knowledge_e
 
 ## P09 自适应长期记忆与经验学习（PLAN_READY）
 
-按用户新增最终目标，P09 实现跨会话长期记忆、语义召回、去重/冲突更新，以及基于真实任务反馈的经验提炼与已批准 Skills 复用；原最终评测与部署顺延 P10。以 DeerFlow 2.0 的 memory/skill evolution 和 Hermes Agent 的陈述性/程序性记忆为参考，复用现有原生摘要、SQLite、Embedding/Chroma 与 SkillCatalog，不另造 Agent。记忆默认关闭；只在明确启用后提取，经验草稿由用户审核后发布，不自动扩权或执行代码。
+按用户新增最终目标，P09 实现跨会话长期记忆、语义召回、去重/冲突更新，以及基于真实任务反馈的经验提炼与已批准 Skills 复用；原最终评测与部署现顺延 P12。以 DeerFlow 2.0 的 memory/skill evolution 和 Hermes Agent 的陈述性/程序性记忆为参考，复用现有原生摘要、SQLite、Embedding/Chroma 与 SkillCatalog，不另造 Agent。记忆默认关闭；只在明确启用后提取，经验草稿由用户审核后发布，不自动扩权或执行代码。
 
-详见 [P09-A/B/C/D 任务书](docs/tasks/P09-ABCD.md)、[P09 进度](docs/progress/P09.md)、[P10 进度](docs/progress/P10.md)。本阶段仅设计，尚未编码或验证，既有阶段验收状态不变。
+详见 [P09-A/B/C/D 任务书](docs/tasks/P09-ABCD.md)、[P09 进度](docs/progress/P09.md)、[P12 进度](docs/progress/P12.md)。P09 已有 A/B/C/D 代码与局部验证记录，仍 PENDING_REVIEW；真实测试边界见 P09 进度。
 
 ## P09 长期记忆与经验学习
 
@@ -551,3 +551,8 @@ ChatModel。远程 Embedding 需额外设置 `MEMORY_ALLOW_REMOTE_EMBEDDING=true
 合成验证入口为 `backend/examples/memory_eval.py`。从 `backend` 运行
 `uv run --locked python examples/memory_eval.py` 可使用已配置的 ChatModel 和本机
 Embedding 跑隔离验证。真实结果及阶段提交见 [P09 进度](docs/progress/P09.md)。
+
+
+## P10 检索增强（PLAN_READY）
+
+P10 在现有知识检索链增加 SQLite FTS5/BM25、RRF、重排失败降级、Agentic RAG 证据评估与定向补查、显式关联跨会话知识库及真实对照评测。仅设计，未编码/测试。详见 [P10-A/B/C/D 任务书](docs/tasks/P10-ABCD.md) 和 [P10 进度](docs/progress/P10.md)。P11 可靠性/HITL/失败经验为未开始预案，P12 最终交付；不自动进入后续阶段。
