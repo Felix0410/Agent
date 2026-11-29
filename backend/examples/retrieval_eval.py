@@ -170,7 +170,9 @@ def retrieval_benchmark(client, base, questions, gold):
     results = []
     for item in questions:
         requests = {}
+        timings = {}
         for key, strategy in STRATEGIES.items():
+            start = time.monotonic()
             try:
                 call = partial(
                     service.retrieve, consumer, None, item["question"], 5, strategy=strategy
@@ -178,6 +180,8 @@ def retrieval_benchmark(client, base, questions, gold):
                 requests[key] = client.portal.call(call)
             except KnowledgeError as exc:
                 requests[key] = exc.code
+            finally:
+                timings[key] = round((time.monotonic() - start) * 1000, 2)
         for key, result in requests.items():
             candidate_key = "dense20_rerank5" if key.startswith("dense") else key
             candidate_result = requests[candidate_key]
@@ -197,6 +201,7 @@ def retrieval_benchmark(client, base, questions, gold):
                     "strategy": key,
                     **retrieval_scores(gold[item["id"]], hits, candidates),
                     "hits": hits,
+                    "wall_ms": timings[key],
                     "diagnostics": diagnostics,
                 }
             )
@@ -230,7 +235,7 @@ def _literal_answer(item, answer):
     return facts_match and (item["outcome"] != "conflict" or bool(_CONFLICT.search(answer)))
 
 
-def _run_agent_case(client, base, item, groups, label):
+def _run_agent_case(client, base, item, groups, label, *, scorer=_literal_answer):
     thread = new_thread(client, f"P10 {label} {item['id']}")
     link(client, thread, base)
     message = (
@@ -258,6 +263,7 @@ def _run_agent_case(client, base, item, groups, label):
             "strategy": label,
             "group": item["group"],
             "status": "EVAL_TIMEOUT",
+            "run_id": accepted["run_id"],
             "correct": False,
             "supported_correct": False,
             "elapsed_ms": round((time.monotonic() - start) * 1000, 2),
@@ -270,7 +276,7 @@ def _run_agent_case(client, base, item, groups, label):
     cited_chunks = {row["chunk"]["id"] for row in citations}
     covered = sum(bool(group & cited_chunks) for group in groups)
     answer = final["answer"] or ""
-    correct = final["status"] == "SUCCEEDED" and _literal_answer(item, answer)
+    correct = final["status"] == "SUCCEEDED" and scorer(item, answer)
     search_count = sum(call["name"] == "search_knowledge" for call in calls)
     first_hits = set()
     after_grade_hits = set()
@@ -280,14 +286,20 @@ def _run_agent_case(client, base, item, groups, label):
         if not call["ok"]:
             reasons.append(call["result"].split(":", 1)[0])
             continue
-        if call["name"] == "search_knowledge":
+        # 某些长回执只保留安全的外部引用，评测保留 Run 并注明该步骤无法拆解。
+        if call["name"] not in {"search_knowledge", "assess_knowledge_evidence"}:
+            continue
+        try:
             returned = json.loads(call["result"])
-            ids = {row["chunk_id"] for row in returned["hits"]}
-            reasons.extend(returned["retrieval"]["degraded_reasons"])
-            target = after_grade_hits if assessments else first_hits
-            target.update(ids)
-        if call["name"] == "assess_knowledge_evidence":
-            assessments.append(json.loads(call["result"])["verdict"])
+            if call["name"] == "search_knowledge":
+                ids = {row["chunk_id"] for row in returned["hits"]}
+                reasons.extend(returned["retrieval"]["degraded_reasons"])
+                target = after_grade_hits if assessments else first_hits
+                target.update(ids)
+            else:
+                assessments.append(returned["verdict"])
+        except (ValueError, KeyError, TypeError):
+            reasons.append("TRACE_PAYLOAD_UNAVAILABLE")
     new_gold = sum(
         bool(group & after_grade_hits) and not bool(group & first_hits) for group in groups
     )
@@ -296,6 +308,7 @@ def _run_agent_case(client, base, item, groups, label):
         "group": item["group"],
         "strategy": label,
         "status": final["status"],
+        "run_id": final["id"],
         "error_code": final["error_code"],
         "correct": bool(correct),
         "supported_correct": bool(
@@ -317,7 +330,15 @@ def _run_agent_case(client, base, item, groups, label):
         "baseline_protocol_ok": search_count == 1 if label == "one_search" else None,
         "answer": answer,
         "cited_sources": [
-            {"file": row["filename"], "text": row["chunk"]["source_text"]} for row in citations
+            {
+                "id": row["id"],
+                "chunk_id": row["chunk"]["id"],
+                "file": row["filename"],
+                "section": row["chunk"]["section"],
+                "pages": row["chunk"]["page_numbers"],
+                "text": row["chunk"]["source_text"],
+            }
+            for row in citations
         ],
     }
 
@@ -364,7 +385,7 @@ def summarize(retrieval, agents):
         selected = [row for row in agents if row["strategy"] == label]
         if not selected:
             continue
-        for group in ("all", "exact", "semantic", "multihop", "unknown_conflict"):
+        for group in ("all", *sorted({row["group"] for row in selected})):
             rows = [row for row in selected if group == "all" or row["group"] == group]
             if not rows:
                 continue
@@ -372,6 +393,7 @@ def summarize(retrieval, agents):
             invalid = sum(row.get("invalid_citations", 0) for row in rows)
             agent_summary.setdefault(label, {})[group] = {
                 "questions": len(rows),
+                "failed_run_count": sum(row["status"] != "SUCCEEDED" for row in rows),
                 "correct": sum(row["correct"] for row in rows),
                 "supported_correct": sum(row["supported_correct"] for row in rows),
                 "valid_citation_markers": markers - invalid,

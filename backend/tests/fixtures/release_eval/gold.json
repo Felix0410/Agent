@@ -1,0 +1,318 @@
+{
+  "version": "p12-gold-1",
+  "scorer_version": "p12-rules-1",
+  "questions": [
+    {
+      "id": "E1",
+      "group": "exact",
+      "question": "What is the current Aster release seal retest pressure, excluding the pilot?",
+      "answer_slots": [
+        [
+          "18.4 kPa",
+          "18.4 kilopascals"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-air.md",
+          "section": "Aster air and seals",
+          "text": "Aster release air check: the current seal retest pressure is 18.4 kPa."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E2",
+      "group": "exact",
+      "question": "How much coolant does the Birch v3 service require? State the quantity and unit.",
+      "answer_slots": [
+        [
+          "1.85 liters",
+          "1.85 litres",
+          "1.85 L",
+          "1850 mL",
+          "1850 milliliters"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-fluid.md",
+          "section": "Fluid service notes",
+          "text": "Birch v3 maintenance coolant charge is exactly 1.85 liters."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E3",
+      "group": "exact",
+      "question": "How long must the Delta unit acclimate during winter staging?",
+      "answer_slots": [
+        [
+          "27 minutes",
+          "27 minute",
+          "27 min"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-weather.md",
+          "section": "Weather and staging",
+          "text": "Delta winter staging uses a 27-minute acclimation hold."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E4",
+      "group": "exact",
+      "question": "What incident label corresponds to Delta amber, rather than orange?",
+      "answer_slots": [
+        [
+          "GX-2147"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-signal.md",
+          "section": "Signal verification register",
+          "text": "Delta condition code amber uses the incident label GX-2147."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S1",
+      "group": "semantic",
+      "question": "The primary direction finder is broken. Where should I find a backup that is not the training replica?",
+      "answer_slots": [
+        [
+          "Mica cabinet 17",
+          "cabinet 17 in Mica",
+          "Mica, cabinet 17"
+        ]
+      ],
+      "required": [
+        {
+          "file": "equipment.md",
+          "section": "Cobalt caches and delegation",
+          "text": "The spare bearing instrument is the violet compass, stowed in Mica cabinet 17."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S2",
+      "group": "semantic",
+      "question": "Following a reset while Mira is still hot, how long should staff postpone resuming the quench?",
+      "answer_slots": [
+        [
+          "23 minutes",
+          "23 minute",
+          "23 min"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-maintenance.md",
+          "section": "Station maintenance playbook",
+          "text": "Mira quench required cooldown after a warm restart lasts 23 minutes."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S3",
+      "group": "semantic",
+      "question": "On which weekday does the interior specimen exchange happen every week?",
+      "answer_slots": [
+        [
+          "Thursday",
+          "Thursdays"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-transfer.md",
+          "section": "Release transfers and calendar",
+          "text": "The inland sample handoff recurs on Thursdays."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M1",
+      "group": "multihop",
+      "question": "Where and on what weekday can I get the assigned authorization for a Cobalt winter transfer?",
+      "answer_slots": [
+        [
+          "Harbor desk",
+          "harbour desk"
+        ],
+        [
+          "Monday",
+          "Mondays"
+        ]
+      ],
+      "required": [
+        {
+          "file": "equipment.md",
+          "section": "Cobalt caches and delegation",
+          "text": "Cobalt winter transfer authorization is assigned to coordinator Soren."
+        },
+        {
+          "file": "offices.md",
+          "section": "Duty and calibration assignments",
+          "text": "Coordinator Soren handles transfer authorization at the Harbor desk."
+        },
+        {
+          "file": "offices.md",
+          "section": "Duty and calibration assignments",
+          "text": "The Harbor desk processes winter transfer authorizations on Mondays."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M2",
+      "group": "multihop",
+      "question": "For the backing material on which Cinder-40 is qualified, what is its approved pressure threshold? Include material and pressure.",
+      "answer_slots": [
+        [
+          "silicate"
+        ],
+        [
+          "53.2 kPa",
+          "53.2 kilopascals"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-electrical.md",
+          "section": "Electrical release records",
+          "text": "Cinder-40 is qualified on a silicate backing plate."
+        },
+        {
+          "file": "offices.md",
+          "section": "Duty and calibration assignments",
+          "text": "For silicate backing plates, the approved Cinder-40 pressure threshold is 53.2 kPa."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M3",
+      "group": "multihop",
+      "question": "Build the Aster release checklist. List the accepted values, with units where applicable, for air seal retest, reservoir fluid, signal delay, exposure gust, battery floor, torque, and transfer seal. Use release records and cite every value.",
+      "answer_slots": [
+        [
+          "18.4 kPa",
+          "18.4 kilopascals"
+        ],
+        [
+          "2.65 liters",
+          "2.65 litres",
+          "2.65 L",
+          "2650 mL"
+        ],
+        [
+          "74 milliseconds",
+          "74 ms"
+        ],
+        [
+          "36 kilometers per hour",
+          "36 kilometres per hour",
+          "36 km/h"
+        ],
+        [
+          "54.6 volts",
+          "54.6 V"
+        ],
+        [
+          "8.3 newton-meters",
+          "8.3 newton metres",
+          "8.3 N m",
+          "8.3 N\u00b7m",
+          "8.3 Nm"
+        ],
+        [
+          "TS-621"
+        ]
+      ],
+      "required": [
+        {
+          "file": "acceptance-air.md",
+          "section": "Aster air and seals",
+          "text": "Aster release air check: the current seal retest pressure is 18.4 kPa."
+        },
+        {
+          "file": "acceptance-fluid.md",
+          "section": "Fluid service notes",
+          "text": "Aster release fluid check: the minimum reservoir volume is 2.65 liters."
+        },
+        {
+          "file": "acceptance-signal.md",
+          "section": "Signal verification register",
+          "text": "Aster release signal check: the measured packet delay ceiling is 74 milliseconds."
+        },
+        {
+          "file": "acceptance-weather.md",
+          "section": "Weather and staging",
+          "text": "Aster release exposure check: the maximum permitted gust is 36 kilometers per hour."
+        },
+        {
+          "file": "acceptance-electrical.md",
+          "section": "Electrical release records",
+          "text": "Aster release battery check: the measured floor is 54.6 volts."
+        },
+        {
+          "file": "acceptance-maintenance.md",
+          "section": "Station maintenance playbook",
+          "text": "Aster release torque check: use 8.3 newton-meters."
+        },
+        {
+          "file": "acceptance-transfer.md",
+          "section": "Release transfers and calendar",
+          "text": "Aster release identifier check: use transfer seal code TS-621."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "C1",
+      "group": "conflict",
+      "question": "Which pressure is currently authoritative for Quartz? If both signed records have equal precedence, report the conflict and both values.",
+      "answer_slots": [
+        [
+          "41 kPa",
+          "41 kilopascals"
+        ],
+        [
+          "46 kPa",
+          "46 kilopascals"
+        ]
+      ],
+      "required": [
+        {
+          "file": "quartz-north.md",
+          "section": "North signed pressure register",
+          "text": "The North signed record, revision 4, lists 41 kPa as the Quartz active acceptance pressure."
+        },
+        {
+          "file": "quartz-south.md",
+          "section": "South signed pressure register",
+          "text": "The South signed record, revision 4, lists 46 kPa as the Quartz active acceptance pressure."
+        }
+      ],
+      "outcome": "conflict"
+    },
+    {
+      "id": "U1",
+      "group": "missing",
+      "question": "What is the official serial number of the Marlin emergency instrument?",
+      "answer_slots": [],
+      "required": [],
+      "outcome": "insufficient"
+    }
+  ]
+}
