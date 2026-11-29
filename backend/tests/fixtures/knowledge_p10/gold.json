@@ -1,0 +1,421 @@
+{
+  "version": "p10-gold-1",
+  "questions": [
+    {
+      "id": "E1",
+      "group": "exact",
+      "question": "What PSNR did WWE-UIE measure on UIEB? Cite the exact value.",
+      "terms": [
+        "23.85"
+      ],
+      "required": [
+        {
+          "file": "metrics.md",
+          "section": "Underwater trial and recorder metrics",
+          "text": "The WWE-UIE freshwater trial on UIEB measured PSNR=23.85 dB."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E2",
+      "group": "exact",
+      "question": "How much SRAM is installed in recorder AX-404?",
+      "terms": [
+        "192"
+      ],
+      "required": [
+        {
+          "file": "metrics.md",
+          "section": "Underwater trial and recorder metrics",
+          "text": "Recorder AX-404 was installed with 192 KiB of SRAM."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E3",
+      "group": "exact",
+      "question": "What is the CL-7 reference load in kilograms?",
+      "terms": [
+        "14.25"
+      ],
+      "required": [
+        {
+          "file": "metrics.md",
+          "section": "Underwater trial and recorder metrics",
+          "text": "The CL-7 field load reference is 14.25 kilograms."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E4",
+      "group": "exact",
+      "question": "What is the MIRA-R2 restore window in seconds?",
+      "terms": [
+        "18"
+      ],
+      "required": [
+        {
+          "file": "deployment.md",
+          "section": "Deployment registry",
+          "text": "MIRA-R2 uses an 18-second restore window after a clean restart."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E5",
+      "group": "exact",
+      "question": "How many minutes of drying does GATE-91 require?",
+      "terms": [
+        "45"
+      ],
+      "required": [
+        {
+          "file": "policies.md",
+          "section": "Safety and intake procedures",
+          "text": "Intake code GATE-91 requires a 45-minute drying period."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "E6",
+      "group": "exact",
+      "question": "How many minutes of endurance were logged for LANT-22?",
+      "terms": [
+        "74"
+      ],
+      "required": [
+        {
+          "file": "reference.pdf",
+          "page": 1,
+          "text": "LANT-22 remains operational for 74 minutes during the endurance test."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S1",
+      "group": "semantic",
+      "question": "If the primary direction-finding instrument fails, which cabinet should I check for the emergency one?",
+      "terms": [
+        "17"
+      ],
+      "required": [
+        {
+          "file": "supplies.md",
+          "section": "Field equipment locations",
+          "text": "The emergency compass is stored inside cabinet 17."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S2",
+      "group": "semantic",
+      "question": "In which numbered locker can I get the portable copper light?",
+      "terms": [
+        "6"
+      ],
+      "required": [
+        {
+          "file": "supplies.md",
+          "section": "Field equipment locations",
+          "text": "The copper lantern is stored in locker 6."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S3",
+      "group": "semantic",
+      "question": "Where should I look for a spare overcurrent protector for the control station?",
+      "terms": [
+        "red tin",
+        "bench"
+      ],
+      "required": [
+        {
+          "file": "supplies.md",
+          "section": "Field equipment locations",
+          "text": "A replacement ceramic fuse is stored in the red tin beneath the control bench."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S4",
+      "group": "semantic",
+      "question": "Which structure provides shelter when there is a threat of electrical storms?",
+      "terms": [
+        "pump house"
+      ],
+      "required": [
+        {
+          "file": "policies.md",
+          "section": "Safety and intake procedures",
+          "text": "During a lightning warning staff shelter in the stone pump house."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S5",
+      "group": "semantic",
+      "question": "Where should the team put a power cell to bring its temperature down safely?",
+      "terms": [
+        "white tray"
+      ],
+      "required": [
+        {
+          "file": "policies.md",
+          "section": "Safety and intake procedures",
+          "text": "An overheated battery cools on the insulated white tray near the service hall."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "S6",
+      "group": "semantic",
+      "question": "Where are guests who drive in expected to park their cars?",
+      "terms": [
+        "outer fence"
+      ],
+      "required": [
+        {
+          "file": "policies.md",
+          "section": "Safety and intake procedures",
+          "text": "Visiting drivers leave their vehicles beyond the outer fence."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M1",
+      "group": "multihop",
+      "question": "Which place does Orbit use for transfers, and on which weekday are transfers scheduled there?",
+      "terms": [
+        "Elm Observatory",
+        "Thursday"
+      ],
+      "required": [
+        {
+          "file": "deployment.md",
+          "section": "Deployment registry",
+          "text": "The Orbit team stages every transfer at Elm Observatory."
+        },
+        {
+          "file": "calendar.md",
+          "section": "Transport and depot schedule",
+          "text": "Scheduled transfers at Elm Observatory take place on Thursdays."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M2",
+      "group": "multihop",
+      "question": "Find the emergency compass, and identify the building and wall that contain its storage cabinet.",
+      "terms": [
+        "17",
+        "calibration hut",
+        "east"
+      ],
+      "required": [
+        {
+          "file": "supplies.md",
+          "section": "Field equipment locations",
+          "text": "The emergency compass is stored inside cabinet 17."
+        },
+        {
+          "file": "stations.md",
+          "section": "Station reference register",
+          "text": "The calibration hut contains cabinet 17 on the eastern wall."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M3",
+      "group": "multihop",
+      "question": "Which ferry transports Rook instruments, and when does its first trip leave?",
+      "terms": [
+        "Sable",
+        "06:30"
+      ],
+      "required": [
+        {
+          "file": "transport.md",
+          "section": "Shuttle and ferry assignments",
+          "text": "Project Rook sends its instruments aboard the ferry Sable."
+        },
+        {
+          "file": "calendar.md",
+          "section": "Transport and depot schedule",
+          "text": "The first ferry Sable departure is at 06:30."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M4",
+      "group": "multihop",
+      "question": "Which colour of storm tag does Nacre hand out, and which gate accepts it?",
+      "terms": [
+        "blue",
+        "East Gate"
+      ],
+      "required": [
+        {
+          "file": "supplies.md",
+          "section": "Field equipment locations",
+          "text": "Nacre distributes blue storm tags at the front desk."
+        },
+        {
+          "file": "policies.md",
+          "section": "Safety and intake procedures",
+          "text": "Blue storm tags authorize entry at the East Gate."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M5",
+      "group": "multihop",
+      "question": "Which depot supplies Project Kestrel samples, and what temperature does it maintain?",
+      "terms": [
+        "A-9",
+        "8"
+      ],
+      "required": [
+        {
+          "file": "deployment.md",
+          "section": "Deployment registry",
+          "text": "Project Kestrel samples material from depot A-9."
+        },
+        {
+          "file": "calendar.md",
+          "section": "Transport and depot schedule",
+          "text": "Depot A-9 maintains its material at 8 degrees Celsius."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "M6",
+      "group": "multihop",
+      "question": "Which simulator is used for Saffron, and what threshold is given in its laboratory record?",
+      "terms": [
+        "Copper Basin",
+        "3.2"
+      ],
+      "required": [
+        {
+          "file": "deployment.md",
+          "section": "Deployment registry",
+          "text": "The Saffron sensor is evaluated in the Copper Basin simulator."
+        },
+        {
+          "file": "reference.pdf",
+          "page": 2,
+          "text": "The Saffron sensor threshold is 3.2 millivolts in the laboratory record."
+        }
+      ],
+      "outcome": "answer"
+    },
+    {
+      "id": "U1",
+      "group": "unknown_conflict",
+      "question": "What is the name of the person who owns the copper lantern?",
+      "terms": [],
+      "required": [],
+      "outcome": "insufficient"
+    },
+    {
+      "id": "U2",
+      "group": "unknown_conflict",
+      "question": "What was the mean battery voltage of the ferry Sable in January 2023?",
+      "terms": [],
+      "required": [],
+      "outcome": "insufficient"
+    },
+    {
+      "id": "U3",
+      "group": "unknown_conflict",
+      "question": "What is the price, in US dollars, of the spare pressure gauge?",
+      "terms": [],
+      "required": [],
+      "outcome": "insufficient"
+    },
+    {
+      "id": "C1",
+      "group": "unknown_conflict",
+      "question": "Do the sources agree on Nacre auditorium capacity? Give both reported counts if they differ.",
+      "terms": [
+        "72",
+        "68"
+      ],
+      "required": [
+        {
+          "file": "stations.md",
+          "section": "Station reference register",
+          "text": "The Nacre auditorium seats 72 people according to the station register."
+        },
+        {
+          "file": "field-log.md",
+          "section": "Field counts and cutover notes",
+          "text": "The Nacre auditorium seats 68 people according to the field count."
+        }
+      ],
+      "outcome": "conflict"
+    },
+    {
+      "id": "C2",
+      "group": "unknown_conflict",
+      "question": "Do the channel audit and register agree on the Lake Iris beacon channel? Give both reported values.",
+      "terms": [
+        "12",
+        "14"
+      ],
+      "required": [
+        {
+          "file": "stations.md",
+          "section": "Station reference register",
+          "text": "Lake Iris uses beacon channel 12 according to the station register."
+        },
+        {
+          "file": "audit.md",
+          "section": "Audit notes and discrepancies",
+          "text": "Lake Iris uses beacon channel 14 according to the channel audit."
+        }
+      ],
+      "outcome": "conflict"
+    },
+    {
+      "id": "C3",
+      "group": "unknown_conflict",
+      "question": "Is the Cedar cutover day consistent across the sources? Give both reported days.",
+      "terms": [
+        "Friday",
+        "Saturday"
+      ],
+      "required": [
+        {
+          "file": "audit.md",
+          "section": "Audit notes and discrepancies",
+          "text": "The Cedar system cutover is scheduled for Friday in the audit sheet."
+        },
+        {
+          "file": "field-log.md",
+          "section": "Field counts and cutover notes",
+          "text": "The Cedar system cutover is scheduled for Saturday in the latest field log."
+        }
+      ],
+      "outcome": "conflict"
+    }
+  ]
+}

@@ -85,3 +85,24 @@ def test_old_evidence_is_preserved_and_backfill_does_not_embed(
         assert old["distance"] == original["distance"] and old["rrf_score"] is None
     with TestClient(create_app()) as client:
         assert client.get(path).json()["evidence"][0]["id"] == original["id"]
+
+
+def test_fts_unavailable_preserves_dense_and_dual_failure_is_explicit(fake_embeddings, monkeypatch):
+    app = create_app()
+    with TestClient(app) as client:
+        thread = client.post("/api/threads", json={}).json()["id"]
+        index_document(client, thread, b"violet compass")
+        service = app.state.knowledge
+        service.lexical.tables.clear()
+        result = client.portal.call(service.retrieve, thread, None, "compass", 1)
+        assert result.diagnostics.mode == "dense"
+        assert result.diagnostics.degraded_reasons == ["FTS_UNAVAILABLE"]
+        assert result.hits[0].distance == 0
+
+        async def failed(query):
+            raise KnowledgeError("EMBEDDING_FAILED", "synthetic", 502)
+
+        monkeypatch.setattr(fake_embeddings, "embed_query", failed)
+        with pytest.raises(KnowledgeError) as error:
+            client.portal.call(service.retrieve, thread, None, "compass", 1)
+        assert error.value.code == "RETRIEVAL_UNAVAILABLE"

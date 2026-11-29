@@ -556,3 +556,20 @@ Embedding 跑隔离验证。真实结果及阶段提交见 [P09 进度](docs/pro
 ## P10 检索增强（PLAN_READY）
 
 P10 在现有知识检索链增加 SQLite FTS5/BM25、RRF、重排失败降级、Agentic RAG 证据评估与定向补查、显式关联跨会话知识库及真实对照评测。仅设计，未编码/测试。详见 [P10-A/B/C/D 任务书](docs/tasks/P10-ABCD.md) 和 [P10 进度](docs/progress/P10.md)。P11 可靠性/HITL/失败经验为未开始预案，P12 最终交付；不自动进入后续阶段。
+
+## P10 混合检索与持久知识库
+
+将已索引文档加入知识库，再在要使用它的会话勾选关联。库成员支持文档检索和引用；
+原文件权限仍由源会话管理。撤回关联、移除成员或归档后，新请求按最新范围检索，
+已登记的历史引用仍可展开。源会话重建和移除索引会同步影响关联库。
+
+文档检索默认融合 FTS5/BM25 和 Chroma，再使用已配置的本地 Qwen3 Reranker 排序。
+`KNOWLEDGE_HYBRID_ENABLED=false` 可切回 dense 路径。关键词索引可在会话文件区重建，
+该操作从 SQLite 原文回填。复杂任务由现有 Agent 按需评估当前证据、针对缺口补查，
+「检索与证据评估」面板显示实际工具调用、策略和降级原因。
+
+真实对照使用固定合成语料。在 `backend` 运行
+`HF_HUB_OFFLINE=1 uv run --locked python examples/retrieval_eval.py`。
+首次使用 Docling 时需已有布局模型缓存，或允许下载。逐题结果默认写入忽略的
+`backend/data/p10-eval.json`，所需本机 Embedding/Reranker 和 ChatModel 沿用根 `.env`。
+[评测口径与结果](docs/progress/P10.md)
