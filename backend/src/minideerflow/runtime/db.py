@@ -14,7 +14,7 @@ from minideerflow.knowledge.schema import (
     migrate_evidence,
     migrate_library_evidence,
 )
-from minideerflow.memory.schema import LEARNING_SCHEMA, MEMORY_SCHEMA
+from minideerflow.memory.schema import LEARNING_SCHEMA, LESSON_SCHEMA, MEMORY_SCHEMA
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS threads (
@@ -192,6 +192,7 @@ class RuntimeDatabase:
                     + LIBRARY_SCHEMA
                     + MEMORY_SCHEMA
                     + LEARNING_SCHEMA
+                    + LESSON_SCHEMA
                     + APPROVAL_SCHEMA
                     + "\nCOMMIT;"
                 )

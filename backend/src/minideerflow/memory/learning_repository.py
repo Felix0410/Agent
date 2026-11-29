@@ -4,6 +4,8 @@ import json
 from uuid import uuid4
 
 from minideerflow.memory.experience import workflow_text
+from minideerflow.memory.lesson import eligible_feedback
+from minideerflow.memory.lesson_repository import invalidate_lessons
 from minideerflow.memory.models import MemoryError, digest
 from minideerflow.memory.repository import one, rows
 from minideerflow.runtime.models import utc_now_iso
@@ -18,22 +20,31 @@ class LearningRepository:
 
     async def feedback(self, run_id):
         async with self.database.transaction() as conn:
-            return await one(conn, "SELECT * FROM run_feedback WHERE run_id=?", (run_id,))
+            return await one(
+                conn, "SELECT * FROM run_feedback WHERE run_id=? AND rating!='WITHDRAWN'", (run_id,)
+            )
 
-    async def put_feedback(self, run, feedback, enabled):
+    async def put_feedback(self, run, feedback, enabled, lessons_enabled):
         """反馈修订先撤销旧来源，当前事件与任务在同一事务登记。"""
         async with self.database.transaction() as conn:
             old = await one(conn, "SELECT * FROM run_feedback WHERE run_id=?", (run.id,))
-            fields = (feedback.rating, feedback.comment, int(feedback.confirmed))
+            fields = (
+                (feedback.rating, feedback.comment, int(feedback.confirmed))
+                if feedback
+                else ("WITHDRAWN", None, 0)
+            )
+            rating, comment, confirmed = fields
             if old and fields == (old["rating"], old["comment"], old["confirmed"]):
-                return old
+                return old, []
+            if not feedback and not old:
+                return None, []
             version = 1 if old is None else old["revision"] + 1
             now = utc_now_iso()
             await conn.execute(
                 """INSERT INTO run_feedback VALUES(?,?,?,?,?,?,?)
                 ON CONFLICT(run_id) DO UPDATE SET revision=excluded.revision,rating=excluded.rating,
                 comment=excluded.comment,confirmed=excluded.confirmed,updated_at=excluded.updated_at""",
-                (run.id, version, *fields, now, now),
+                (run.id, version, *fields, old["created_at"] if old else now, now),
             )
             # 旧反馈版本不再可批准；旧发布保留审计并收回发现权限。
             await conn.execute(
@@ -46,9 +57,7 @@ class LearningRepository:
                 WHERE run_id=? AND status='APPROVED'""",
                 (run.id,),
             )
-            if feedback.rating == "NEGATIVE" or (
-                old and old["confirmed"] and not feedback.confirmed
-            ):
+            if rating == "NEGATIVE" or (old and old["confirmed"] and not confirmed):
                 await conn.execute(
                     """UPDATE learned_skill_versions SET status='NEEDS_REVIEW'
                     WHERE status='APPROVED' AND id IN (
@@ -70,17 +79,18 @@ class LearningRepository:
                 """,
                 (now, run.id),
             )
-            if (
-                enabled
-                and run.status == "SUCCEEDED"
-                and feedback.rating == "POSITIVE"
-                and feedback.confirmed
-            ):
+            if enabled and run.status == "SUCCEEDED" and rating == "POSITIVE" and confirmed:
                 await conn.execute(
                     "INSERT INTO memory_jobs VALUES(?,?,'EXPERIENCE',?,'PENDING',NULL,?,?)",
                     (str(uuid4()), run.id, version, now, now),
                 )
-            return await one(conn, "SELECT * FROM run_feedback WHERE run_id=?", (run.id,))
+            revoked = await invalidate_lessons(conn, run.id)
+            if lessons_enabled and rating == "NEGATIVE" and eligible_feedback(run, comment):
+                await conn.execute(
+                    "INSERT INTO memory_jobs VALUES(?,?,'FAILURE_LESSON',?,'PENDING',NULL,?,?)",
+                    (str(uuid4()), run.id, version, now, now),
+                )
+            return await one(conn, "SELECT * FROM run_feedback WHERE run_id=?", (run.id,)), revoked
 
     async def approved_source(self, conn, run_id, version):
         return await one(
@@ -372,6 +382,11 @@ class LearningRepository:
 
     async def redact_in_transaction(self, conn, *, memory_id=None, name=None):
         """随忘记事务撤销派生正文，返回发布文件的确切标识。"""
+        if memory_id:
+            await conn.execute(
+                "UPDATE failure_lesson_candidates SET state='STALE',draft=NULL WHERE memory_id=?",
+                (memory_id,),
+            )
         versions = await rows(
             conn,
             """SELECT * FROM learned_skill_versions

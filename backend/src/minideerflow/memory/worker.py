@@ -56,6 +56,10 @@ class MemoryWorker:
                 changed = self.service.learning and await self.service.learning.process(
                     job["run_id"], job["event_version"]
                 )
+            elif job["kind"] == "FAILURE_LESSON":
+                changed = self.service.learning and await self.service.learning.process_lesson(
+                    job["run_id"], job["event_version"]
+                )
             else:
                 changed = await self.service.process_run(job["run_id"])
         except MemoryError as exc:

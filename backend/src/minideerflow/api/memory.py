@@ -165,3 +165,48 @@ async def disable(name: str, request: Request):
 async def delete_learned(name: str, request: Request):
     await request.app.state.learning.redact(name=name)
     return Response(status_code=204)
+
+
+@run_router.delete("/api/runs/{run_id}/feedback", status_code=204)
+async def withdraw_feedback(run_id: str, request: Request):
+    """撤回保留版本单调性，同事务撤销派生教训的召回资格。"""
+    try:
+        run = await request.app.state.repository.get_run(run_id)
+        await request.app.state.learning.feedback(run, None)
+    except RepositoryError:
+        raise workspace_http_error(MemoryError("RUN_NOT_FOUND", "Run not found", 404)) from None
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+    return Response(status_code=204)
+
+
+@router.get("/failure-lessons")
+async def failure_lessons(request: Request):
+    return await request.app.state.learning.lessons.list()
+
+
+@router.post("/failure-lessons/{candidate_id}/approve")
+async def approve_lesson(candidate_id: str, request: Request):
+    try:
+        return {"memory_id": await request.app.state.learning.approve_lesson(candidate_id)}
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+
+
+@router.post("/failure-lessons/{candidate_id}/reject", status_code=204)
+async def reject_lesson(candidate_id: str, request: Request):
+    try:
+        await request.app.state.learning.lessons.reject(candidate_id)
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+    return Response(status_code=204)
+
+
+@router.delete("/failure-lessons/{candidate_id}", status_code=204)
+async def delete_lesson_draft(candidate_id: str, request: Request):
+    """删除未发布的抽取正文；已发布条目沿用记忆删除入口。"""
+    try:
+        await request.app.state.learning.lessons.delete_draft(candidate_id)
+    except MemoryError as exc:
+        raise workspace_http_error(exc) from None
+    return Response(status_code=204)

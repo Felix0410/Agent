@@ -1,23 +1,32 @@
 import { useEffect, useState } from "react";
 import {
-  decideCandidate, listExperiences, listLearnedSkills, listSkillCandidates, manageSkill,
+  decideCandidate, decideLesson, deleteLessonDraft, listExperiences, listFailureLessons,
+  listLearnedSkills, listSkillCandidates, manageSkill,
 } from "../api/memory";
-import type { LearnedSkill, MemoryEntry, SkillCandidate } from "../api/memory";
+import type { FailureLesson, LearnedSkill, MemoryEntry, SkillCandidate } from "../api/memory";
 
-export default function ExperiencePanel({ enabled }: { enabled: boolean }) {
+export default function ExperiencePanel({
+  enabled,
+  lessonsEnabled,
+}: {
+  enabled: boolean;
+  lessonsEnabled: boolean;
+}) {
   const [experiences, setExperiences] = useState<MemoryEntry[]>([]);
   const [candidates, setCandidates] = useState<SkillCandidate[]>([]);
+  const [lessons, setLessons] = useState<FailureLesson[]>([]);
   const [skills, setSkills] = useState<LearnedSkill[]>([]);
   const [error, setError] = useState("");
 
   async function refresh() {
     try {
-      const [learned, drafts, published] = await Promise.all([
-        listExperiences(), listSkillCandidates(), listLearnedSkills(),
+      const [learned, drafts, published, lessonDrafts] = await Promise.all([
+        listExperiences(), listSkillCandidates(), listLearnedSkills(), listFailureLessons(),
       ]);
       setExperiences(learned);
       setCandidates(drafts);
       setSkills(published);
+      setLessons(lessonDrafts);
       setError("");
     } catch (reason) {
       setError(String(reason));
@@ -68,6 +77,43 @@ export default function ExperiencePanel({ enabled }: { enabled: boolean }) {
               <button disabled={!enabled} onClick={() => update(() => decideCandidate(item.id, "approve"))}>批准发布</button>
               <button onClick={() => update(() => decideCandidate(item.id, "reject"))}>拒绝草稿</button>
             </>
+          )}
+        </details>
+      ))}
+      <h3>失败教训</h3>
+      <p>{lessonsEnabled
+        ? "具体负反馈可提炼待审教训，批准后在相关任务中提供检查建议。"
+        : "失败教训学习已停用。"}
+      </p>
+      {lessons.map((item) => (
+        <details key={item.id}>
+          <summary>{item.draft?.task_type ?? "失败教训"} · {item.state}</summary>
+          <p>来源 Run {item.run_id} · 反馈第 {item.feedback_revision} 版</p>
+          {item.draft && (
+            <dl>
+              <dt>观察结果</dt><dd>{item.draft.observed_problem}</dd>
+              <dt>反馈原文</dt><dd>{item.draft.source_quote}</dd>
+              <dt>证据标识</dt><dd>{item.draft.observed_evidence_refs.join("、")}</dd>
+              <dt>建议避免</dt><dd>{item.draft.suggested_avoidance}</dd>
+              <dt>建议核验</dt><dd>{item.draft.verification}</dd>
+              <dt>不确定性</dt><dd>{item.draft.uncertainty}</dd>
+            </dl>
+          )}
+          {item.state === "PENDING_REVIEW" && (
+            <>
+              <button disabled={!lessonsEnabled} onClick={() => update(async () => {
+                await decideLesson(item.id, "approve");
+                window.dispatchEvent(new Event("memory-feedback-changed"));
+              })}>批准教训</button>
+              <button onClick={() => update(() => decideLesson(item.id, "reject"))}>拒绝教训</button>
+            </>
+          )}
+          {item.draft && item.state !== "APPROVED" && (
+            <button onClick={() => {
+              if (window.confirm("删除此教训草稿正文？")) {
+                void update(() => deleteLessonDraft(item.id));
+              }
+            }}>删除教训草稿</button>
           )}
         </details>
       ))}

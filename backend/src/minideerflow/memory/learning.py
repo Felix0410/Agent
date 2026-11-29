@@ -14,6 +14,14 @@ from minideerflow.memory.experience import (
     ExperienceCandidate,
     workflow_text,
 )
+from minideerflow.memory.lesson import (
+    EXTRACT_LESSON,
+    FailureLessonCandidate,
+    eligible_feedback,
+    lesson_evidence,
+    validate_lesson,
+)
+from minideerflow.memory.lesson_repository import LessonRepository
 from minideerflow.memory.models import MemoryError, MemoryOperation, digest
 from minideerflow.memory.service import MERGE
 from minideerflow.skills.learned import render_skill
@@ -25,6 +33,7 @@ logger = logging.getLogger("minideerflow")
 class LearningService:
     def __init__(self, repository, memory, workspace, catalog, store):
         self.repository = repository
+        self.lessons = LessonRepository(repository.database)
         self.memory = memory
         self.workspace = workspace
         self.catalog = catalog
@@ -40,15 +49,27 @@ class LearningService:
             and self.memory.settings.experience_learning_enabled
         )
 
+    @property
+    def lessons_enabled(self):
+        return (
+            self.memory.settings.memory_enabled and self.memory.settings.experience_learning_enabled
+        )
+
     async def feedback(self, run, entry):
         """只有服务端实际终态可接受反馈，启用后唤醒学习 worker。"""
         if run.status not in {"SUCCEEDED", "FAILED", "CANCELLED"}:
             raise MemoryError("RUN_NOT_TERMINAL", "Run is still active", 409)
         async with self._lock:
-            result = await self.repository.put_feedback(run, entry, self.enabled)
-            if self.enabled:
+            # 与 recall 使用同一把锁，撤回和 SQL 快照不能交错读取旧来源。
+            async with self.memory._writes:
+                result, revoked = await self.repository.put_feedback(
+                    run, entry, self.enabled, self.lessons_enabled
+                )
+                for memory_id in revoked:
+                    await self.memory.purge_vector(memory_id)
+            if self.worker and (self.enabled or self.lessons_enabled):
                 self.worker.wake()
-            return result
+        return result
 
     async def _verified_tools(self, run):
         if (
@@ -146,7 +167,9 @@ class LearningService:
         )
         name = prior["name"] if prior else f"learn-{slug}-{digest(task_type, draft.title)[:6]}"
         target = prior["skill_version_id"] if prior else None
-        equivalent = await self._equivalent(draft, task_type, name)
+        equivalent = await self._equivalent(
+            workflow_text(draft), digest("experience", task_type, name), "EXPERIENCE"
+        )
         async with self._lock:
             current = await self.repository.skill(name)
             if not target and current:
@@ -159,14 +182,16 @@ class LearningService:
                 await self.memory._index_entry(memory_id)
         return bool(memory_id)
 
-    async def _equivalent(self, draft, task_type, name):
+    async def _equivalent(self, source, slot, kind):
         if self.memory.index is None:
             return None
-        source = workflow_text(draft)
         try:
             entries = await self.memory.repository.active_entries()
-            slot = digest("experience", task_type, name)
-            eligible = {f"{e['id']}:{e['revision']}": e for e in entries if e["slot_key"] == slot}
+            eligible = {
+                f"{e['id']}:{e['revision']}": e
+                for e in entries
+                if e["slot_key"] == slot and e["kind"] == kind
+            }
             if not eligible:
                 return None
             profile, hits = await self.memory._neighbors(source)
@@ -193,6 +218,53 @@ class LearningService:
         except Exception:  # noqa: BLE001 - 比对失败时保留可人工核对的独立经验。
             logger.warning("Experience reconciliation unavailable")
         return None
+
+    async def process_lesson(self, run_id, revision):
+        """复用无工具 JSON 提取，只发送用户反馈和有界稳定错误类别。"""
+        if not self.lessons_enabled:
+            return False
+        run = await self.memory.runs.get_run(run_id)
+        feedback = await self.repository.feedback(run_id)
+        if (
+            not feedback
+            or feedback["revision"] != revision
+            or feedback["rating"] != "NEGATIVE"
+            or not eligible_feedback(run, feedback["comment"])
+        ):
+            return False
+        task_type, scope, evidence, order = lesson_evidence(run)
+        result = await self.memory.extractor.request(
+            EXTRACT_LESSON,
+            {
+                "task_type": task_type,
+                "scope": scope,
+                "evidence": evidence,
+                "tool_order": order[:10],
+                "user_feedback": feedback["comment"],
+            },
+        )
+        try:
+            draft = FailureLessonCandidate.model_validate(result)
+        except ValidationError:
+            raise MemoryError("INVALID_LESSON", "Invalid lesson draft", 422) from None
+        return await self.lessons.save_candidate(run, revision, draft)
+
+    async def approve_lesson(self, candidate_id):
+        """审核人批准后才写当前记忆版本及 Chroma；相同域的教训可合并来源。"""
+        if not self.lessons_enabled:
+            raise MemoryError("MEMORY_DISABLED", "Failure lesson learning is disabled", 409)
+        candidate = await self.lessons.pending(candidate_id)
+        run = await self.memory.runs.get_run(candidate["run_id"])
+        draft = FailureLessonCandidate.model_validate_json(candidate["draft"])
+        feedback = await self.repository.feedback(run.id)
+        if not feedback or feedback["revision"] != candidate["feedback_revision"]:
+            raise MemoryError("STALE_LESSON_CANDIDATE", "Lesson source is unavailable", 409)
+        draft = validate_lesson(draft, run, feedback["comment"])
+        equivalent = await self._equivalent(draft.content, draft.slot, "LESSON")
+        async with self._lock, self.memory._writes:
+            memory_id = await self.lessons.publish(candidate_id, run, draft, equivalent)
+            await self.memory._index_entry(memory_id)
+        return memory_id
 
     async def approve(self, candidate_id):
         """重查来源、工具、文件内容和 CAS 后发布。"""

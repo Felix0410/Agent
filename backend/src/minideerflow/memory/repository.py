@@ -297,7 +297,9 @@ class MemoryRepository:
                 WHERE id=? AND status='FAILED' AND (
                     kind='DECLARATION' OR EXISTS (SELECT 1 FROM run_feedback f
                     WHERE f.run_id=memory_jobs.run_id AND f.revision=memory_jobs.event_version
-                    AND f.rating='POSITIVE' AND f.confirmed=1)) AND NOT EXISTS (
+                    AND ((memory_jobs.kind='EXPERIENCE' AND f.rating='POSITIVE' AND f.confirmed=1)
+                    OR (memory_jobs.kind='FAILURE_LESSON' AND f.rating='NEGATIVE' AND f.comment IS NOT NULL))))
+                AND NOT EXISTS (
                     SELECT 1 FROM memory_sources AS s JOIN memory_entries AS e ON e.id=s.memory_id
                     WHERE s.run_id=memory_jobs.run_id AND e.status='DELETED'
                 )""",

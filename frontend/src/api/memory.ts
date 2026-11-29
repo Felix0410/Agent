@@ -3,6 +3,7 @@ import { request } from "../api";
 export type MemoryStatus = {
   enabled: boolean;
   experience_enabled: boolean;
+  lessons_enabled: boolean;
   recall: string;
   chat_model: string | null;
 };
@@ -123,4 +124,38 @@ export function manageSkill(skill: LearnedSkill, action: "disable" | "delete" | 
   return learningAction(`${path}/${action}`, "POST", {
     version_id: versionId, expected_version_id: skill.active_version_id,
   });
+}
+
+export type FailureLesson = {
+  id: string;
+  run_id: string;
+  feedback_revision: number;
+  state: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "STALE";
+  memory_id: string | null;
+  draft: {
+    task_type: string;
+    scope: string;
+    observed_problem: string;
+    observed_evidence_refs: string[];
+    suggested_avoidance: string;
+    verification: string;
+    uncertainty: string;
+    source_quote: string;
+  } | null;
+};
+
+export function listFailureLessons() {
+  return request<FailureLesson[]>("/api/memory/failure-lessons");
+}
+
+export function decideLesson(id: string, action: "approve" | "reject") {
+  return learningAction(`/api/memory/failure-lessons/${encodeURIComponent(id)}/${action}`);
+}
+
+export function deleteLessonDraft(id: string) {
+  return learningAction(`/api/memory/failure-lessons/${encodeURIComponent(id)}`, "DELETE");
+}
+
+export function withdrawFeedback(runId: string) {
+  return learningAction(`/api/runs/${encodeURIComponent(runId)}/feedback`, "DELETE");
 }

@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 from minideerflow.workspace.models import WorkspaceError
 
 Declaration = Literal["PREFERENCE", "FACT", "GOAL", "CORRECTION"]
-Kind = Literal["PREFERENCE", "FACT", "GOAL", "CORRECTION", "EXPERIENCE"]
+Kind = Literal["PREFERENCE", "FACT", "GOAL", "CORRECTION", "EXPERIENCE", "LESSON"]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=480)]
 _CORRECT = re.compile(

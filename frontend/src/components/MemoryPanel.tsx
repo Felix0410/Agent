@@ -60,7 +60,7 @@ export default function MemoryPanel() {
       <ul>
         {entries.map((entry) => (
           <li key={entry.id}>
-            <p>{entry.kind} · {entry.scope_key} · 第 {entry.revision} 版 · {entry.updated_at}</p>
+            <p>{entry.kind === "LESSON" ? "失败教训" : entry.kind} · {entry.scope_key} · 第 {entry.revision} 版 · {entry.updated_at}</p>
             <p>{entry.content}</p>
             {editing?.entry.id === entry.id ? (
               <>
@@ -76,14 +76,17 @@ export default function MemoryPanel() {
                 <button onClick={() => setEditing(null)}>取消编辑</button>
               </>
             ) : (
-              entry.kind !== "EXPERIENCE" && <button onClick={() => setEditing({ entry, content: entry.content ?? "" })}>修改</button>
+              !["EXPERIENCE", "LESSON"].includes(entry.kind) && <button onClick={() => setEditing({ entry, content: entry.content ?? "" })}>修改</button>
             )}
             <button onClick={() => update(() => patchMemory(entry, { pinned: !entry.pinned }))}>
               {entry.pinned ? "取消置顶" : "置顶"}
             </button>
             <button onClick={() => {
               if (window.confirm("删除此记忆和派生正文。历史 Run 原文仍保留。")) {
-                void update(() => forgetMemory(entry.id));
+                void update(async () => {
+                  await forgetMemory(entry.id);
+                  window.dispatchEvent(new Event("memory-feedback-changed"));
+                });
               }
             }}>删除</button>
             <details>
@@ -95,7 +98,10 @@ export default function MemoryPanel() {
           </li>
         ))}
       </ul>
-      <ExperiencePanel enabled={status?.experience_enabled ?? false} />
+      <ExperiencePanel
+        enabled={status?.experience_enabled ?? false}
+        lessonsEnabled={status?.lessons_enabled ?? false}
+      />
       <h3>学习任务</h3>
       <ul>
         {jobs.map((job) => (

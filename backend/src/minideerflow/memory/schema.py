@@ -64,3 +64,12 @@ CREATE TABLE IF NOT EXISTS learned_skill_uses (
     loaded_at TEXT NOT NULL, PRIMARY KEY(run_id,skill_version_id)
 );
 """
+
+LESSON_SCHEMA = """
+CREATE TABLE IF NOT EXISTS failure_lesson_candidates (
+    id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id),
+    feedback_revision INTEGER NOT NULL, memory_id TEXT REFERENCES memory_entries(id),
+    draft TEXT, state TEXT NOT NULL CHECK(state IN ('PENDING_REVIEW','APPROVED','REJECTED','STALE')),
+    created_at TEXT NOT NULL, UNIQUE(run_id,feedback_revision)
+);
+"""
