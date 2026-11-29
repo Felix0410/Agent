@@ -1243,30 +1243,20 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 - 负反馈不等于已知根因：仅从用户明确安全反馈和真实执行状态/回执提炼候选；审批后才进入 LESSON，不生成成功 Skill、不自动改变权限。撤回/删除同步撤销召回。默认复用 P09 学习开关。
 - 每子阶段独立提交、局部测试与前端同步；依赖兼容、混合 batch 暂停/编辑/拒绝语义必须先实测；重大不一致按任务书 STOP。全部完成后 PENDING_REVIEW，不进入 P12。
 
-### P12 — UI 完善、部署、定版评测与最终交付
+### P12 — 最终评测、工程交付与定版
 
-**补充交付**：纳入 P09 跨会话记忆与反馈驱动 Skill 复用真实 Demo，P10 混合检索与 Agentic RAG 对比评测、P11 可靠性与审批恢复演示；本期只收尾不新增主要业务机制。
+> PLAN_READY，仅设计。基线 feat/p11-agent-reliability @ 7c059a097c464ed8d4723aab7e3efed5ca6da198，分支 feat/p12-final-delivery。[逐文件实施合同](tasks/P12-ABCD.md) · [真实进度](progress/P12.md)。用户明确冻结核心功能，不再增加 Sandbox、层级/父子 RAG、OCR、多模态及其它主要业务模块；后续没有 P13/P14。P02–P11 原人工验收状态不变。
 
-**业务链**：在干净开发机按 README 启动 FastAPI + React → Web 创建/继续 Thread → 运行一个真实 Research 任务并下载报告 → 上传至少两份真实文档做跨文档问答 → 用 Workspace 工具生成真实文件 → 展示任务状态/错误/局部指标。这个阶段交付真实演示和可重复测量，不引入全新大功能。
+**原版对照**：DeerFlow v2.0.0 的 runtime/runs/manager.py 与 frontend/src/core/tasks/context.tsx 以真实 Run 与 Task 更新驱动界面；复用本项目已有 SQLite、RunEvent/SSE、TaskRegistry、官方 Saver、审批/用量/证据 API，不复制大型平台或新增事件存储。Docker Compose 是本项目的单机最小适配。
 
-| 新增/修改文件 | 编码必须完成的具体内容 |
-| --- | --- |
-| `frontend/src/components/RunTimeline.tsx` | 统一展示 Run 状态、Todo、Task、Tool 与 Artifact 事件，使用真实 EventEnvelope，不能从自然语言猜测进度。 |
-| `frontend/src/App.tsx`、`frontend/src/api/client.ts` | 整理已有组件和异常状态、断线后的 `GET /api/runs/{id}` 同步；不引入复杂全站状态库。 |
-| `backend/src/minideerflow/core/logging.py` | 统一 run_id/thread_id/task_id 的结构化摘要日志，敏感参数脱敏，不存 API Key、PDF 原文和私有响应。 |
-| `eval/cases/research.json`、`eval/cases/rag.json`、`eval/cases/files.json` | 小型固定任务集与人工检查要求；包含明确真实来源/文档范围或确定性输出标准，不填伪造成绩。 |
-| `eval/run_eval.py` | 调用本项目已有 API/Service 运行指定样本，记录 `git_sha/model/config/dataset_version/latency/token_usage/error` 与产物引用，原始结果写入 Git 忽略目录；报告标明无法运行和失败项。 |
-| `Dockerfile` / `backend/Dockerfile`、`frontend/Dockerfile`、`compose.yaml` | 两个服务的单机启动；映射 Python 数据卷和必需的环境变量，不硬编码 Key；容器非 root，API 默认不无认证暴露公网。根据真实依赖控制体积。 |
-| `README.md` | 安装、配置、PyCharm/终端启动、Docker、三条业务真实 Demo、已知局限和 DeerFlow 参考/源码许可；只列实际已实现功能。 |
-| `tests/test_release_smoke.py`、前端对应组件测试 | 只验证本次新增部署/时间线/日志/发布合同；另实际运行三条**完整最终 Demo**，属于交付阶段约定而非每阶段全量回归。 |
+| 阶段 | 主要交付 | 验收 |
+| --- | --- | --- |
+| A | RunTimeline、现有面板/异常处理、标准库脱敏诊断 | 真事件/持久状态可核对，SSE gap/204/重启、审批、取消、历史引用、产物下载、会话隔离；不伪造丢失轨迹 |
+| B | 复用已有 eval、固定困难 RAG 集与真实对照、研究/记忆/学习/审批演示 | 保留 P10 金标，新增至少12题，四种检索策略与单次/Agentic；真实/Fake 分离，记录正确性/引用/成本、失败与未测，Tavily 无配置明确阻塞 |
+| C | backend/frontend Dockerfile、Compose、非 root、同源代理、数据卷 | 实际 build/up/health/持久化/SSE/审批，宿主仅回环前端；原生启动不受影响；本地 oMLX/MCP 在 bridge 下不可直接使用 loopback，禁止放宽安全规则 |
+| D | 最终 README、架构及源码导航、五条业务 Demo、审查与发布清单 | 可重复启动、真实产物/引用/反馈学习/审批验收、针对性回归与明确未测；不擅自合并或打 tag |
 
-**实施次序**：P12-A 前端体验/错误状态 → P12-B 定版样本和 Eval Runner → P12-C 单机 Docker/环境复现 → P12-D 三条业务与记忆/Skill真实 Demo、来源归属与安全复核。若没有模型/搜索/Embedding Key，明确将对应真实 Demo 标记 BLOCKED 或 NOT_RUN，不编造演示结果。
-
-**固定评测口径**：Research 报告中实际引用有效性与人工支持度；RAG 的 Hit@K、引用可定位率、无命中拒答；文件任务实际产物校验；记录调用次数、时间和 Token（提供方返回或标 estimated）。不用 LLM 自评冒充人工真值。实测数据不足时不强行给 P95 等指标下结论。
-
-**验收**：新环境可按 README 启动；三条演示分别拥有输入、脱敏 Run 记录、真实文件/引用、版本与失败说明；能证明工具限额、安全文件规则和外部不可用时的真实失败行为。最终是否执行全量历史 pytest/E2E 由用户另行决定，Codex 不自动扩大测试范围。
-
-**DeerFlow 参考**：`frontend/src/components/workspace/`、`frontend/src/core/tasks/context.tsx`、`backend/packages/harness/deerflow/runtime/runs/manager.py`；只参考事件/界面组织，不复制完整界面与复杂运行时。
+**关键边界**：P11 全量498项通过来自历史提交记录，不等于本轮重新执行；根目录旧 Python>=3.14 项目锁与现行 backend Python3.12 锁区分，不盲目升级/删除。P10 召回饱和、Agentic 成本较高，P11 四题对照不足以证明质量/性能提升；不改原金标或虚构收益。原生 PyCharm+Vite 是本机全功能推荐，Compose 真实验证范围据实说明，不自动连接宿主私有服务。只修复可复现的交付缺陷，不改变核心架构/权限/硬预算。最终 PENDING_REVIEW（重大阻塞 BLOCKED），等待人工验收与用户确认合并。
 
 ## 6. Codex 执行规则：让本地 AI 用最少上下文开发
 
