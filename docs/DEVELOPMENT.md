@@ -32,7 +32,7 @@
 | **局部测试与验收** | 本次新增/修改内容和直接受影响接口的测试、可复现命令、必要真实 Smoke、失败或未运行的如实记录 |
 | 交付与停止条件 | 文件变更、提交分支和 SHA、进度文档更新、阻塞时如何处理、需用户批准才能继续的边界 |
 
-**当前架构文档和 P00–P09 的逐文件规划属于“全局参考基线”，不等于未来每个阶段已完成最终审核。** 在启动 P01、P02……之前，需以最新代码重新复核对应章节、细化和必要时修正，先取得用户同意。禁止让 Codex 根据大纲自行决定各种尚未确认的实现细节，也禁止因为已有详细预案就跳过当阶段设计。
+**当前架构文档和 P00–P10 的逐文件规划属于“全局参考基线”，不等于未来每个阶段已完成最终审核。** 在启动 P01、P02……之前，需以最新代码重新复核对应章节、细化和必要时修正，先取得用户同意。禁止让 Codex 根据大纲自行决定各种尚未确认的实现细节，也禁止因为已有详细预案就跳过当阶段设计。
 
 **阶段与任务的区别**：阶段设计通过后，在同一阶段内部按批准的子任务 A/B/C 顺序开发，每个子任务执行局部测试并提交；若出现合同变更、库版本冲突或新增复杂风险，回到 ChatGPT 设计和用户审核，而不是让 Codex随意改实现。**不要求每个小任务重新设计整个阶段**，但关键决策变化必须重新审核。
 
@@ -94,7 +94,7 @@ Codex 报告必须明确列出“本次改了什么 → 测了哪些 → 为什�
 
 ## 4. 全局接口合同与预设文件规划（当前阶段审核后才最终执行）
 
-> 本节与后续 P00–P09 提供全项目的实现基线与逐文件参考规格，**不是对尚未开始阶段的不可更改任务指令**。开始某阶段时，必须先核对实际代码及对应上游文件，并通过“阶段设计先行”流程确认本阶段最终文件、函数及实现顺序。总体业务目标以 ARCHITECTURE.md 为准。以下 Python 代码路径默认相对 `backend/src/minideerflow/`，测试相对 `backend/tests/`，Web 文件相对 `frontend/src/`。**不要求 P00 一次建齐**；只在实现当前阶段时创建其文件。
+> 本节与后续 P00–P10 提供全项目的实现基线与逐文件参考规格，**不是对尚未开始阶段的不可更改任务指令**。开始某阶段时，必须先核对实际代码及对应上游文件，并通过“阶段设计先行”流程确认本阶段最终文件、函数及实现顺序。总体业务目标以 ARCHITECTURE.md 为准。以下 Python 代码路径默认相对 `backend/src/minideerflow/`，测试相对 `backend/tests/`，Web 文件相对 `frontend/src/`。**不要求 P00 一次建齐**；只在实现当前阶段时创建其文件。
 
 ### 4.1 开发责任边界
 
@@ -602,7 +602,7 @@ WHERE status IN ('CREATED', 'RUNNING');
 - 启动对孤儿 Run 保守标 `FAILED/RUN_INTERRUPTED` 并显示需恢复提示；未实现暂停/无损恢复时不得假称能恢复。
 - P01 健康/计算/一次性 Agent/CLI 保留；新增、修改后端的局部 pytest + Ruff 与前端 TypeScript/build 通过，真实模型和 Mock 的结果分开报告；每任务同步最简 Web 功能。
 - 所有新改 Python/TS/TSX 关键逻辑遵守根目录 `AGENTS.md`：中文解释复杂机制，长流程 `1./2./3.` 分段；接口/模型描述保持现有行为。
-- 只运行当前任务及直接受影响接口测试；不要因为迁移到 P02 就无边界跑 P00–P09 全集。关键行为改变/库冲突/Store API 无法按锁版实现，停止相关编码并提交精确证据给用户审核，Codex 不自行改技术栈。
+- 只运行当前任务及直接受影响接口测试；不要因为迁移到 P02 就无边界跑 P00–P10 全集。关键行为改变/库冲突/Store API 无法按锁版实现，停止相关编码并提交精确证据给用户审核，Codex 不自行改技术栈。
 
 **Git/停止条件**：本方案及 P02-A 代码已经位于 `feat/p02-runtime-web` 分支。B/C/D 以 [合并任务书](tasks/P02-BD.md) 一次交给 Codex，顺序实施，分别测试和提交 SHA，遇阻塞立即停下，不 reset/clean/force push，也不覆盖本地文件。最终 P02 Demo 完成后只标记 `PENDING_REVIEW`，用户审核通过才能 `ACCEPTED`；不得自动进入 P03。
 
@@ -1191,7 +1191,26 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 
 **明确不做**：Hybrid/Rerank、GraphRAG、扫描OCR、多用户/知识库分享、外部知识库产品、新 Agent 图和队列、修改 P07 原生摘要算法。官方库优先，若兼容性或安全需求迫使改变既定选型，先报告最小差异，不能让 Codex 自行重做架构。只测 P08 新增/修改和直接受影响调用方；每阶段独立 commit、局部测试、前端构建，最终 PENDING_REVIEW，用户人工审核前不自动进入 P09。
 
-### P09 — UI 完善、部署、定版评测与最终交付
+### P09 — 自适应长期记忆与经验学习
+
+> PLAN_READY，仅设计。基线 feat/p08-document-rag @ 63fd5383a4c947b02957db6cbf2e2c40047237ec；分支 feat/p09-adaptive-memory。按用户新增简历目标，原最终交付 P09 顺延 P10，不变更既有 P02–P08 审核状态。详细逐文件合同见 [P09-A/B/C/D](tasks/P09-ABCD.md)，实际进度见 [P09](progress/P09.md)。
+
+**原版对照**：DeerFlow v2.0.0 memory_middleware/message_processing/queue/prompt/storage、skill_manage_tool；Hermes Agent 固定 7bdd2f4eee0684dad9393980e09c8de910ff8ef1 的 memory_tool、memory_manager、skill_manager_tool。参考其陈述性/程序性记忆、对话后提取、显式纠正、Skill 学习/版本演化，不复制复杂 provider 平台。现有 P07 原生摘要、P08 Embedding/Chroma、P05 SkillCatalog/ToolGuard 直接复用。向量记忆是本项目最小扩展，并非声称 Hermes 内置 FTS5 等同向量检索。
+
+**分层**：L0 工作记忆=原生 Checkpoint/摘要；L1 用户画像/偏好/事实/目标/纠正；L2 任务经验/教训（真实 Run 与反馈来源）；L3 用户批准的 learned SKILL.md（程序性记忆）。后两类长期内容存 SQLite，memory 向量 collection 与文档索引隔离，单用户 owner=local 跨 Thread；Skill 文件放独立用户数据目录。记忆提取在 Run 成功落库后异步执行，不阻塞正常聊天，不重写历史摘要。当前用户指令优先；不保存附件/网页原文、凭据、敏感个人信息、旧文件/引用 ID。默认关闭且显式启用，优先复用本地 Embedding，远程记忆向量化须单独允许。用户可查看、纠正、删除、禁用，旧历史原文不会自动擦除。
+
+| 阶段 | 主要模块 | 验收 |
+| --- | --- | --- |
+| A | memory/models, repository, extractor, service, worker; Run 完成 hook、SQLite 与 MemoryPanel | 结构化提取、来源、去重、明确冲突更新、删除不复活、失败不阻断聊天 |
+| B | memory/index; P08 Embedding/Chroma; Lead Run 快照与观察 UI | 真 Chroma 跨会话召回、语义合并、版本/作用域校验、降级、真实本地模型 smoke |
+| C | Run feedback、experience、learned Skill 候选/版本/审批、现有 SkillCatalog 热发现 | 真实完成记录+明确用户确认→经验→草稿→批准→新 Thread 读取，负反馈/修订/撤销与权限隔离 |
+| D | 合成固定金标、真实 Graph/E2E/浏览器、memory_eval | 跨 Thread 提取/召回/纠正/删除/重启，真实 Skill 生成及复用、真实和 Fake 指标分离 |
+
+**边界**：只从真实用户陈述/显式反馈与服务器核验的执行记录学习，不以 SUCCEEDED 或 LLM 自评证明正确；未批准草稿不可被 Agent 读取，批准版本仅指导当前授权工具，不执行脚本、不重放历史写入、不修改公共 Skills。自动更新陈述记忆和自动生成程序性草稿，不等于模型参数训练或完全自主上线技能。记忆服务异常时继续正常对话。具体数据、接口、合并规则、审批及测试依任务书。每阶段独立提交、局部测试、前端同步。完成后 PENDING_REVIEW，不自动进入 P10。
+
+### P10 — UI 完善、部署、定版评测与最终交付
+
+**补充交付**：纳入 P09 跨会话记忆与反馈驱动 Skill 复用真实 Demo，P08 Embedding+Rerank 对比评测；本期只收尾不新增主要业务机制。
 
 **业务链**：在干净开发机按 README 启动 FastAPI + React → Web 创建/继续 Thread → 运行一个真实 Research 任务并下载报告 → 上传至少两份真实文档做跨文档问答 → 用 Workspace 工具生成真实文件 → 展示任务状态/错误/局部指标。这个阶段交付真实演示和可重复测量，不引入全新大功能。
 
@@ -1206,7 +1225,7 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 | `README.md` | 安装、配置、PyCharm/终端启动、Docker、三条业务真实 Demo、已知局限和 DeerFlow 参考/源码许可；只列实际已实现功能。 |
 | `tests/test_release_smoke.py`、前端对应组件测试 | 只验证本次新增部署/时间线/日志/发布合同；另实际运行三条**完整最终 Demo**，属于交付阶段约定而非每阶段全量回归。 |
 
-**实施次序**：P09-A 前端体验/错误状态 → P09-B 定版样本和 Eval Runner → P09-C 单机 Docker/环境复现 → P09-D 三条真实 Demo、来源归属与安全复核。若没有模型/搜索/Embedding Key，明确将对应真实 Demo 标记 BLOCKED 或 NOT_RUN，不编造演示结果。
+**实施次序**：P10-A 前端体验/错误状态 → P10-B 定版样本和 Eval Runner → P10-C 单机 Docker/环境复现 → P10-D 三条业务与记忆/Skill真实 Demo、来源归属与安全复核。若没有模型/搜索/Embedding Key，明确将对应真实 Demo 标记 BLOCKED 或 NOT_RUN，不编造演示结果。
 
 **固定评测口径**：Research 报告中实际引用有效性与人工支持度；RAG 的 Hit@K、引用可定位率、无命中拒答；文件任务实际产物校验；记录调用次数、时间和 Token（提供方返回或标 estimated）。不用 LLM 自评冒充人工真值。实测数据不足时不强行给 P95 等指标下结论。
 
@@ -1230,7 +1249,7 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 
 ## 7. 决策与风险（本文件集中维护，不再另建决策/测试文档）
 
-**已固定：** 独立新建项目、模块化单体、Python/FastAPI/LangGraph、React/Vite、SQLite、少量 Tools/MCP/Skills、Docling+Chroma、P00–P09 顺序、局部增量测试、逐阶段审核。
+**已固定：** 独立新建项目、模块化单体、Python/FastAPI/LangGraph、React/Vite、SQLite、少量 Tools/MCP/Skills、Docling+Chroma、P00–P10 顺序、局部增量测试、逐阶段审核。
 
 **可依据事实调整：** 锁定的具体依赖小版本、首个可用模型、联网搜索供应商；调整要写出触发原因与替代方案，不得影响架构主线。
 
@@ -1251,7 +1270,8 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 - [P06 进度记录](progress/P06.md)
 - [P07 进度记录](progress/P07.md)
 - [P08 进度记录](progress/P08.md)
-- [P09 进度记录](progress/P09.md)
+- [P09 进度记录 · 自适应记忆](progress/P09.md)
+- [P10 进度记录 · 最终交付](progress/P10.md)
 
 记录标准：实际执行日期、任务 ID、分支/提交 SHA、修改文件、仅本次变更涉及的测试命令与真实结果、未测/失败项、阻塞或设计偏差、人工审核意见。禁止根据“计划已写好”自动把开发状态改为完成。阶段状态为 `NOT_STARTED / PLAN_READY / IN_PROGRESS / PENDING_REVIEW / ACCEPTED / BLOCKED / DEFERRED`；未经人工验收不得设置 `ACCEPTED`。
 
