@@ -8,7 +8,7 @@ from langgraph.errors import GraphRecursionError
 from openai import APIError, APITimeoutError
 
 from minideerflow.agents.context import ChildContext
-from minideerflow.agents.loop_detection import LoopDetectionMiddleware
+from minideerflow.agents.loop_detection import STOP, LoopDetectionMiddleware
 from minideerflow.agents.middleware import (
     ModelUsageMiddleware,
     ToolTraceObserver,
@@ -19,6 +19,7 @@ from minideerflow.agents.subagents.models import TaskResult, TaskStatus
 from minideerflow.agents.summarization import SummarizationError, summarization_middleware
 from minideerflow.config import get_settings
 from minideerflow.runtime.budget import BudgetError
+from minideerflow.runtime.plan_service import safe_emit
 from minideerflow.tools.executor import ToolGuardMiddleware
 from minideerflow.tools.output_budget import ToolOutputBudgetMiddleware
 
@@ -34,12 +35,16 @@ async def execute_child(
     settings=None,
 ) -> TaskResult:
     """执行子任务"""
+    traces = []
+
+    async def emit_loop(kind, payload):
+        await safe_emit(child_context, kind, {**payload, "task_id": task_id})
+
     try:
-        # 1. 创建子任务Agent
-        model = model_factory()
-        traces = []
+        # 1. 子任务使用独立 detector，摘要和工具策略沿用现有装配。
         settings = settings or get_settings()
-        detector = LoopDetectionMiddleware(settings)
+        detector = LoopDetectionMiddleware(settings, emit_loop)
+        model = model_factory()
         agent = create_agent(
             model,
             tools,
@@ -49,7 +54,7 @@ async def execute_child(
                 *summarization_middleware(model, settings, source="child"),
                 detector,
                 ModelUsageMiddleware("child"),
-                # 新可信Child使用Guard统一计数；旧直接调用接口保留原路径，不叠加。
+                # Guard 统一计数；旧直接调用接口保留 ToolUsageMiddleware，不叠加。
                 ToolGuardMiddleware(child_context.tool_registry)
                 if child_context.tool_registry is not None
                 else ToolUsageMiddleware(),
@@ -58,16 +63,27 @@ async def execute_child(
             context_schema=ChildContext,
             system_prompt=spec.system_prompt,
         )
-        # 2. 执行子任务agent，非流式输出
-        async with asyncio.timeout(spec.timeout):
-            state = await agent.ainvoke(
-                {"messages": [{"role": "user", "content": description}]},
-                config={"recursion_limit": spec.max_steps},
-                context=child_context,
-            )
-        # 3. 提取子任务结果
-        messages = state["messages"]
-        answer = extract_final_answer(messages)
+        # 2. 保留原生递归保护。若第五批已确定被截断，以实际循环原因结束。
+        try:
+            async with asyncio.timeout(spec.timeout):
+                state = await agent.ainvoke(
+                    {"messages": [{"role": "user", "content": description}]},
+                    config={"recursion_limit": spec.max_steps},
+                    context=child_context,
+                )
+        except GraphRecursionError:
+            if not detector.stopped:
+                return TaskResult(
+                    task_id=task_id, status=TaskStatus.FAILED, error_code="SUBTASK_RECURSION_LIMIT"
+                )
+            state = None
+
+        # 3. 汇总阶段只读取已执行的回执，父 Agent 可继续使用已确认部分。
+        answer = (
+            _partial_findings(traces)
+            if detector.stopped
+            else extract_final_answer(state["messages"])
+        )
         if not detector.stopped and any(not trace.ok for trace in traces):
             return TaskResult(
                 task_id=task_id, status=TaskStatus.FAILED, error_code="SUBTASK_TOOL_ERROR"
@@ -75,7 +91,7 @@ async def execute_child(
         sources = []
         # 4. 提取子任务来源文件ID
         for trace in traces:
-            if trace.name == "read_text":
+            if trace.name == "read_text" and trace.ok:
                 file_id = trace.args["file_id"]
                 await child_context.workspace_service.repository.get_file_for_thread(
                     child_context.thread_id, file_id
@@ -101,10 +117,6 @@ async def execute_child(
             status=TaskStatus.FAILED,
             error_code="SUBTASK_MODEL_CONTEXT_WINDOW_EXCEEDED",
         )
-    except GraphRecursionError:
-        return TaskResult(
-            task_id=task_id, status=TaskStatus.FAILED, error_code="SUBTASK_RECURSION_LIMIT"
-        )
     except BudgetError:
         raise
     except asyncio.CancelledError:
@@ -121,3 +133,11 @@ async def execute_child(
         return TaskResult(
             task_id=task_id, status=TaskStatus.FAILED, error_code="SUBTASK_EXECUTION_FAILED"
         )
+
+
+def _partial_findings(traces) -> str:
+    """重复批次终止时只返回真实且不重复的有限结论。"""
+    findings = list(
+        dict.fromkeys(f"{trace.name}: {trace.result[:300]}" for trace in traces if trace.ok)
+    )
+    return "\n".join([STOP, *findings[:4]])

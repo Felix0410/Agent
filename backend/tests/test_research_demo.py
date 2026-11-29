@@ -3,6 +3,7 @@
 import hashlib
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
@@ -16,8 +17,10 @@ from minideerflow.research.provider import TavilyProvider
 from minideerflow.runtime import runner
 
 
-def test_real_graph_report_and_reopen(monkeypatch):
+@pytest.mark.parametrize("hitl", ["false", "true"])
+def test_real_graph_report_and_reopen(monkeypatch, hitl):
     monkeypatch.setenv("TAVILY_API_KEY", "test-only")
+    monkeypatch.setenv("HITL_ENABLED", hitl)
     get_settings.cache_clear()
 
     async def search(self, query, max_results=5):
@@ -85,6 +88,29 @@ def test_real_graph_report_and_reopen(monkeypatch):
             "run_id"
         ]
         drain(c, app)
+        if hitl == "true":
+            pending = c.get(f"/api/runs/{rid}").json()
+            assert pending["execution_phase"] == "WAITING_APPROVAL"
+            assert c.get(f"/api/threads/{tid}/artifacts").json() == []
+            approval = c.get(f"/api/runs/{rid}/approval").json()
+            (action,) = approval["actions"]
+            assert action["name"] == "save_research_report"
+            assert action["allowed_decisions"] == ["approve", "reject"]
+            path = f"/api/runs/{rid}/approval/{approval['id']}/decide"
+            assert (
+                c.post(
+                    path,
+                    json={
+                        "expected_revision": 1,
+                        "decisions": [{"type": "edit", "args": {"title": "replace"}}],
+                    },
+                ).status_code
+                == 422
+            )
+            c.post(
+                path, json={"expected_revision": 1, "decisions": [{"type": "approve"}]}
+            ).raise_for_status()
+            drain(c, app)
         result = c.get(f"/api/runs/{rid}").json()
         assert result["status"] == "SUCCEEDED", result
         assert all(t["ok"] for t in result["tool_calls"]), result

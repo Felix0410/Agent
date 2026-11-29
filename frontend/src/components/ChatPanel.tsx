@@ -238,7 +238,9 @@ export default function ChatPanel({
                 }
               : old,
           );
-        } else if (event.type === "loop_warning" || event.type === "loop_stopped") {
+        } else if (
+          !p.task_id && (event.type === "loop_warning" || event.type === "loop_stopped")
+        ) {
           setLiveRun((old) => ({ ...old, loopState: event.type === "loop_stopped" ? "stopped" : "warning" }));
         } else if (event.type === "run_end" || event.type === "stream_gap") {
           stopStream();

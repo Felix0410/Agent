@@ -360,7 +360,7 @@ class RunService:
             raise ValueError("HITL tools must be registered builtin writes")
         return names
 
-    def _approval_fingerprint(self, model):
+    def _approval_fingerprint(self, model, agent):
         tools = []
         for name in sorted(self.tool_registry.names):
             definition = self.tool_registry.get(name)
@@ -376,9 +376,19 @@ class RunService:
                     schema if isinstance(schema, dict) else schema.model_json_schema(),
                 ]
             )
+        shape = agent.get_graph()
         return arguments_digest(
             {
-                "version": [GRAPH_VERSION, version("langchain"), version("langgraph")],
+                "version": [
+                    GRAPH_VERSION,
+                    version("langchain"),
+                    version("langgraph"),
+                    version("langgraph-checkpoint-sqlite"),
+                ],
+                "nodes": sorted(shape.nodes),
+                "edges": sorted(
+                    (edge.source, edge.target, edge.conditional) for edge in shape.edges
+                ),
                 "gated": {name: RULES[name] for name in sorted(self.approval_tools)},
                 "tools": tools,
                 "model": [
@@ -483,7 +493,7 @@ class RunService:
                     run, None, model, notice, LoopDetectionMiddleware(self.settings)
                 )
                 await self._verify_checkpoint(
-                    run, agent, approval, execution, self._approval_fingerprint(model)
+                    run, agent, approval, execution, self._approval_fingerprint(model, agent)
                 )
             except Exception:  # noqa: BLE001 - 两库状态未经证实时保守结束，不执行任何工具。
                 await self.repository.complete_run(
@@ -521,7 +531,7 @@ class RunService:
                 run, None, model, notice, LoopDetectionMiddleware(self.settings)
             )
             await self._verify_checkpoint(
-                run, agent, approval, execution, self._approval_fingerprint(model)
+                run, agent, approval, execution, self._approval_fingerprint(model, agent)
             )
             enqueue = await self.approvals.decide(
                 run_id, approval, decisions, queue_available=not self.queue.full()
@@ -583,7 +593,7 @@ class RunService:
             if frozen is not None:
                 detector.hydrate(frozen["loop"])
             agent, context = self._build_agent(run, tracker, model, notice, detector)
-            fingerprint = self._approval_fingerprint(model) if self.approval_tools else None
+            fingerprint = self._approval_fingerprint(model, agent) if self.approval_tools else None
             graph_input = run.input_message
             if approval:
                 pending_ai = await self._verify_checkpoint(

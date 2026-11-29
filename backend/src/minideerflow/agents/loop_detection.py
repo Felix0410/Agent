@@ -25,7 +25,11 @@ def batch_fingerprint(calls) -> str:
                 args = json.loads(args)
             except json.JSONDecodeError:
                 pass
-        if isinstance(args, dict) and isinstance(args.get("document_ids"), list):
+        if (
+            call["name"] == "search_knowledge"
+            and isinstance(args, dict)
+            and isinstance(args.get("document_ids"), list)
+        ):
             ids = args["document_ids"]
             if all(isinstance(item, str) for item in ids):
                 args = {**args, "document_ids": sorted(ids)}

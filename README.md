@@ -555,7 +555,7 @@ Embedding 跑隔离验证。真实结果及阶段提交见 [P09 进度](docs/pro
 
 ## P10 检索增强（PLAN_READY）
 
-P10 在现有知识检索链增加 SQLite FTS5/BM25、RRF、重排失败降级、Agentic RAG 证据评估与定向补查、显式关联跨会话知识库及真实对照评测。仅设计，未编码/测试。详见 [P10-A/B/C/D 任务书](docs/tasks/P10-ABCD.md) 和 [P10 进度](docs/progress/P10.md)。P11 可靠性/HITL/失败经验为已设计、未编码阶段，P12 最终交付；不自动进入后续阶段。
+P10 在现有知识检索链增加 SQLite FTS5/BM25、RRF、重排失败降级、Agentic RAG 证据评估与定向补查、显式关联跨会话知识库及真实对照评测。仅设计，未编码/测试。详见 [P10-A/B/C/D 任务书](docs/tasks/P10-ABCD.md) 和 [P10 进度](docs/progress/P10.md)。后续可靠性与审批的使用说明见 P11。
 
 ## P10 混合检索与持久知识库
 
@@ -575,6 +575,12 @@ P10 在现有知识检索链增加 SQLite FTS5/BM25、RRF、重排失败降级�
 [评测口径与结果](docs/progress/P10.md)
 
 
-## P11 Agent 可靠性、人机协同与失败经验学习（PLAN_READY）
+## P11 Agent 可靠性、人机协同与失败经验学习
 
-计划在现有 Agent 中增加重复工具批次检测、官方 HITL 审批暂停与同 Run 恢复、经过审核的失败教训记忆。默认不启用 HITL；不重新引入总调用/Token 硬预算，不自动重放未知结果写操作。详见 [P11 实施合同](docs/tasks/P11-ABCD.md) 和 [P11 进度](docs/progress/P11.md)。本阶段仅设计，尚未编码/实测；P12 待人工审核后启动。
+重复调用检测默认开启。触发停止后，可在同一 Run 查看停止原因和已确认工具回执。
+
+设置 `HITL_ENABLED=true` 并重启后端后，Lead 提出的 `write_text` 和已注册的 `save_research_report` 会在执行前暂停。可在原会话批准或拒绝，`write_text` 也可编辑后批准。暂停期间可使用其他会话。重启后重新打开原会话可继续审核，仍由原 Run 执行。遇到 `OUTCOME_UNKNOWN` 时先核对实际产物；系统不会自动重放写操作。
+
+同时启用长期记忆和经验学习后，可在任务反馈填写具体问题，从记忆面板审核生成的失败教训。批准后的教训可供相关新会话参考。修改或撤回反馈会收回旧来源。
+
+详见 [P11 实施合同](docs/tasks/P11-ABCD.md) 和 [P11 进度](docs/progress/P11.md)。
