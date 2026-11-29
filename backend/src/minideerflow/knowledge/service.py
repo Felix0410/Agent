@@ -2,7 +2,9 @@
 
 import asyncio
 import logging
+import re
 
+from minideerflow.agents.context import AgentRunContext, ChildContext
 from minideerflow.config import Settings
 from minideerflow.knowledge.chunker import chunk_document
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
@@ -12,6 +14,7 @@ from minideerflow.knowledge.models import (
     DocumentRecord,
     KnowledgeError,
     KnowledgeHit,
+    KnowledgeReferences,
     KnowledgeStatus,
 )
 from minideerflow.knowledge.parser import parse_document
@@ -21,6 +24,7 @@ from minideerflow.workspace.models import FileKind, WorkspaceError
 from minideerflow.workspace.service import WorkspaceService
 
 logger = logging.getLogger("minideerflow")
+_CITATION = re.compile(r"\[K:([^\]\r\n]*)\]")
 
 
 class KnowledgeService:
@@ -190,7 +194,13 @@ class KnowledgeService:
         return records
 
     async def search_chunks(
-        self, thread_id: str, document_ids: list[str] | None, query: str, top_k: int
+        self,
+        thread_id: str,
+        document_ids: list[str] | None,
+        query: str,
+        top_k: int,
+        *,
+        context: AgentRunContext | ChildContext | None = None,
     ) -> list[KnowledgeHit]:
         """只召回 Thread 内授权文档当前发布的原文。"""
         # 1. 在发送查询前先校验显式范围；空范围不消耗 Embedding。
@@ -210,7 +220,44 @@ class KnowledgeService:
                     "INDEX_REBUILD_REQUIRED", "Index must be rebuilt for this embedding", 409
                 )
             hits = await index.search(profile, thread_id, version_ids, vector, top_k)
-            return await self.repository.resolve_hits(thread_id, version_ids, hits)
+            resolved = await self.repository.resolve_hits(thread_id, version_ids, hits)
+            if context and resolved:
+                if context.budget_tracker:
+                    await context.budget_tracker.check()
+                return await self.repository.record_hits(context.run_id, thread_id, resolved)
+            return resolved
+
+    async def search(
+        self,
+        context: AgentRunContext | ChildContext,
+        query: str,
+        document_ids: list[str] | None = None,
+        top_k: int = 5,
+    ) -> list[KnowledgeHit]:
+        """运行中的 Lead 或 Research Child 可检索并登记真实命中。"""
+        if context.knowledge_service is not self or context.workspace_service is not self.workspace:
+            raise KnowledgeError("KNOWLEDGE_NOT_ALLOWED", "Document search is not allowed", 403)
+        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 1000 or not 1 <= top_k <= 5:
+            raise KnowledgeError("INVALID_KNOWLEDGE_QUERY", "Invalid document query", 422)
+        if context.budget_tracker:
+            await context.budget_tracker.check()
+        await self.workspace.repository.check_run(context.thread_id, context.run_id)
+        return await self.search_chunks(
+            context.thread_id, document_ids, query.strip(), top_k, context=context
+        )
+
+    async def references(
+        self, run_id: str, thread_id: str, answer: str | None
+    ) -> KnowledgeReferences:
+        """仅使用已持久的 Run 终态答案标记引用，不改写回答或历史。"""
+        evidence = await self.repository.list_evidence(run_id, thread_id)
+        markers = _CITATION.findall(answer or "")
+        ids = {item.id for item in evidence}
+        cited = set(markers) & ids
+        return KnowledgeReferences(
+            evidence=[item.model_copy(update={"cited": item.id in cited}) for item in evidence],
+            invalid_reference_count=sum(marker not in ids for marker in markers),
+        )
 
     async def _active_scope(
         self, thread_id: str, document_ids: list[str] | None, embedding: EmbeddingProvider

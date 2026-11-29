@@ -3,7 +3,8 @@
 from fastapi import APIRouter, Request, Response
 
 from minideerflow.api.files import workspace_http_error
-from minideerflow.knowledge.models import DocumentRecord, KnowledgeStatus
+from minideerflow.knowledge.models import DocumentRecord, KnowledgeReferences, KnowledgeStatus
+from minideerflow.runtime.repository import RepositoryError
 from minideerflow.workspace.models import WorkspaceError
 
 router = APIRouter()
@@ -39,3 +40,14 @@ async def drop_index(thread_id: str, document_id: str, request: Request) -> Resp
     except WorkspaceError as exc:
         raise workspace_http_error(exc) from None
     return Response(status_code=204)
+
+
+@router.get("/api/runs/{run_id}/knowledge/evidence")
+async def knowledge_evidence(run_id: str, request: Request) -> KnowledgeReferences:
+    """以持久化 Run 与已登记来源核验引用，浏览历史不产生新证据。"""
+    try:
+        run = await request.app.state.repository.get_run(run_id)
+    except RepositoryError:
+        raise workspace_http_error(WorkspaceError("RUN_NOT_FOUND", "Run not found", 404)) from None
+    answer = run.answer if run.status == "SUCCEEDED" else None
+    return await request.app.state.knowledge.references(run.id, run.thread_id, answer)

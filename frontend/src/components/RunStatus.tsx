@@ -1,3 +1,4 @@
+import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
 import ResearchPanel from "./ResearchPanel";
 import UsagePanel from "./UsagePanel";
 import TaskPanel from "./TaskPanel";
@@ -88,7 +89,13 @@ export default function RunStatus({
         snapshot={live?.todos}
         revision={planRevision}
       />
-      {run.status === "SUCCEEDED" && <output>{run.answer}</output>}
+      {["SUCCEEDED", "FAILED", "CANCELLED"].includes(run.status) && (
+        <KnowledgeEvidencePanel
+          key={run.id}
+          runId={run.id}
+          answer={run.status === "SUCCEEDED" ? run.answer : null}
+        />
+      )}
       {live && !["SUCCEEDED", "FAILED", "CANCELLED"].includes(run.status) && (
         <div aria-live="polite">
           <p>流式内容（待服务端确认终态）</p>

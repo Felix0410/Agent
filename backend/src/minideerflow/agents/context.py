@@ -19,6 +19,7 @@ class AgentRunContext(WorkspaceContext):
     research_service: Any = None
     budget_tracker: Any = None
     usage_recorder: Any = None
+    knowledge_service: Any = None
 
 
 @dataclass(frozen=True)
@@ -31,3 +32,4 @@ class ChildContext(WorkspaceContext):
     event_sink: Any = None
     budget_tracker: Any = None
     usage_recorder: Any = None
+    knowledge_service: Any = None

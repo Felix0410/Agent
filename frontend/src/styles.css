@@ -121,3 +121,13 @@ article {
   align-items: center;
   gap: 0.5rem;
 }
+
+.document-answer,
+.document-sources pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.document-sources details {
+  margin-block: 0.5rem;
+}

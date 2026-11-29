@@ -74,6 +74,7 @@ class VectorHit(BaseModel):
 
 
 class KnowledgeHit(BaseModel):
+    evidence_id: str | None = None
     chunk: ChunkRecord
     filename: str
     distance: float
@@ -85,3 +86,20 @@ class KnowledgeStatus(BaseModel):
     available: bool
     model: str | None
     error_code: str | None = None
+
+
+class KnowledgeEvidence(BaseModel):
+    id: str
+    run_id: str
+    thread_id: str
+    filename: str
+    file_id: str
+    distance: float
+    retrieved_at: str
+    chunk: ChunkRecord
+    cited: bool = False
+
+
+class KnowledgeReferences(BaseModel):
+    evidence: list[KnowledgeEvidence]
+    invalid_reference_count: int = 0

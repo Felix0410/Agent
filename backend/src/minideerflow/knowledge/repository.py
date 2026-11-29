@@ -10,6 +10,7 @@ from minideerflow.knowledge.models import (
     DocumentRecord,
     IndexVersion,
     KnowledgeError,
+    KnowledgeEvidence,
     KnowledgeHit,
     VectorHit,
 )
@@ -248,3 +249,84 @@ class KnowledgeRepository:
                 )
             )
         return result
+
+    async def record_hits(
+        self, run_id: str, thread_id: str, hits: list[KnowledgeHit]
+    ) -> list[KnowledgeHit]:
+        """只登记活动且未取消的 Run 中属于当前发布版本的实际查询结果。"""
+        async with self.database.transaction() as conn:
+            async with conn.execute(
+                """SELECT 1 FROM runs WHERE id=? AND thread_id=? AND status='RUNNING'
+                   AND cancel_requested_at IS NULL""",
+                (run_id, thread_id),
+            ) as cursor:
+                if await cursor.fetchone() is None:
+                    raise KnowledgeError("INVALID_KNOWLEDGE_RUN", "Run is not active", 409)
+            result = []
+            for hit in hits:
+                # FOREIGN KEY 保留历史；写入时再验证当前版本、切片和 Thread 的关系。
+                async with conn.execute(
+                    """INSERT INTO knowledge_evidence
+                         (id,run_id,thread_id,document_id,version_id,chunk_id,distance,retrieved_at)
+                       SELECT ?,?,d.thread_id,d.id,c.version_id,c.id,?,?
+                       FROM knowledge_chunks c JOIN knowledge_documents d
+                         ON d.id=c.document_id AND d.active_version_id=c.version_id
+                       JOIN knowledge_index_versions v
+                         ON v.id=c.version_id AND v.document_id=d.id AND v.status='READY'
+                       WHERE d.thread_id=? AND c.id=? AND d.id=? AND v.id=?
+                       ON CONFLICT(run_id,chunk_id) DO UPDATE SET id=knowledge_evidence.id
+                       RETURNING id""",
+                    (
+                        str(uuid4()),
+                        run_id,
+                        hit.distance,
+                        utc_now_iso(),
+                        thread_id,
+                        hit.chunk.id,
+                        hit.chunk.document_id,
+                        hit.chunk.version_id,
+                    ),
+                ) as cursor:
+                    row = await cursor.fetchone()
+                if row is None:
+                    raise KnowledgeError(
+                        "INDEX_INCONSISTENT", "Index references an invalid chunk", 503
+                    )
+                result.append(hit.model_copy(update={"evidence_id": row["id"]}))
+            return result
+
+    async def list_evidence(self, run_id: str, thread_id: str) -> list[KnowledgeEvidence]:
+        """历史证据按不可变切片查询，独立于当前 Chroma/索引状态。"""
+        async with (
+            self.database.transaction() as conn,
+            conn.execute(
+                """SELECT c.*,e.id AS evidence_id,e.run_id,e.thread_id,e.distance,e.retrieved_at,
+                          f.display_name,f.id AS file_id
+                   FROM knowledge_evidence e JOIN runs r ON r.id=e.run_id AND r.thread_id=e.thread_id
+                   JOIN knowledge_chunks c ON c.id=e.chunk_id AND c.version_id=e.version_id
+                      AND c.document_id=e.document_id
+                   JOIN knowledge_documents d ON d.id=e.document_id AND d.thread_id=e.thread_id
+                   JOIN files f ON f.id=d.file_id AND f.thread_id=e.thread_id
+                   WHERE e.run_id=? AND e.thread_id=? ORDER BY e.retrieved_at,e.id""",
+                (run_id, thread_id),
+            ) as cursor,
+        ):
+            rows = await cursor.fetchall()
+        evidence = []
+        for row in rows:
+            chunk = dict(row)
+            for key in ("page_numbers", "source_offsets", "line_range"):
+                chunk[key] = json.loads(chunk[key])
+            evidence.append(
+                KnowledgeEvidence(
+                    id=row["evidence_id"],
+                    run_id=run_id,
+                    thread_id=thread_id,
+                    filename=row["display_name"],
+                    file_id=row["file_id"],
+                    distance=row["distance"],
+                    retrieved_at=row["retrieved_at"],
+                    chunk=ChunkRecord.model_validate(chunk),
+                )
+            )
+        return evidence

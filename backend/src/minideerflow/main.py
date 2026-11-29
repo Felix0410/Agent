@@ -32,6 +32,7 @@ from minideerflow.runtime.repository import RuntimeRepository
 from minideerflow.runtime.runner import RunService
 from minideerflow.runtime.task_registry import TaskRegistry
 from minideerflow.skills.loader import SkillCatalog
+from minideerflow.tools.knowledge_tools import register_knowledge_tools
 from minideerflow.tools.mcp_adapter import register_mcp_tools
 from minideerflow.tools.registry import ToolRegistry, register_builtin_tools
 from minideerflow.tools.research_tools import register_research_tools
@@ -98,6 +99,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # 9. 初始化工具注册器
         tool_registry = ToolRegistry()
         register_builtin_tools(tool_registry)
+        register_knowledge_tools(tool_registry, app.state.knowledge.status().available)
         # 研究服务只连固定Tavily API；无Key保持旧能力且不注册联网工具。
         research_repository = ResearchRepository(database)
         await research_repository.reconcile_orphans()
@@ -124,6 +126,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             tool_registry=tool_registry,
             skill_service=app.state.skill_service,
             research_service=app.state.research,
+            knowledge_service=app.state.knowledge,
         )
         # 13. 启动运行服务
         runner.start()

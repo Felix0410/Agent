@@ -4,7 +4,11 @@ import asyncio
 from dataclasses import replace
 
 from minideerflow.agents.context import AgentRunContext, ChildContext
-from minideerflow.agents.subagents.config import ONLINE_RESEARCH, SPECS
+from minideerflow.agents.subagents.config import (
+    DOCUMENT_RESEARCH_INSTRUCTIONS,
+    ONLINE_RESEARCH,
+    SPECS,
+)
 from minideerflow.agents.subagents.executor import execute_child
 from minideerflow.agents.subagents.models import TaskResult, TaskStatus
 from minideerflow.runtime.plan_repository import PlanError
@@ -100,6 +104,18 @@ class TaskDispatcher:
                     and context.research_service.provider is not None
                 )
                 base = ONLINE_RESEARCH if agent_type == "research" and online else SPECS[agent_type]
+                if (
+                    agent_type == "research"
+                    and context.knowledge_service is not None
+                    and context.knowledge_service.status().available
+                    and "search_knowledge" in context.allowed_tools
+                    and "search_knowledge" in self.tool_registry.names
+                ):
+                    base = replace(
+                        base,
+                        system_prompt=base.system_prompt + DOCUMENT_RESEARCH_INSTRUCTIONS,
+                        allowed_tools=(*base.allowed_tools, "search_knowledge"),
+                    )
                 spec = replace(base, timeout=self.timeout, max_steps=self.recursion_limit)
                 policy = ToolPolicy(
                     context.run_id,
@@ -115,6 +131,7 @@ class TaskDispatcher:
                     context.run_id,
                     context.workspace_service,
                     research_service=context.research_service,
+                    knowledge_service=context.knowledge_service,
                     tool_policy=policy,
                     tool_registry=self.tool_registry,
                     event_sink=context.event_sink,

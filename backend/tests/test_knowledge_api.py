@@ -12,12 +12,12 @@ def upload_document(client, thread_id, contents=b"# Heading\nLiteral statement",
     return result.json()["id"]
 
 
-def wait_document(client, thread_id, status):
+def wait_document(client, thread_id, status, file_id=None):
     deadline = monotonic() + 20
     while monotonic() < deadline:
         result = client.get(f"/api/threads/{thread_id}/documents")
         assert result.status_code == 200, result.text
-        records = result.json()
+        records = [item for item in result.json() if file_id is None or item["file_id"] == file_id]
         if records and records[0]["latest"]["status"] not in {"PARSING", "EMBEDDING"}:
             assert records[0]["latest"]["status"] == status, records
             return records[0]
@@ -105,6 +105,12 @@ def test_missing_embedding_configuration(monkeypatch):
     monkeypatch.setenv("KNOWLEDGE_ENABLED", "true")
     with TestClient(create_app()) as client:
         assert client.get("/health").status_code == 200
+        assert "search_knowledge" not in {item["name"] for item in client.get("/api/tools").json()}
+        assert "document-analysis" not in {
+            item["name"]
+            for item in client.get("/api/skills").json()
+            if item["availability"] == "available"
+        }
         assert client.get("/api/knowledge/status").json() == {
             "enabled": True,
             "configured": False,

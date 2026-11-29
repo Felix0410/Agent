@@ -135,6 +135,17 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks (
     UNIQUE(version_id, ordinal)
 );
 
+CREATE TABLE IF NOT EXISTS knowledge_evidence (
+    id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id),
+    thread_id TEXT NOT NULL REFERENCES threads(id),
+    document_id TEXT NOT NULL REFERENCES knowledge_documents(id),
+    version_id TEXT NOT NULL REFERENCES knowledge_index_versions(id),
+    chunk_id TEXT NOT NULL REFERENCES knowledge_chunks(id),
+    distance REAL NOT NULL, retrieved_at TEXT NOT NULL,
+    UNIQUE(run_id,chunk_id)
+);
+CREATE INDEX IF NOT EXISTS ix_knowledge_evidence_run ON knowledge_evidence(run_id,retrieved_at,id);
+
 """
 
 

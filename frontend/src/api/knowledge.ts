@@ -51,3 +51,33 @@ export async function dropDocumentIndex(threadId: string, documentId: string) {
     throw new Error(`${data.detail?.code ?? response.status}: ${data.detail?.message ?? "移除索引失败"}`);
   }
 }
+
+export type KnowledgeEvidence = {
+  id: string;
+  run_id: string;
+  thread_id: string;
+  filename: string;
+  file_id: string;
+  distance: number;
+  cited: boolean;
+  chunk: {
+    id: string;
+    document_id: string;
+    version_id: string;
+    source_text: string;
+    section: string | null;
+    page_numbers: number[] | null;
+    source_ref: string;
+    source_offsets: [number, number];
+    line_range: [number, number] | null;
+  };
+};
+
+export type KnowledgeReferences = {
+  evidence: KnowledgeEvidence[];
+  invalid_reference_count: number;
+};
+
+export function listKnowledgeEvidence(runId: string): Promise<KnowledgeReferences> {
+  return request(`/api/runs/${encodeURIComponent(runId)}/knowledge/evidence`);
+}

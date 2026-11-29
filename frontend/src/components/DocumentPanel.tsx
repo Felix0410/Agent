@@ -85,6 +85,9 @@ export default function DocumentPanel({
       {status?.available && (
         <p>建立或重建索引会将文档片段发送给已配置的 Embedding 服务（{status.model}）。</p>
       )}
+      {documents.some((record) => record.active) && status?.available && (
+        <p>需要限定问答范围时，在消息中提供要检索的文档 ID。</p>
+      )}
       {error && <output role="alert">{error}</output>}
       <ul>
         {files.filter((file) =>
@@ -107,6 +110,19 @@ export default function DocumentPanel({
               )}
               {index?.status === "EMBEDDING" && <span>{index.chunk_count} 个待索引片段</span>}
               {index?.error_code && <span>{index.error_code}</span>}
+              {record?.active && !record.requires_rebuild && status?.available && (
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(record.id);
+                    } catch {
+                      setError(`可手动复制文档 ID：${record.id}`);
+                    }
+                  }}
+                >
+                  复制文档 ID
+                </button>
+              )}
               <button
                 disabled={!status?.available || pending || processing}
                 onClick={() => updateIndex(() => startDocumentIndex(threadId, file.id))}

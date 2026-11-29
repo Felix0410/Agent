@@ -78,6 +78,7 @@ class ToolGuardMiddleware(AgentMiddleware):
                     "search_web",
                     "fetch_webpage",
                     "list_evidence",
+                    "search_knowledge",
                 }
             ):
                 raise ToolPolicyError("TOOL_NOT_ALLOWED")
