@@ -584,3 +584,8 @@ P10 在现有知识检索链增加 SQLite FTS5/BM25、RRF、重排失败降级�
 同时启用长期记忆和经验学习后，可在任务反馈填写具体问题，从记忆面板审核生成的失败教训。批准后的教训可供相关新会话参考。修改或撤回反馈会收回旧来源。
 
 详见 [P11 实施合同](docs/tasks/P11-ABCD.md) 和 [P11 进度](docs/progress/P11.md)。
+
+
+## P12 最终交付（PLAN_READY）
+
+用户已确定冻结 P11 核心功能；不再新增 Sandbox、OCR、层级 RAG 或大型模块。最终阶段仅完善 UI/Trace、真实评测、单机 Docker Compose、README 与业务验收。详见 [P12 实施合同](docs/tasks/P12-ABCD.md) 和 [P12 进度](docs/progress/P12.md)。当前仍未实施；原生 backend Python3.12 + Vite 启动方式不变。Docker bridge 不等于宿主 loopback，本地 oMLX/Rerank/MCP 支持范围须实际验证，不能绕过原有安全校验。
