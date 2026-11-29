@@ -51,3 +51,13 @@ async def knowledge_evidence(run_id: str, request: Request) -> KnowledgeReferenc
         raise workspace_http_error(WorkspaceError("RUN_NOT_FOUND", "Run not found", 404)) from None
     answer = run.answer if run.status == "SUCCEEDED" else None
     return await request.app.state.knowledge.references(run.id, run.thread_id, answer)
+
+
+@router.post("/api/knowledge/lexical/reindex", status_code=202)
+async def rebuild_lexical(request: Request):
+    """只排队本地关键词重建，不触发 Embedding。"""
+    try:
+        await request.app.state.knowledge.start_lexical_reindex()
+    except WorkspaceError as exc:
+        raise workspace_http_error(exc) from None
+    return request.app.state.knowledge.status()

@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
@@ -21,6 +22,7 @@ from minideerflow.api.tasks import router as tasks_router
 from minideerflow.api.threads import router as threads_router
 from minideerflow.config import get_settings
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
+from minideerflow.knowledge.lexical import LexicalIndex
 from minideerflow.knowledge.repository import KnowledgeRepository
 from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.knowledge.service import KnowledgeService
@@ -84,6 +86,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.workspace = WorkspaceService(WorkspaceRepository(database), storage)
         knowledge_repository = KnowledgeRepository(database)
         await knowledge_repository.reconcile_orphans()
+        if settings.knowledge_enabled:
+            try:
+                lexical = LexicalIndex(database)
+                await lexical.initialize()
+                knowledge_repository.lexical = lexical
+            except sqlite3.Error:
+                logging.getLogger("minideerflow").warning(
+                    "Knowledge keyword initialization unavailable"
+                )
         embedding = index = None
         if settings.knowledge_enabled and embedding_configured(settings):
             try:
@@ -106,6 +117,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             knowledge_repository, app.state.workspace, settings, embedding, index, reranker
         )
         stack.push_async_callback(app.state.knowledge.shutdown)
+        if knowledge_repository.lexical and knowledge_repository.lexical.state == "dirty":
+            await app.state.knowledge.start_lexical_reindex(missing_only=True)
         # 7. 初始化事件总线
         events = EventBus()
         events.start()
@@ -120,7 +133,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # 9. 初始化工具注册器
         tool_registry = ToolRegistry()
         register_builtin_tools(tool_registry)
-        register_knowledge_tools(tool_registry, app.state.knowledge.status().available)
+        register_knowledge_tools(tool_registry, app.state.knowledge.search_available)
         # 研究服务只连固定Tavily API；无Key保持旧能力且不注册联网工具。
         research_repository = ResearchRepository(database)
         await research_repository.reconcile_orphans()

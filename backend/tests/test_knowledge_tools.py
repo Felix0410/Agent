@@ -71,6 +71,7 @@ def test_scoped_lookup_rejects_unknown_thread_and_runtime_parameters(monkeypatch
             "query",
             "document_ids",
             "top_k",
+            "keywords",
         }
         assert "search_web" not in app.state.tool_registry.names
         assert "document-analysis" in {skill["name"] for skill in client.get("/api/skills").json()}

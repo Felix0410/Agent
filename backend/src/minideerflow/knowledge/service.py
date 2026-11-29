@@ -3,23 +3,27 @@
 import asyncio
 import logging
 import re
+import sqlite3
+from time import perf_counter
 
 from minideerflow.agents.context import AgentRunContext, ChildContext
 from minideerflow.config import Settings
 from minideerflow.knowledge.chunker import chunk_document
 from minideerflow.knowledge.embedding import EmbeddingProvider, embedding_configured
+from minideerflow.knowledge.fusion import reciprocal_rank_fusion
 from minideerflow.knowledge.models import (
     DOCUMENT_MIMES,
     ChunkRecord,
     DocumentRecord,
     KnowledgeError,
-    KnowledgeHit,
     KnowledgeReferences,
     KnowledgeStatus,
+    RetrievalCandidate,
+    SearchResult,
 )
 from minideerflow.knowledge.parser import parse_document
 from minideerflow.knowledge.repository import KnowledgeRepository
-from minideerflow.knowledge.reranker import RERANK_CANDIDATES, RerankProvider
+from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.knowledge.vector_store import ChromaIndex
 from minideerflow.workspace.models import FileKind, WorkspaceError
 from minideerflow.workspace.service import WorkspaceService
@@ -44,6 +48,7 @@ class KnowledgeService:
         self.embedding = embedding
         self.index = index
         self.reranker = reranker
+        self.lexical = repository.lexical
         self._profile: str | None = None
         self._lock = asyncio.Lock()
         self._task: asyncio.Task[None] | None = None
@@ -65,6 +70,8 @@ class KnowledgeService:
             error_code=error,
             rerank_model=(self.settings.rerank_model or "").strip() or None,
             rerank_available=available and self.reranker is not None,
+            lexical_status=self.lexical.state if self.lexical else "unavailable",
+            retrieval_mode="hybrid" if self.settings.knowledge_hybrid_enabled else "dense",
         )
 
     def _require_index(self) -> tuple[EmbeddingProvider, ChromaIndex]:
@@ -209,78 +216,222 @@ class KnowledgeService:
                     )
         return records
 
-    async def search_chunks(
-        self,
-        thread_id: str,
-        document_ids: list[str] | None,
-        query: str,
-        top_k: int,
-        *,
-        context: AgentRunContext | ChildContext | None = None,
-    ) -> list[KnowledgeHit]:
-        """只召回 Thread 内授权文档当前发布的原文。"""
-        # 1. 在发送查询前先校验显式范围；空范围不消耗 Embedding。
-        embedding, index = self._require_index()
-        scope = await self._active_scope(thread_id, document_ids, embedding)
-        if not scope:
-            return []
-        if (self.settings.rerank_model or "").strip() and self.reranker is None:
-            raise KnowledgeError(
-                "RERANK_UNAVAILABLE", "Local reranker configuration is invalid", 503
+    @property
+    def search_available(self) -> bool:
+        return self.settings.knowledge_enabled and (
+            self.embedding is not None
+            and self.index is not None
+            or bool(
+                self.settings.knowledge_hybrid_enabled and self.lexical and self.lexical.has_data
             )
-        vector = await embedding.embed_query(query)
-        profile = embedding.profile(len(vector))
-        self._profile = profile
-        # 2. 等向量返回后重新读取可见范围，避免检索刚移除或替换的版本。
-        async with self._lock:
-            scope = await self._active_scope(thread_id, document_ids, embedding)
-            version_ids = [version.id for version in scope if version.embedding_profile == profile]
-            if scope and not version_ids:
-                raise KnowledgeError(
-                    "INDEX_REBUILD_REQUIRED", "Index must be rebuilt for this embedding", 409
-                )
-            candidates = RERANK_CANDIDATES if self.reranker else top_k
-            hits = await index.search(profile, thread_id, version_ids, vector, candidates)
-            resolved = await self.repository.resolve_hits(thread_id, version_ids, hits)
-            if self.reranker is None or len(resolved) < 2:
-                return await self._finalize_search(context, resolved)
+        )
 
-        # 3. 重排 I/O 不占用索引锁，返回后再次确认发布版本再截取 top_k 和登记证据。
+    async def start_lexical_reindex(self, *, missing_only=False):
+        """后台按 READY 版本分批回填，使用与文档建索引相同的任务生命周期。"""
+        if not self.lexical or not self.lexical.tables or self._closing:
+            raise KnowledgeError("FTS_UNAVAILABLE", "Keyword index is unavailable", 503)
+        async with self._lock:
+            self._check_idle()
+            versions = await self.lexical.pending()
+            if not missing_only:
+                async with self.repository.database.transaction() as conn:
+                    versions = [
+                        row["active_version_id"]
+                        for row in await conn.execute_fetchall(
+                            "SELECT active_version_id FROM knowledge_documents WHERE active_version_id IS NOT NULL"
+                        )
+                    ]
+            if versions:
+                self.lexical.state = "rebuilding"
+                self._task = asyncio.create_task(self._backfill(versions))
+
+    async def _backfill(self, versions):
+        try:
+            for version in versions:
+                if self._closing:
+                    break
+                async with self.repository.database.transaction() as conn:
+                    await self.lexical.populate(conn, version)
+                await asyncio.sleep(0)
+            self.lexical.state = "dirty" if await self.lexical.pending() else "ready"
+        except sqlite3.Error:
+            self.lexical.state = "dirty"
+            logger.warning("Knowledge keyword backfill failed")
+
+    async def search_chunks(self, thread_id, document_ids, query, top_k, *, context=None):
+        """兼容现有评测和内部只读调用。"""
+        return (await self.retrieve(thread_id, document_ids, query, top_k, context=context)).hits
+
+    async def retrieve(
+        self,
+        thread_id,
+        document_ids,
+        query,
+        top_k,
+        *,
+        keywords=None,
+        context=None,
+        strategy=None,
+    ) -> SearchResult:
+        """在固定授权快照内召回、融合和重排，再复核可见性。"""
+        started = perf_counter()
+        result = SearchResult()
+        diag = result.diagnostics
+        # 1. 在外部调用前核验授权和初始版本。之后只与这份范围取交集。
+        if self._closing or not self.settings.knowledge_enabled:
+            raise KnowledgeError("KNOWLEDGE_UNAVAILABLE", "Knowledge search is unavailable", 503)
+        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 1000 or not 1 <= top_k <= 5:
+            raise KnowledgeError("INVALID_KNOWLEDGE_QUERY", "Invalid document query", 422)
+        await self.workspace.repository.check_thread(thread_id)
+        authorized = await self.repository.authorize_scope(thread_id, document_ids)
+        initial = {item.active_version_id: item for item in authorized if item.active_version_id}
+        if not initial:
+            return result
+        hybrid, enable_rerank = strategy or (self.settings.knowledge_hybrid_enabled, True)
+        limit = self.settings.knowledge_retrieval_candidates
+        dense = []
+        sparse = []
+        dense_ok = lexical_ok = False
+
+        # 2. 两路各自保留原分，已知基础设施故障才允许降级。
+        before = perf_counter()
+        try:
+            dense = await self._dense(
+                thread_id,
+                initial,
+                query,
+                limit if hybrid or self.reranker and enable_rerank else top_k,
+                diag,
+            )
+            dense_ok = True
+        except (KnowledgeError, TimeoutError) as exc:
+            code = "DENSE_TIMEOUT" if isinstance(exc, TimeoutError) else exc.code
+            if code not in {
+                "DENSE_TIMEOUT",
+                "DENSE_UNAVAILABLE",
+                "EMBEDDING_FAILED",
+                "INVALID_EMBEDDING",
+                "VECTOR_STORE_FAILED",
+            }:
+                raise
+            diag.degraded_reasons.append(code)
+        diag.elapsed_ms["dense"] = round((perf_counter() - before) * 1000, 3)
+        if hybrid:
+            before = perf_counter()
+            try:
+                if not self.lexical or not self.lexical.tables:
+                    diag.degraded_reasons.append("FTS_UNAVAILABLE")
+                else:
+                    sparse, complete = await self.lexical.search(
+                        list(initial), query, keywords or [], limit
+                    )
+                    lexical_ok = complete or bool(sparse)
+                    if not complete:
+                        diag.degraded_reasons.append("FTS_PARTIAL")
+            except sqlite3.Error:
+                diag.degraded_reasons.append("FTS_QUERY_FAILED")
+            diag.elapsed_ms["lexical"] = round((perf_counter() - before) * 1000, 3)
+        if not dense_ok and not lexical_ok:
+            raise KnowledgeError(
+                "RETRIEVAL_UNAVAILABLE", "No scoped retrieval branch is available", 503
+            )
+
+        diag.dense_candidates = len(dense)
+        diag.lexical_candidates = len(sparse)
+        diag.mode = "hybrid" if dense_ok and lexical_ok else "dense" if dense_ok else "lexical"
+        candidates = {}
+        for rank, hit in enumerate(dense, 1):
+            candidates[hit.chunk_id] = RetrievalCandidate(
+                chunk_id=hit.chunk_id, distance=hit.distance, dense_rank=rank
+            )
+        for rank, hit in enumerate(sparse, 1):
+            row = candidates.setdefault(hit.chunk_id, RetrievalCandidate(chunk_id=hit.chunk_id))
+            row.lexical_rank, row.lexical_score, row.lexical_method = rank, hit.score, hit.method
+        fused = reciprocal_rank_fusion(
+            [h.chunk_id for h in dense], [h.chunk_id for h in sparse], limit=limit
+        )
+        result.candidate_ids = [key for key, _ in fused]
+        diag.fused_candidates = len(fused)
+        for key, value in fused:
+            candidates[key].rrf_score = value if hybrid else None
+            candidates[key].retrieval_mode = diag.mode
+
+        # 3. SQL 复核当前范围后才将原文发送给重排，重排返回再核验一次。
+        async with self._lock:
+            current = await self._current_versions(thread_id, initial)
+            resolved = await self.repository.resolve_hits(
+                thread_id, list(current), [candidates[key] for key, _ in fused]
+            )
         if context and context.budget_tracker:
             await context.budget_tracker.check()
-        reranked = await self.reranker.rank(query, resolved)
+        if enable_rerank and (self.settings.rerank_model or "").strip() and self.reranker is None:
+            diag.degraded_reasons.append("RERANK_UNAVAILABLE")
+        if enable_rerank and self.reranker and len(resolved) > 1:
+            before = perf_counter()
+            try:
+                resolved = await self.reranker.rank(query, resolved)
+                diag.reranked = True
+            except KnowledgeError as exc:
+                if exc.code not in {"RERANK_FAILED", "INVALID_RERANK_RESULT", "RERANK_UNAVAILABLE"}:
+                    raise
+                diag.degraded_reasons.append(exc.code)
+            diag.elapsed_ms["rerank"] = round((perf_counter() - before) * 1000, 3)
         async with self._lock:
-            active = await self._active_scope(thread_id, document_ids, embedding)
-            current = {version.id for version in active if version.embedding_profile == profile}
-            selected = [hit for hit in reranked if hit.chunk.version_id in current][:top_k]
-            return await self._finalize_search(context, selected)
+            current = await self._current_versions(thread_id, initial)
+            selected = [hit for hit in resolved if hit.chunk.version_id in current][:top_k]
+            if context and context.budget_tracker:
+                await context.budget_tracker.check()
+            result.hits = (
+                await self.repository.record_hits(context.run_id, thread_id, selected)
+                if context and selected
+                else selected
+            )
+        diag.elapsed_ms["total"] = round((perf_counter() - started) * 1000, 3)
+        return result
 
-    async def _finalize_search(
-        self, context: AgentRunContext | ChildContext | None, hits: list[KnowledgeHit]
-    ) -> list[KnowledgeHit]:
-        if context is None or not hits:
-            return hits
-        if context.budget_tracker:
-            await context.budget_tracker.check()
-        return await self.repository.record_hits(context.run_id, context.thread_id, hits)
+    async def _current_versions(self, thread_id, initial):
+        items = await self.repository.authorize_scope(thread_id)
+        return {item.active_version_id for item in items if item.active_version_id in initial}
+
+    async def _dense(self, thread_id, initial, query, limit, diag):
+        if not self.embedding or not self.index:
+            raise KnowledgeError("DENSE_UNAVAILABLE", "Dense retrieval is unavailable", 503)
+        started = perf_counter()
+        async with asyncio.timeout(18):
+            vector = await self.embedding.embed_query(query)
+        diag.elapsed_ms["embedding"] = round((perf_counter() - started) * 1000, 3)
+        profile = self.embedding.profile(len(vector))
+        self._profile = profile
+        matching = [
+            version for version, item in initial.items() if item.embedding_profile == profile
+        ]
+        if not matching:
+            raise KnowledgeError(
+                "INDEX_REBUILD_REQUIRED", "Index must be rebuilt for this embedding", 409
+            )
+        return await self.index.search(profile, thread_id, matching, vector, limit)
 
     async def search(
         self,
         context: AgentRunContext | ChildContext,
-        query: str,
-        document_ids: list[str] | None = None,
-        top_k: int = 5,
-    ) -> list[KnowledgeHit]:
-        """运行中的 Lead 或 Research Child 可检索并登记真实命中。"""
+        query,
+        document_ids=None,
+        top_k=5,
+        keywords=None,
+    ) -> SearchResult:
+        """只允许已获准的活动 Run 使用一次检索结果。"""
         if context.knowledge_service is not self or context.workspace_service is not self.workspace:
             raise KnowledgeError("KNOWLEDGE_NOT_ALLOWED", "Document search is not allowed", 403)
-        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 1000 or not 1 <= top_k <= 5:
-            raise KnowledgeError("INVALID_KNOWLEDGE_QUERY", "Invalid document query", 422)
         if context.budget_tracker:
             await context.budget_tracker.check()
         await self.workspace.repository.check_run(context.thread_id, context.run_id)
-        return await self.search_chunks(
-            context.thread_id, document_ids, query.strip(), top_k, context=context
+        return await self.retrieve(
+            context.thread_id,
+            document_ids,
+            query.strip(),
+            top_k,
+            keywords=keywords,
+            context=context,
         )
 
     async def references(
@@ -295,30 +446,6 @@ class KnowledgeService:
             evidence=[item.model_copy(update={"cited": item.id in cited}) for item in evidence],
             invalid_reference_count=sum(marker not in ids for marker in markers),
         )
-
-    async def _active_scope(
-        self, thread_id: str, document_ids: list[str] | None, embedding: EmbeddingProvider
-    ):
-        records = await self.list_documents(thread_id)
-        allowed = {record.id: record for record in records}
-        if document_ids is not None and not set(document_ids).issubset(allowed):
-            raise KnowledgeError("INVALID_DOCUMENT_SCOPE", "Unknown document in this thread", 422)
-        selected = (
-            records
-            if document_ids is None
-            else [allowed[id_] for id_ in dict.fromkeys(document_ids)]
-        )
-        active = [record.active for record in selected if record.active is not None]
-        matching = [
-            version
-            for version in active
-            if (version.embedding_profile or "").startswith(embedding.profile_key + "-")
-        ]
-        if active and not matching:
-            raise KnowledgeError(
-                "INDEX_REBUILD_REQUIRED", "Index must be rebuilt for this embedding", 409
-            )
-        return matching
 
     async def shutdown(self) -> None:
         """关闭接单，等待正在使用资源的任务完成再关闭 SQL。"""

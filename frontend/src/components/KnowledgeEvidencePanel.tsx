@@ -77,7 +77,14 @@ export default function KnowledgeEvidencePanel({
                   {item.cited ? " · 已引用" : ""}
                 </summary>
                 <p className="thread-id">[K:{item.id}] · 文件 ID {item.file_id}</p>
-                <p>余弦距离 {item.distance.toFixed(4)}</p>
+                <p>
+                  {item.retrieval_mode && `策略 ${item.retrieval_mode} · `}
+                  {item.distance != null && `余弦距离 ${item.distance.toFixed(4)} · `}
+                  {item.lexical_rank != null && `词法第 ${item.lexical_rank} 位 · `}
+                  {item.lexical_score != null && `BM25 ${item.lexical_score.toFixed(4)} · `}
+                  {item.rrf_score != null && `RRF ${item.rrf_score.toFixed(4)} · `}
+                  {item.rerank_score != null && `精排 ${item.rerank_score.toFixed(4)}`}
+                </p>
                 <pre>{chunk.source_text}</pre>
               </details>
             );

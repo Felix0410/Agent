@@ -1,6 +1,7 @@
 """索引版本和原文切片复用业务 SQLite 事务。"""
 
 import json
+import sqlite3
 from collections.abc import Sequence
 from uuid import uuid4
 
@@ -12,8 +13,10 @@ from minideerflow.knowledge.models import (
     KnowledgeError,
     KnowledgeEvidence,
     KnowledgeHit,
-    VectorHit,
+    RetrievalCandidate,
+    ScopedDocument,
 )
+from minideerflow.knowledge.schema import SCORE_COLUMNS
 from minideerflow.runtime.db import RuntimeDatabase
 from minideerflow.runtime.models import utc_now_iso
 from minideerflow.workspace.models import FileRecord
@@ -22,6 +25,7 @@ from minideerflow.workspace.models import FileRecord
 class KnowledgeRepository:
     def __init__(self, database: RuntimeDatabase) -> None:
         self.database = database
+        self.lexical = None
 
     async def start_version(self, record: FileRecord) -> tuple[str, str]:
         """登记解析尝试，不提前发布新版本。"""
@@ -174,6 +178,9 @@ class KnowledgeRepository:
     async def publish(self, document_id: str, version_id: str) -> None:
         """新版本已在 Chroma 核验，原子切换唯一可见版本。"""
         async with self.database.transaction() as conn:
+            old = await conn.execute_fetchall(
+                "SELECT active_version_id FROM knowledge_documents WHERE id=?", (document_id,)
+            )
             cursor = await conn.execute(
                 """UPDATE knowledge_index_versions SET status='READY',finished_at=?
                    WHERE id=? AND document_id=? AND status='EMBEDDING'
@@ -189,10 +196,18 @@ class KnowledgeRepository:
             )
             if cursor.rowcount != 1:
                 raise KnowledgeError("INDEX_INCOMPLETE", "Index cannot be published", 409)
+            if self.lexical:
+                await self.lexical.populate(
+                    conn, version_id, old[0]["active_version_id"] if old else None
+                )
 
     async def unpublish(self, thread_id: str, document_id: str) -> None:
         """移除发布指针，保留文档和历史切片。"""
         async with self.database.transaction() as conn:
+            old = await conn.execute_fetchall(
+                "SELECT active_version_id FROM knowledge_documents WHERE thread_id=? AND id=?",
+                (thread_id, document_id),
+            )
             cursor = await conn.execute(
                 """UPDATE knowledge_documents SET active_version_id=NULL
                    WHERE thread_id=? AND id=?""",
@@ -200,6 +215,12 @@ class KnowledgeRepository:
             )
             if cursor.rowcount != 1:
                 raise KnowledgeError("DOCUMENT_NOT_FOUND", "Document not found", 404)
+            if self.lexical and old:
+                try:
+                    await self.lexical.remove(conn, old[0]["active_version_id"])
+                except sqlite3.Error:
+                    # 可见性由 active 指针决定，派生项故障可重建。
+                    self.lexical.state = "dirty"
 
     async def obsolete_vectors(self, thread_id: str, document_id: str) -> list[tuple[str, str]]:
         """列出该文档可清理的旧索引和未完成向量。"""
@@ -216,7 +237,7 @@ class KnowledgeRepository:
             return [(row["id"], row["embedding_profile"]) for row in await cursor.fetchall()]
 
     async def resolve_hits(
-        self, thread_id: str, version_ids: Sequence[str], hits: list[VectorHit]
+        self, thread_id: str, version_ids: Sequence[str], hits: list[RetrievalCandidate]
     ) -> list[KnowledgeHit]:
         """从 SQLite 复核唯一可见版本和 chunk 归属，保持实际召回顺序。"""
         if not hits:
@@ -245,7 +266,7 @@ class KnowledgeRepository:
                 KnowledgeHit(
                     chunk=ChunkRecord.model_validate(row),
                     filename=row["display_name"],
-                    distance=hit.distance,
+                    **hit.model_dump(exclude={"chunk_id"}),
                 )
             )
         return result
@@ -267,8 +288,9 @@ class KnowledgeRepository:
                 # FOREIGN KEY 保留历史；写入时再验证当前版本、切片和 Thread 的关系。
                 async with conn.execute(
                     """INSERT INTO knowledge_evidence
-                         (id,run_id,thread_id,document_id,version_id,chunk_id,distance,retrieved_at)
-                       SELECT ?,?,d.thread_id,d.id,c.version_id,c.id,?,?
+                         (id,run_id,thread_id,document_id,version_id,chunk_id,distance,retrieved_at,
+                          dense_rank,lexical_rank,lexical_score,lexical_method,rrf_score,rerank_score,retrieval_mode)
+                       SELECT ?,?,d.thread_id,d.id,c.version_id,c.id,?,?,?,?,?,?,?,?,?
                        FROM knowledge_chunks c JOIN knowledge_documents d
                          ON d.id=c.document_id AND d.active_version_id=c.version_id
                        JOIN knowledge_index_versions v
@@ -281,6 +303,7 @@ class KnowledgeRepository:
                         run_id,
                         hit.distance,
                         utc_now_iso(),
+                        *(getattr(hit, key) for key in SCORE_COLUMNS),
                         thread_id,
                         hit.chunk.id,
                         hit.chunk.document_id,
@@ -301,7 +324,7 @@ class KnowledgeRepository:
             self.database.transaction() as conn,
             conn.execute(
                 """SELECT c.*,e.id AS evidence_id,e.run_id,e.thread_id,e.distance,e.retrieved_at,
-                          f.display_name,f.id AS file_id
+                          f.display_name,f.id AS file_id,e.dense_rank,e.lexical_rank,e.lexical_score,e.lexical_method,e.rrf_score,e.rerank_score,e.retrieval_mode
                    FROM knowledge_evidence e JOIN runs r ON r.id=e.run_id AND r.thread_id=e.thread_id
                    JOIN knowledge_chunks c ON c.id=e.chunk_id AND c.version_id=e.version_id
                       AND c.document_id=e.document_id
@@ -324,9 +347,33 @@ class KnowledgeRepository:
                     thread_id=thread_id,
                     filename=row["display_name"],
                     file_id=row["file_id"],
-                    distance=row["distance"],
+                    **{key: row[key] for key in ("distance", *SCORE_COLUMNS)},
                     retrieved_at=row["retrieved_at"],
                     chunk=ChunkRecord.model_validate(chunk),
                 )
             )
         return evidence
+
+    async def authorize_scope(self, thread_id, document_ids=None):
+        """返回当前线程真实拥有的文档及活跃版本。"""
+        records = await self.list_documents(thread_id)
+        selected = self.select_scope(records, document_ids)
+        return [
+            ScopedDocument(
+                item.id,
+                item.thread_id,
+                item.filename,
+                item.active_version_id,
+                item.active.embedding_profile if item.active else None,
+            )
+            for item in selected
+        ]
+
+    @staticmethod
+    def select_scope(records, document_ids):
+        if document_ids is None:
+            return records
+        by_id = {item.id: item for item in records}
+        if not set(document_ids) <= by_id.keys():
+            raise KnowledgeError("INVALID_DOCUMENT_SCOPE", "Unknown document in this scope", 422)
+        return [by_id[key] for key in dict.fromkeys(document_ids)]

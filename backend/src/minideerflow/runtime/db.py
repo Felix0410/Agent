@@ -7,6 +7,7 @@ from pathlib import Path
 
 import aiosqlite
 
+from minideerflow.knowledge.schema import EVIDENCE_INDEX, EVIDENCE_SCHEMA, migrate_evidence
 from minideerflow.memory.schema import LEARNING_SCHEMA, MEMORY_SCHEMA
 
 SCHEMA = """
@@ -137,16 +138,6 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks (
     UNIQUE(version_id, ordinal)
 );
 
-CREATE TABLE IF NOT EXISTS knowledge_evidence (
-    id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id),
-    thread_id TEXT NOT NULL REFERENCES threads(id),
-    document_id TEXT NOT NULL REFERENCES knowledge_documents(id),
-    version_id TEXT NOT NULL REFERENCES knowledge_index_versions(id),
-    chunk_id TEXT NOT NULL REFERENCES knowledge_chunks(id),
-    distance REAL NOT NULL, retrieved_at TEXT NOT NULL,
-    UNIQUE(run_id,chunk_id)
-);
-CREATE INDEX IF NOT EXISTS ix_knowledge_evidence_run ON knowledge_evidence(run_id,retrieved_at,id);
 
 """
 
@@ -183,7 +174,15 @@ class RuntimeDatabase:
         async with self._lock:
             try:
                 await self.connection.executescript(
-                    "BEGIN IMMEDIATE;\n" + SCHEMA + MEMORY_SCHEMA + LEARNING_SCHEMA + "\nCOMMIT;"
+                    "BEGIN IMMEDIATE;\n"
+                    + SCHEMA
+                    + EVIDENCE_SCHEMA
+                    + ";\n"
+                    + EVIDENCE_INDEX
+                    + ";\n"
+                    + MEMORY_SCHEMA
+                    + LEARNING_SCHEMA
+                    + "\nCOMMIT;"
                 )
                 await self.connection.execute("BEGIN IMMEDIATE")
                 # 旧库CREATE IF NOT EXISTS不会增列，必须实际检查后幂等迁移。
@@ -215,6 +214,7 @@ class RuntimeDatabase:
                             await self.connection.execute(
                                 f"ALTER TABLE {table} ADD COLUMN {name} {declaration}"
                             )
+                await migrate_evidence(self.connection)
                 await self.connection.commit()
             except BaseException:
                 await self.connection.rollback()

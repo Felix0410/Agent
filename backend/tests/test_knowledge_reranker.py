@@ -9,7 +9,6 @@ from fastapi.testclient import TestClient
 from test_knowledge_tools import LookupModel, ask, index_document
 
 from minideerflow.config import Settings
-from minideerflow.knowledge.models import KnowledgeError
 from minideerflow.knowledge.reranker import RerankProvider
 from minideerflow.main import create_app
 
@@ -105,6 +104,6 @@ def test_rerank_rejects_duplicate_indices_and_remote_url(fake_embeddings):
         index_document(client, thread, b"violet compass\n\ncopper lantern")
         service = app.state.knowledge
         service.reranker = provider(malformed)
-        with pytest.raises(KnowledgeError) as error:
-            client.portal.call(service.search_chunks, thread, None, "compass", 1)
-        assert error.value.code == "INVALID_RERANK_RESULT"
+        result = client.portal.call(service.retrieve, thread, None, "compass", 1)
+        assert result.diagnostics.degraded_reasons == ["INVALID_RERANK_RESULT"]
+        assert result.hits[0].rerank_score is None

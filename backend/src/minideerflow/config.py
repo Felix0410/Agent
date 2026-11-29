@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     memory_allow_remote_embedding: bool = False
     memory_recall_timeout_seconds: float = Field(default=3, gt=0, le=10)
     memory_extract_timeout_seconds: float = Field(default=20, gt=0, le=60)
+    knowledge_hybrid_enabled: bool = True
+    knowledge_retrieval_candidates: int = Field(default=20, ge=5, le=50)
     knowledge_enabled: bool = False
     knowledge_chroma_path: Path | None = None
     embedding_model: str | None = None

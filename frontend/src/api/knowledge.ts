@@ -29,6 +29,8 @@ export type KnowledgeStatus = {
   error_code: string | null;
   rerank_model: string | null;
   rerank_available: boolean;
+  lexical_status: string;
+  retrieval_mode: string;
 };
 
 export function getKnowledgeStatus(): Promise<KnowledgeStatus> {
@@ -60,7 +62,14 @@ export type KnowledgeEvidence = {
   thread_id: string;
   filename: string;
   file_id: string;
-  distance: number;
+  distance: number | null;
+  lexical_rank?: number | null;
+  lexical_score?: number | null;
+  lexical_method?: string | null;
+  dense_rank?: number | null;
+  rrf_score?: number | null;
+  rerank_score?: number | null;
+  retrieval_mode?: string | null;
   cited: boolean;
   chunk: {
     id: string;
@@ -82,4 +91,8 @@ export type KnowledgeReferences = {
 
 export function listKnowledgeEvidence(runId: string): Promise<KnowledgeReferences> {
   return request(`/api/runs/${encodeURIComponent(runId)}/knowledge/evidence`);
+}
+
+export function rebuildLexicalIndex() {
+  return request<KnowledgeStatus>("/api/knowledge/lexical/reindex", {});
 }

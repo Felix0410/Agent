@@ -123,6 +123,8 @@ def test_missing_embedding_configuration(monkeypatch):
             "error_code": "EMBEDDING_NOT_CONFIGURED",
             "rerank_model": None,
             "rerank_available": False,
+            "lexical_status": "ready",
+            "retrieval_mode": "hybrid",
         }
         thread = client.post("/api/threads", json={}).json()["id"]
         file = upload_document(client, thread)

@@ -3,6 +3,7 @@ import {
   dropDocumentIndex,
   getKnowledgeStatus,
   listDocuments,
+  rebuildLexicalIndex,
   startDocumentIndex,
 } from "../api/knowledge";
 import type { DocumentRecord, KnowledgeStatus } from "../api/knowledge";
@@ -52,7 +53,7 @@ export default function DocumentPanel({
         if (!active) return;
         setStatus(status);
         setDocuments(records);
-        if (records.some(({ latest }) =>
+        if (status.lexical_status === "rebuilding" || records.some(({ latest }) =>
           latest.status === "PARSING" || latest.status === "EMBEDDING"
         )) {
           timer = setTimeout(refresh, 1000);
@@ -94,6 +95,17 @@ export default function DocumentPanel({
       {status?.enabled && status.configured && !status.available && <p>索引服务不可用。</p>}
       {status?.available && (
         <p>建立或重建索引会将文档片段发送给已配置的 Embedding 服务（{status.model}）。</p>
+      )}
+      {status?.enabled && (
+        <>
+          <p>检索策略 {status.retrieval_mode} · 关键词索引 {status.lexical_status}</p>
+          <button
+            disabled={pending || processing || ["unavailable", "rebuilding"].includes(status.lexical_status)}
+            onClick={() => updateIndex(rebuildLexicalIndex)}
+          >
+            重建关键词索引
+          </button>
+        </>
       )}
       {status?.enabled && status.rerank_model && (
         <p>

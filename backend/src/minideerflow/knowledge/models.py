@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from minideerflow.workspace.models import WorkspaceError
 
@@ -73,12 +73,25 @@ class VectorHit(BaseModel):
     distance: float
 
 
-class KnowledgeHit(BaseModel):
-    evidence_id: str | None = None
+class RetrievalScores(BaseModel):
+    distance: float | None = None
+    dense_rank: int | None = None
+    lexical_rank: int | None = None
+    lexical_score: float | None = None
+    lexical_method: str | None = None
+    rrf_score: float | None = None
     rerank_score: float | None = None
+    retrieval_mode: str | None = None
+
+
+class RetrievalCandidate(RetrievalScores):
+    chunk_id: str
+
+
+class KnowledgeHit(RetrievalScores):
+    evidence_id: str | None = None
     chunk: ChunkRecord
     filename: str
-    distance: float
 
 
 class KnowledgeStatus(BaseModel):
@@ -89,15 +102,32 @@ class KnowledgeStatus(BaseModel):
     error_code: str | None = None
     rerank_model: str | None = None
     rerank_available: bool = False
+    lexical_status: str = "unavailable"
+    retrieval_mode: str = "dense"
 
 
-class KnowledgeEvidence(BaseModel):
+class RetrievalDiagnostics(BaseModel):
+    mode: str = "empty"
+    dense_candidates: int = 0
+    lexical_candidates: int = 0
+    fused_candidates: int = 0
+    reranked: bool = False
+    degraded_reasons: list[str] = Field(default_factory=list)
+    elapsed_ms: dict[str, float] = Field(default_factory=dict)
+
+
+class SearchResult(BaseModel):
+    hits: list[KnowledgeHit] = Field(default_factory=list)
+    diagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
+    candidate_ids: list[str] = Field(default_factory=list)
+
+
+class KnowledgeEvidence(RetrievalScores):
     id: str
     run_id: str
     thread_id: str
     filename: str
     file_id: str
-    distance: float
     retrieved_at: str
     chunk: ChunkRecord
     cited: bool = False
@@ -106,3 +136,12 @@ class KnowledgeEvidence(BaseModel):
 class KnowledgeReferences(BaseModel):
     evidence: list[KnowledgeEvidence]
     invalid_reference_count: int = 0
+
+
+@dataclass(frozen=True)
+class ScopedDocument:
+    document_id: str
+    source_thread_id: str
+    filename: str
+    active_version_id: str | None
+    embedding_profile: str | None
