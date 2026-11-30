@@ -22,6 +22,13 @@ const labels: Record<string, string> = {
   research_report_created: "研究报告已登记",
 };
 
+/** 只给实际含引用或查证回执的答复挂证据视图。 */
+export function hasKnowledgeAnswer(run: RunDto): boolean {
+  return Boolean(
+    run.answer && (run.answer.includes("[K:") || run.tool_calls.some((tool) => tool.name === "search_knowledge")),
+  );
+}
+
 export function isTimelineEvent(event: RunEvent): boolean {
   return Object.hasOwn(labels, event.type);
 }
@@ -94,7 +101,11 @@ export default function RunTimeline({
             </details>
           ))}
           <RetrievalTracePanel calls={run.tool_calls} />
-          <KnowledgeEvidencePanel runId={run.id} answer={run.answer} />
+          {hasKnowledgeAnswer(run) ? (
+            <p><a href={`#document-sources-${run.id}`}>查看本轮文档来源</a></p>
+          ) : (
+            <KnowledgeEvidencePanel runId={run.id} answer={null} />
+          )}
           <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={revision} />
           <section aria-label="本次产物">
             <h4>本次产物</h4>

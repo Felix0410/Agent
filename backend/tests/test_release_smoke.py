@@ -47,6 +47,9 @@ def test_running_compose_same_origin_and_keyless_service():
     with httpx.Client(base_url=base, timeout=10, trust_env=False) as client:
         assert client.get("/health").raise_for_status().json() == {"status": "ok"}
         assert "Mini DeerFlow" in client.get("/").raise_for_status().text
+        # nginx 的尾斜杠重定向必须保留宿主端口，并落到 API 的 404。
+        redirect = client.get("/api", follow_redirects=True)
+        assert redirect.status_code == 404 and redirect.url.port == httpx.URL(base).port
         assert client.get("/api/route-that-does-not-exist").status_code == 404
         thread = (
             client.post("/api/threads", json={"title": "P12 keyless smoke"})

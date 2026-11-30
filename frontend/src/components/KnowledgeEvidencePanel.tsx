@@ -58,12 +58,12 @@ export default function KnowledgeEvidencePanel({
       )}
       {error && <p role="alert">文档来源加载失败：{error}</p>}
       {invalidCount > 0 && <p role="alert">{invalidCount} 个引用没有本轮登记来源。</p>}
-      {evidence.length > 0 && (
-        <section className="document-sources" aria-label="文档来源">
+      {(answer || evidence.length > 0) && (
+        <section id={`document-sources-${runId}`} className="document-sources" aria-label="文档来源">
           <h3>文档来源</h3>
           <p>
             {answer && cited.size === 0 ? "回答没有有效文档引用。" : ""}
-            可展开原文片段核对回答。
+            {evidence.length > 0 ? "可展开原文片段核对回答。" : "当前没有可定位的文档片段。"}
           </p>
           {evidence.map((item) => {
             const chunk = item.chunk;
