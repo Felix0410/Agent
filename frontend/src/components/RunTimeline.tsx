@@ -70,60 +70,67 @@ export default function RunTimeline({
   }, [open, run.id, run.thread_id, run.status, revision]);
 
   return (
-    <details className="run-timeline" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>执行轨迹 · {run.tool_calls.length} 条已保存工具回执</summary>
-      {open && (
-        <>
-          {gap && <p role="status">实时事件缺失，仅显示已保存状态。</p>}
-          {!gap && events.length === 0 && <p>仅显示已保存状态。</p>}
-          {!gap && events.length > 0 && (
-            <ol aria-label="本次观察到的实时事件">
-              {events.map((event) => (
-                <li key={event.event_id}>
-                  <time dateTime={event.timestamp}>{new Date(event.timestamp).toLocaleTimeString()}</time>
-                  {" · "}{eventLabel(event)}
-                  {event.task_id && <small> · 子任务 {event.task_id}</small>}
-                </li>
-              ))}
-            </ol>
-          )}
-          <TodoPanel runId={run.id} status={run.status} revision={revision} />
-          <TaskPanel runId={run.id} status={run.status} revision={revision} />
-          {run.tool_calls.map((call, index) => (
-            <details className="tool-trace" key={call.tool_call_id ?? index}>
-              <summary>
-                {call.name} · {call.execution_state === "REJECTED"
-                  ? "已拒绝，未执行" : call.ok ? "已确认成功" : "失败回执"}
-                {call.execution_state === "EDITED" && "（使用审核参数）"}
-              </summary>
-              <pre>{JSON.stringify(call.args, null, 2)}</pre>
-              <pre>{call.result}</pre>
-            </details>
-          ))}
-          <RetrievalTracePanel calls={run.tool_calls} />
-          {hasKnowledgeAnswer(run) ? (
-            <p><a href={`#document-sources-${run.id}`}>查看本轮文档来源</a></p>
-          ) : (
-            <KnowledgeEvidencePanel runId={run.id} answer={null} />
-          )}
-          <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={revision} />
-          <section aria-label="本次产物">
-            <h4>本次产物</h4>
-            {error && <p role="alert">{error}</p>}
-            {!artifacts && !error && <p>正在读取已登记产物…</p>}
-            {artifacts?.length === 0 && !error && <p>本次没有已登记产物。</p>}
-            {artifacts?.map((artifact) => (
-              <p key={artifact.artifact_id}>
-                <a href={`/api/artifacts/${encodeURIComponent(artifact.artifact_id)}?thread_id=${encodeURIComponent(run.thread_id)}`}>
-                  下载 {artifact.display_name}
-                </a>
-              </p>
-            ))}
-          </section>
-          <UsagePanel runId={run.id} status={run.status} revision={revision} />
-          {isTerminal(run) && <RunMemoryPanel runId={run.id} />}
-        </>
+    <div className="run-progress">
+      {!isTerminal(run) && !open && !gap && events.length > 0 && (
+        <ol className="live-progress" aria-label="近期运行进展">
+          {events.slice(-3).map((event) => <li key={event.event_id}>{eventLabel(event)}</li>)}
+        </ol>
       )}
-    </details>
+      <details className="run-timeline" onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>执行轨迹 · {run.tool_calls.length} 条已保存工具回执</summary>
+        {open && (
+          <>
+            {gap && <p role="status">实时事件缺失，仅显示已保存状态。</p>}
+            {!gap && events.length === 0 && <p>仅显示已保存状态。</p>}
+            {!gap && events.length > 0 && (
+              <ol aria-label="本次观察到的实时事件">
+                {events.map((event) => (
+                  <li key={event.event_id}>
+                    <time dateTime={event.timestamp}>{new Date(event.timestamp).toLocaleTimeString()}</time>
+                    {" · "}{eventLabel(event)}
+                    {event.task_id && <small> · 子任务 {event.task_id}</small>}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <TodoPanel runId={run.id} status={run.status} revision={revision} />
+            <TaskPanel runId={run.id} status={run.status} revision={revision} />
+            {run.tool_calls.map((call, index) => (
+              <details className="tool-trace" key={call.tool_call_id ?? index}>
+                <summary>
+                  {call.name} · {call.execution_state === "REJECTED"
+                    ? "已拒绝，未执行" : call.ok ? "已确认成功" : "失败回执"}
+                  {call.execution_state === "EDITED" && "（使用审核参数）"}
+                </summary>
+                <pre>{JSON.stringify(call.args, null, 2)}</pre>
+                <pre>{call.result}</pre>
+              </details>
+            ))}
+            <RetrievalTracePanel calls={run.tool_calls} />
+            {hasKnowledgeAnswer(run) ? (
+              <p><a href={`#document-sources-${run.id}`}>查看本轮文档来源</a></p>
+            ) : (
+              <KnowledgeEvidencePanel runId={run.id} answer={null} />
+            )}
+            <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={revision} />
+            <section aria-label="本次产物">
+              <h4>本次产物</h4>
+              {error && <p role="alert">{error}</p>}
+              {!artifacts && !error && <p>正在读取已登记产物…</p>}
+              {artifacts?.length === 0 && !error && <p>本次没有已登记产物。</p>}
+              {artifacts?.map((artifact) => (
+                <p key={artifact.artifact_id}>
+                  <a href={`/api/artifacts/${encodeURIComponent(artifact.artifact_id)}?thread_id=${encodeURIComponent(run.thread_id)}`}>
+                    下载 {artifact.display_name}
+                  </a>
+                </p>
+              ))}
+            </section>
+            <UsagePanel runId={run.id} status={run.status} revision={revision} />
+            {isTerminal(run) && <RunMemoryPanel runId={run.id} />}
+          </>
+        )}
+      </details>
+    </div>
   );
 }
