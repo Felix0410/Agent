@@ -90,61 +90,71 @@ export default function FilesPanel({
     }
   }
   return (
-    <section aria-label="会话文件">
-      <h2>会话文件</h2>
-      <p>
-        文本
-        txt/md/csv/json：UTF-8，最多2MiB。PDF最多10MiB。每会话50项、30MiB。
-      </p>
-      <label>
-        选择上传文件
-        <input
-          type="file"
-          accept=".txt,.md,.csv,.json,.pdf"
-          onChange={(event) => setSelected(event.target.files?.[0] ?? null)}
-        />
-      </label>
-      <button disabled={!selected || busy} onClick={upload}>
-        {busy ? "上传中…" : "上传到当前会话"}
-      </button>
-      <button disabled={busy || loading} onClick={refresh}>
-        刷新文件
-      </button>
-      {error && <output role="alert">{error}</output>}
-      {loading && <p>正在读取文件列表…</p>}
-      {!loading && files.length === 0 && <p>当前会话没有已登记文件。</p>}
-      <h3>已登记文件</h3>
-      <ul>
-        {files.map((file) => (
-          <li key={file.id}>
-            <strong>{file.display_name}</strong> ·{" "}
-            {file.kind === "UPLOAD" ? "上传" : "产物"} · {file.size_bytes} bytes
-            · {file.mime}
-            <p className="thread-id">文件ID：{file.id}</p>
-          </li>
-        ))}
-      </ul>
-      <DocumentPanel key={threadId} threadId={threadId} files={files} />
-      <KnowledgeBasePanel threadId={threadId} />
-      <h3>实际产物</h3>
-      {!loading && artifacts.length === 0 && <p>当前会话没有已登记产物。</p>}
-      <ul>
-        {artifacts.map((artifact) => (
-          <li key={artifact.artifact_id}>
-            <strong>{artifact.display_name}</strong> · {artifact.size_bytes}{" "}
-            bytes
-            <p className="thread-id">产物ID：{artifact.artifact_id}</p>
-            <button
-              disabled={downloading !== null}
-              onClick={() => download(artifact)}
-            >
-              {downloading === artifact.artifact_id
-                ? "下载中…"
-                : `下载 ${artifact.display_name}`}
+    <div className="workspace-groups">
+      <details className="workspace-group" open>
+        <summary>文件与产物</summary>
+        <section className="panel-content" aria-label="会话文件">
+          <p>
+            文本
+            txt/md/csv/json：UTF-8，最多2MiB。PDF最多10MiB。每会话50项、30MiB。
+          </p>
+          <label>
+            选择上传文件
+            <input
+              type="file"
+              accept=".txt,.md,.csv,.json,.pdf"
+              onChange={(event) => setSelected(event.target.files?.[0] ?? null)}
+            />
+          </label>
+          <div className="button-row">
+            <button className="primary-button" disabled={!selected || busy} onClick={upload}>
+              {busy ? "上传中…" : "上传到当前会话"}
             </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+            <button disabled={busy || loading} onClick={refresh}>刷新文件</button>
+          </div>
+          {error && <output role="alert">{error}</output>}
+          {loading && <p>正在读取文件列表…</p>}
+          {!loading && files.length === 0 && <p>当前会话没有已登记文件。</p>}
+          <h3>已登记文件</h3>
+          <ul>
+            {files.map((file) => (
+              <li key={file.id}>
+                <strong>{file.display_name}</strong> ·{" "}
+                {file.kind === "UPLOAD" ? "上传" : "产物"} · {file.size_bytes} bytes
+                · {file.mime}
+                <details><summary>文件详情</summary><code>{file.id}</code></details>
+              </li>
+            ))}
+          </ul>
+          <h3>实际产物</h3>
+          {!loading && artifacts.length === 0 && <p>当前会话没有已登记产物。</p>}
+          <ul>
+            {artifacts.map((artifact) => (
+              <li key={artifact.artifact_id}>
+                <strong>{artifact.display_name}</strong> · {artifact.size_bytes}{" "}
+                bytes
+                <details><summary>产物详情</summary><code>{artifact.artifact_id}</code></details>
+                <button
+                  disabled={downloading !== null}
+                  onClick={() => download(artifact)}
+                >
+                  {downloading === artifact.artifact_id
+                    ? "下载中…"
+                    : `下载 ${artifact.display_name}`}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </details>
+      <details className="workspace-group">
+        <summary>文档索引</summary>
+        <DocumentPanel key={threadId} threadId={threadId} files={files} />
+      </details>
+      <details className="workspace-group">
+        <summary>知识库</summary>
+        <KnowledgeBasePanel threadId={threadId} />
+      </details>
+    </div>
   );
 }

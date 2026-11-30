@@ -56,7 +56,7 @@ export default function ApprovalPanel({
   }
 
   return (
-    <section aria-label="工具审批">
+    <section className="approval-card" aria-label="工具审批">
       <h3>{phase === "WAITING_APPROVAL" ? "等待审批" : "等待恢复"}</h3>
       {approval?.actions.map((action, i) => {
         const choice = decisions[i];
@@ -120,7 +120,7 @@ export default function ApprovalPanel({
         );
       })}
       {approval && (
-        <button disabled={busy || sent || decisions.some((item) => item === null)} onClick={() => void submit()}>
+        <button className="primary-button" disabled={busy || sent || decisions.some((item) => item === null)} onClick={() => void submit()}>
           {phase === "WAITING_APPROVAL" ? "提交审批" : "用已保存的决定尝试恢复"}
         </button>
       )}

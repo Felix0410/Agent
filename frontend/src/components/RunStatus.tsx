@@ -51,40 +51,45 @@ export default function RunStatus({
 
   return (
     <article className="run">
-      <p><strong>你：</strong>{run.input_message}</p>
-      <p role="status">{status} <small>（{run.status}）</small></p>
-      {!terminal && (phase === "WAITING_APPROVAL" || phase === "RESUME_QUEUED") && (
-        <ApprovalPanel key={phase} runId={run.id} phase={phase} />
-      )}
-      {onCancel && !terminal && (
-        <button disabled={cancelPending || !!run.cancel_requested_at} onClick={() => void onCancel()}>
-          {cancelPending || run.cancel_requested_at ? "正在取消…" : "取消运行"}
-        </button>
-      )}
-      {run.answer && (
-        <section aria-label="最终答复">
-          <h3>最终答复</h3>
-          {hasKnowledgeAnswer(run)
-            ? <KnowledgeEvidencePanel runId={run.id} answer={run.answer} />
-            : <output className="run-answer">{run.answer}</output>}
-          <button onClick={() => void copy(run.answer!)}>复制答复</button>
-          {copied && <small role="status">{copied}</small>}
-        </section>
-      )}
-      {!terminal && preview && !gap && (
-        <section aria-label="生成中的答复">
-          <p>正在生成，最终答复以运行结果为准。</p>
-          <output className="run-answer">{preview}</output>
-        </section>
-      )}
-      {run.error_code && (
-        <p role="alert">
-          {run.partial_answer ?? errors[run.error_code] ?? "运行未完成，请查看已保存的状态和回执。"}
-          {" "}<code>{run.error_code}</code>
-        </p>
-      )}
-      <RunTimeline run={run} gap={gap} events={events} revision={revision} />
-      {terminal && <RunFeedbackPanel runId={run.id} succeeded={run.status === "SUCCEEDED"} />}
+      <div className="user-message">
+        <p>{run.input_message}</p>
+      </div>
+      <div className="assistant-message">
+        <div className="run-state">
+          <p role="status" className="run-status-label" data-state={phase ?? run.status}>{status}</p>
+          {onCancel && !terminal && (
+            <button disabled={cancelPending || !!run.cancel_requested_at} onClick={() => void onCancel()}>
+              {cancelPending || run.cancel_requested_at ? "正在取消…" : "取消运行"}
+            </button>
+          )}
+        </div>
+        {!terminal && (phase === "WAITING_APPROVAL" || phase === "RESUME_QUEUED") && (
+          <ApprovalPanel key={phase} runId={run.id} phase={phase} />
+        )}
+        {run.answer && (
+          <section aria-label="最终答复">
+            {hasKnowledgeAnswer(run)
+              ? <KnowledgeEvidencePanel runId={run.id} answer={run.answer} />
+              : <output className="run-answer">{run.answer}</output>}
+            <button className="quiet-button copy-answer" onClick={() => void copy(run.answer!)}>复制答复</button>
+            {copied && <small role="status">{copied}</small>}
+          </section>
+        )}
+        {!terminal && preview && !gap && (
+          <section aria-label="生成中的答复">
+            <p className="streaming-label">正在生成</p>
+            <output className="run-answer">{preview}</output>
+          </section>
+        )}
+        {run.error_code && (
+          <p role="alert">
+            {run.partial_answer ?? errors[run.error_code] ?? "运行未完成，请查看已保存的状态和回执。"}
+            {" "}<code>{run.error_code}</code>
+          </p>
+        )}
+        <RunTimeline run={run} gap={gap} events={events} revision={revision} />
+        {terminal && <RunFeedbackPanel runId={run.id} succeeded={run.status === "SUCCEEDED"} />}
+      </div>
     </article>
   );
 }

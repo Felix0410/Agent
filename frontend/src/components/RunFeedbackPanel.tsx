@@ -56,7 +56,7 @@ export default function RunFeedbackPanel({ runId, succeeded }: { runId: string; 
   }
 
   return (
-    <details>
+    <details className="run-feedback">
       <summary>任务反馈{feedback && ` · 第 ${feedback.revision} 版`}</summary>
       <label>
         反馈（可选，请勿填写隐私或凭据）

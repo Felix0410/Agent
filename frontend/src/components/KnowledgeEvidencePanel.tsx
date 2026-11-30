@@ -43,6 +43,7 @@ export default function KnowledgeEvidencePanel({
             if (!cited.has(id)) return part;
             return (
               <a
+                className="citation-link"
                 key={index}
                 href={`#${target(id)}`}
                 onClick={() => {
