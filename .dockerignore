@@ -1,0 +1,14 @@
+.git
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/data
+**/tests
+**/node_modules
+**/dist
+**/learned-skills
+**/model-cache
+.idea
