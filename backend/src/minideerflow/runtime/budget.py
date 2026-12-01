@@ -112,6 +112,7 @@ class RunBudgetTracker:
                 "max_seconds": self.budget.max_seconds,
                 "estimate_unit": "utf8_json_bytes_v1",
                 "summarization": self.summary_config,
+                "research_cache_hits": 0,
             },
         )
 

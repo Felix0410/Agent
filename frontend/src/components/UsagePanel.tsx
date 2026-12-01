@@ -73,6 +73,9 @@ export default function UsagePanel({
               （{Object.entries(states).map(([state, count]) => `${state} ${count}`).join("、")}）
             </p>
           ))}
+          {!!usage.research_attempts?.EXTRACT && (
+            <p>本地正文复用：{usage.research_cache_hits ?? "历史记录未知"} 次。</p>
+          )}
           {usage.budget.mode === "observe_only" && (
             <>
               <p>摘要模型尝试：{usage.summary_calls}；原生自动摘要次数：{usage.compaction_count}</p>

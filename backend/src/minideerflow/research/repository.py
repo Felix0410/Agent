@@ -113,6 +113,37 @@ class ResearchRepository:
                 return item
         raise ResearchError("RESEARCH_EVIDENCE_NOT_FOUND")
 
+    async def raw_extract(self, run_id, thread_id, evidence_id, *, record_hit=False):
+        """只取活动 Run 的已保存正文；HTTP 证据接口仍返回有界摘录。"""
+        async with self.database.transaction() as conn:
+            await self._identity(conn, run_id, thread_id, active=True)
+            rows = await conn.execute_fetchall(
+                "SELECT * FROM research_evidence WHERE id=? AND run_id=? AND thread_id=?",
+                (evidence_id, run_id, thread_id),
+            )
+            if not rows:
+                raise ResearchError("RESEARCH_EVIDENCE_NOT_FOUND")
+            row = rows[0]
+            raw = row["extract_text"] if row["status"] == "EXTRACTED" else None
+            if raw:
+                if record_hit:
+                    await conn.execute(
+                        """UPDATE run_usage SET budget_json=json_set(
+                        budget_json,'$.research_cache_hits',
+                        COALESCE(json_extract(budget_json,'$.research_cache_hits'),0)+1)
+                        WHERE run_id=?""",
+                        (run_id,),
+                    )
+            else:
+                uncertain = await conn.execute_fetchall(
+                    """SELECT 1 FROM research_requests WHERE run_id=? AND kind='EXTRACT'
+                    AND query=? AND status IN ('UNKNOWN','PENDING') LIMIT 1""",
+                    (run_id, row["canonical_url"]),
+                )
+                if uncertain:
+                    raise ResearchError("RESEARCH_REQUEST_UNKNOWN")
+            return self._record(row), raw
+
     async def update_extract(
         self,
         run_id,
@@ -128,10 +159,15 @@ class ResearchRepository:
             # 失败不能擦除以前真实取得的正文；无正文的失败保持摘要可追溯。
             status = "EXTRACTED" if text else "EXTRACTION_FAILED"
             cur = await conn.execute(
-                "UPDATE research_evidence SET status=CASE WHEN status='EXTRACTED' AND ? IS NULL THEN status ELSE ? END,extract_text=COALESCE(?,extract_text),extracted_at=?,content_sha256=COALESCE(?,content_sha256) WHERE id=? AND run_id=? AND thread_id=?",
+                """UPDATE research_evidence SET
+                status=CASE WHEN status='EXTRACTED' AND ? IS NULL THEN status ELSE ? END,
+                extract_text=COALESCE(?,extract_text),
+                extracted_at=CASE WHEN status='EXTRACTED' AND ? IS NULL THEN extracted_at ELSE ? END,
+                content_sha256=COALESCE(?,content_sha256) WHERE id=? AND run_id=? AND thread_id=?""",
                 (
                     text,
                     status,
+                    text,
                     text,
                     now(),
                     hashlib.sha256(text.encode()).hexdigest() if text else None,

@@ -82,11 +82,16 @@ async def test_dedup_and_extract_status(tmp_path):
         req = await repo.reserve(rid, tid, "EXTRACT", items[0].url)
         item = await repo.update_extract(rid, tid, req, items[0].id, "actual text")
         assert item.source_status == "EXTRACTED" and item.content_sha256
+        stored, raw = await repo.raw_extract(rid, tid, item.id)
+        assert raw == "actual text" and stored.content_sha256 == item.content_sha256
+        with pytest.raises(ResearchError, match="RESEARCH_NOT_ALLOWED"):
+            await repo.raw_extract(rid, other_thread.id, item.id)
         req = await repo.reserve(rid, tid, "EXTRACT", item.url)
-        assert (
-            await repo.update_extract(rid, tid, req, item.id, None)
-        ).source_status == "EXTRACTED"
+        preserved = await repo.update_extract(rid, tid, req, item.id, None)
+        assert preserved == item
         await runs.request_cancel(rid)
+        with pytest.raises(ResearchError, match="RESEARCH_NOT_ALLOWED"):
+            await repo.raw_extract(rid, tid, item.id)
         with pytest.raises(ResearchError):
             await repo.reserve(rid, tid, "SEARCH", "later")
     finally:

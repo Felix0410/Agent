@@ -1,9 +1,16 @@
 """可信Context协调联网与持久化，外部页面只作为不可信证据数据。"""
 
 import asyncio
+from dataclasses import dataclass, field
 
-from minideerflow.research.models import ResearchError
+from minideerflow.research.models import ResearchError, SourceStatus
 from minideerflow.runtime.plan_service import safe_emit
+
+
+@dataclass
+class _ExtractSlot:
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    users: int = 0
 
 
 class ResearchService:
@@ -12,6 +19,7 @@ class ResearchService:
         self.provider = provider
         self.workspace = workspace
         self._report_locks = {}
+        self._extract_locks = {}
 
     async def _check(self, context):
         if context.research_service is not self or self.provider is None:
@@ -59,9 +67,34 @@ class ResearchService:
         return result
 
     async def fetch(self, context, evidence_id):
-        """URL只能来自同Run真实证据；失败保留原摘要，不改为任意直连。"""
+        """串行处理同 Run 同证据的首提取，等待者重新读取提交后的状态。"""
         await self._check(context)
-        item = await self.repository.get(context.run_id, context.thread_id, evidence_id)
+        if not isinstance(evidence_id, str):
+            raise ResearchError("RESEARCH_INVALID_REQUEST")
+        key = (context.run_id, evidence_id)
+        slot = self._extract_locks.setdefault(key, _ExtractSlot())
+        waited = slot.users > 0
+        slot.users += 1
+        try:
+            async with slot.lock:
+                # 1. 等锁期间可能已取消；缓存读取和占额仍核对 Run 与 Thread。
+                await self._check(context)
+                item, raw = await self.repository.raw_extract(
+                    context.run_id, context.thread_id, evidence_id, record_hit=True
+                )
+                if raw:
+                    return item, raw, True
+                if waited and item.source_status is SourceStatus.EXTRACTION_FAILED:
+                    raise ResearchError("RESEARCH_EXTRACTION_FAILED")
+                return await self._extract(context, item)
+        finally:
+            slot.users -= 1
+            if not slot.users:
+                self._extract_locks.pop(key)
+
+    async def _extract(self, context, item):
+        """只从同 Run 已登记 URL 发一次 Provider 请求并保存有界正文。"""
+        # 2. 只有真实提取才占现有 EXTRACT 额度，失败或取消保留真实账本。
         request_id = await self.repository.reserve(
             context.run_id, context.thread_id, "EXTRACT", item.url
         )
@@ -98,7 +131,7 @@ class ResearchService:
             "research_evidence_updated",
             {"evidence_id": result.id, "status": result.source_status.value},
         )
-        return result
+        return result, text, False
 
     async def save_report(self, context, data):
         """1. 验证引用和单份约束；2. P03原子写；3. 同Run SQL关联后才报成功。"""

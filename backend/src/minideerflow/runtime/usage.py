@@ -58,6 +58,7 @@ class RunUsage(BaseModel):
     summary_diagnostics_truncated: bool | None = None
     model_usage: dict[str, ModelUsageGroup] | None = None
     research_attempts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    research_cache_hits: int | None = None
 
 
 class UsageRepository:
@@ -211,6 +212,7 @@ class UsageRepository:
             data["context_breakdown"] = data["budget"].get("context_breakdown")
             data["summary_diagnostic"] = data["budget"].get("summary_diagnostic")
             data["summary_settings"] = data["budget"].get("summarization", {})
+            data["research_cache_hits"] = data["budget"].get("research_cache_hits")
             for key in (
                 "summary_diagnostics",
                 "summary_elapsed_ms",

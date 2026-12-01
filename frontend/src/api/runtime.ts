@@ -248,6 +248,7 @@ export type RunUsage = {
   summary_calls: number;
   model_usage?: Record<string, ModelUsageGroup> | null;
   research_attempts?: Record<string, Record<string, number>>;
+  research_cache_hits?: number | null;
   summary_settings: {
     enabled?: boolean;
     trigger_tokens?: number;

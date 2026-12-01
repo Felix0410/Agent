@@ -1,5 +1,6 @@
 """Fake只替代Provider/模型，实际HTTP/ToolNode/SQLite/Checkpoint仍执行。"""
 
+import asyncio
 import json
 
 import pytest
@@ -34,8 +35,13 @@ def test_parallel_search_previews_fit_default_context(monkeypatch, long_urls):
             for n in range(5)
         ]
 
+    extracts = []
+    raw = "合成正文" * 700 + "\n首发阵容：甲一、乙二、丙三、丁四、戊五。" + "合成尾部" * 500
+
     async def extract(self, url):
-        return "合成正文" * 1000
+        extracts.append(url)
+        await asyncio.sleep(0.02)
+        return raw
 
     monkeypatch.setattr(TavilyProvider, "search", search)
     monkeypatch.setattr(TavilyProvider, "extract", extract)
@@ -60,7 +66,12 @@ def test_parallel_search_previews_fit_default_context(monkeypatch, long_urls):
                             "name": "fetch_webpage",
                             "id": "fetch",
                             "args": {"evidence_id": evidence_id},
-                        }
+                        },
+                        {
+                            "name": "fetch_webpage",
+                            "id": "focused",
+                            "args": {"evidence_id": evidence_id, "focus": "首发阵容"},
+                        },
                     ],
                 )
             else:
@@ -81,11 +92,16 @@ def test_parallel_search_previews_fit_default_context(monkeypatch, long_urls):
         run = client.get(f"/api/runs/{rid}").json()
         assert run["status"] == "SUCCEEDED", run["error_code"]
         usage = client.get(f"/api/runs/{rid}/usage").json()
-        assert usage["model_calls"] == 3 and usage["tool_calls"] == 3
+        assert usage["model_calls"] == 3 and usage["tool_calls"] == 4
+        assert usage["research_attempts"] == {
+            "SEARCH": {"SUCCEEDED": 2},
+            "EXTRACT": {"SUCCEEDED": 1},
+        }
+        assert usage["research_cache_hits"] == len(extracts) == 1
         # 2. 所有ID和配对关系进入下一次模型请求，正文只缩短模型预览。
         results = observed[-1]
-        assert [m.tool_call_id for m in results] == ["search-a", "search-b", "fetch"]
-        assert all(len(m.content.encode()) <= 3072 for m in results)
+        assert [m.tool_call_id for m in results] == ["search-a", "search-b", "fetch", "focused"]
+        assert all(len(m.content.encode()) <= 6 * 1024 for m in results)
         ids = {item["id"] for m in results[:2] for item in json.loads(m.content)}
         records = client.get(f"/api/runs/{rid}/research/evidence").json()
         assert len(records) == 10 and ids == {item["id"] for item in records}
@@ -94,7 +110,12 @@ def test_parallel_search_previews_fit_default_context(monkeypatch, long_urls):
             assert all(len(item["url"]) > 1900 for item in records)
         extracted = next(item for item in records if item["source_status"] == "EXTRACTED")
         assert len(extracted["excerpt"]) == 1500
-        assert "Preview only" in results[-1].content
+        first, focused = (json.loads(m.content) for m in results[2:])
+        assert first["truncated"] and not first["focus_matched"] and "戊五" not in first["excerpt"]
+        assert focused["focus_matched"] and "甲一、乙二、丙三、丁四、戊五" in focused["excerpt"]
+        assert focused["excerpt_start"] > 1500
+        assert focused["excerpt"] == raw[focused["excerpt_start"] : focused["excerpt_end"]]
+        assert sorted([first["cache_hit"], focused["cache_hit"]]) == [False, True]
 
 
 def test_full_evidence_list_keeps_all_references_in_bounded_preview():
@@ -273,8 +294,8 @@ def test_parallel_chinese_search_previews_fit_default_context(monkeypatch):
             previews = json.loads(trace["result"])
             assert len(previews) == 5
             assert all(item["id"] in {row["id"] for row in evidence} for item in previews)
-            assert all(len(item["snippet"].encode("utf-8")) <= 120 for item in previews)
-            assert all(item["preview_only"] is True for item in previews)
+            assert all(120 < len(item["snippet"].encode("utf-8")) <= 600 for item in previews)
+            assert len(trace["result"].encode("utf-8")) <= 6 * 1024
         assert len(models[-1].seen) == 2
         usage = client.get(f"/api/runs/{rid}/usage").json()
         assert usage["model_calls"] == 2 and usage["tool_calls"] == 2

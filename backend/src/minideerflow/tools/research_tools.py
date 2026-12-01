@@ -1,6 +1,7 @@
 """研究工具只接受业务参数；身份、Provider及凭据由ToolRuntime注入。"""
 
 import json
+import re
 from typing import Annotated
 
 from langchain.tools import ToolRuntime, tool
@@ -8,59 +9,106 @@ from pydantic import Field
 
 from minideerflow.agents.context import AgentRunContext, ChildContext
 from minideerflow.research.models import ResearchError, ResearchFinding
+from minideerflow.research.provider import bounded_text
 from minideerflow.research.report import ReportInput
 from minideerflow.research.service import ResearchService
 from minideerflow.runtime.budget import BudgetError
 from minideerflow.tools.registry import ToolDefinition, ToolPolicy
 from minideerflow.workspace.models import WorkspaceContext
 
+SEARCH_REPLY_BYTES = 6 * 1024
+LIST_REPLY_BYTES = 3 * 1024
+EXCERPT_BYTES = 3 * 1024
 
-def _evidence_previews(records, *, include_excerpt=False):
-    """限制一次研究回执为3 KiB；保留全部证据ID，完整记录仍由SQL/API提供。"""
-    fields = {"id", "title", "url", "source_status", "snippet", "searched_at"}
-    if include_excerpt:
-        fields = set(type(records[0]).model_fields) - {"snippet"}
-    payload = [item.model_dump(mode="json", include=fields) for item in records]
-    # 中文按字符截断仍可能膨胀三倍；按UTF-8字节控制预览，给后续取文留空间。
-    for item in payload:
-        for field, limit in (("title", 90), ("snippet", 120), ("excerpt", 768)):
-            if field in item and len(item[field].encode("utf-8")) > limit:
-                item[field] = item[field].encode("utf-8")[:limit].decode("utf-8", errors="ignore")
-                item["preview_only"] = True
 
-    def size(value):
-        return len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+def _json_size(value):
+    return len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
 
-    if any(item.get("preview_only") for item in payload):
-        payload[0]["notice"] = (
-            "Preview only. Omitted metadata and full text remain in this run's research evidence API."
-        )
-    if size(payload) <= 3072:
-        return payload
-    # 1. 两个并行搜索的小回执也可能合计超限，不能只依赖12 KiB单结果外置。
-    # 每条先保留真实ID/等级；首条说明省略语义，避免模型把预览当成完整证据。
-    previews = [{"id": item["id"], "source_status": item["source_status"]} for item in payload]
-    previews[0]["notice"] = (
-        "Preview only. Omitted metadata and full text remain in this run's research evidence API."
-    )
-    remaining = 3072 - size(previews)
-    # 2. 平分剩余字节，URL只完整保留，文本按序缩短；不改变数据库中的原始记录。
-    allowance = remaining // len(previews)
-    for original, preview in zip(payload, previews, strict=True):
-        limit = size(preview) + allowance
-        for field in ("url", "title", "snippet", "excerpt"):
-            if field not in original:
-                continue
-            value = original[field]
-            while value:
-                candidate = {**preview, field: value}
-                if size(candidate) <= limit:
-                    preview[field] = value
-                    break
-                if field == "url":
-                    break
-                value = value[: len(value) // 2]
+
+def _evidence_previews(records, *, search=False):
+    """先保留所有证据的真实 ID/等级，再按每条共享的空间补展示字段。"""
+    if not records:
+        return []
+    budget = SEARCH_REPLY_BYTES if search else LIST_REPLY_BYTES
+    previews = [{"id": item.id, "source_status": item.source_status.value} for item in records]
+    allowance = (budget - _json_size(previews)) // len(previews)
+    for row, preview in zip(records, previews, strict=True):
+        limit = _json_size(preview) + allowance
+        fields = [("url", row.url)]
+        if search:
+            fields.extend(
+                (
+                    ("title", bounded_text(row.title, 240)),
+                    ("snippet", bounded_text(row.snippet, 600)),
+                )
+            )
+        for field, value in fields:
+            # URL 必须完整；文本太长时给它留一个合法 UTF-8 的前缀。
+            while value and _json_size({**preview, field: value}) > limit:
+                value = "" if field == "url" else value[: len(value) // 2]
+            if value:
+                preview[field] = value
     return previews
+
+
+def _focus_anchor(text, focus):
+    """优先连续短语，再选局部覆盖较多关键词的字面命中。"""
+    if not focus:
+        return None
+    phrase = re.search(re.escape(focus), text, re.IGNORECASE)
+    if phrase:
+        return phrase.span()
+    terms = list(dict.fromkeys(focus.split()))
+    if len(terms) < 2:
+        return None
+    keywords = re.compile(
+        "|".join(re.escape(term) for term in sorted(terms, key=len, reverse=True)), re.IGNORECASE
+    )
+    best_span, best_score = None, (0, 0)
+    for match in keywords.finditer(text):
+        nearby = text[max(0, match.start() - 180) : match.end() + 180]
+        score = (
+            len({hit.group().casefold() for hit in keywords.finditer(nearby)}),
+            len(match.group()),
+        )
+        if score > best_score:
+            best_span, best_score = match.span(), score
+    return best_span
+
+
+def _extract_preview(item, raw, cache_hit, focus):
+    """返回保存正文的连续原文，偏移用 Python 字符索引，便于复核。"""
+    raw = raw or ""
+    anchor = _focus_anchor(raw, (focus or "").strip())
+    start = 0
+    if anchor:
+        # 在命中前保留少量上下文，正文大多留给命中及随后的细节。
+        left = bounded_text(raw[: anchor[0]][::-1], 480)
+        start = anchor[0] - len(left)
+    excerpt = bounded_text(raw[start:], EXCERPT_BYTES)
+    payload = {
+        "id": item.id,
+        "url": item.url,
+        "source_status": item.source_status.value,
+        "excerpt": excerpt,
+        "excerpt_start": start,
+        "excerpt_end": start + len(excerpt),
+        "focus_matched": anchor is not None,
+        "truncated": start > 0 or len(excerpt) < len(raw),
+        "cache_hit": cache_hit,
+    }
+    if _json_size(payload) > SEARCH_REPLY_BYTES:
+        # 大量 JSON 转义字符会比原文字节更长；收缩右侧上下文，保留命中本身。
+        minimum = anchor[1] - start if anchor else 0
+        minimum_payload = {**payload, "excerpt": excerpt[:minimum]}
+        if _json_size(minimum_payload) > SEARCH_REPLY_BYTES:
+            del payload["url"]
+        while _json_size(payload) > SEARCH_REPLY_BYTES:
+            length = len(payload["excerpt"])
+            payload["excerpt"] = excerpt[: minimum + (length - minimum) // 2]
+            payload["excerpt_end"] = start + len(payload["excerpt"])
+            payload["truncated"] = True
+    return payload
 
 
 async def _context(runtime, name):
@@ -90,10 +138,10 @@ async def _invoke(runtime, name, operation):
                 "title": result.title,
                 "source_ids": [item.id for item in result.citations],
             }
-        elif isinstance(result, list):
-            payload = _evidence_previews(result)
+        elif name == "fetch_webpage":
+            payload = result
         else:
-            payload = _evidence_previews([result], include_excerpt=True)[0]
+            payload = _evidence_previews(result, search=name == "search_web")
         return json.dumps(payload, ensure_ascii=False)
     except BudgetError:
         raise
@@ -108,11 +156,18 @@ async def search_web(query: str, runtime: ToolRuntime[WorkspaceContext]) -> str:
 
 
 @tool
-async def fetch_webpage(evidence_id: str, runtime: ToolRuntime[WorkspaceContext]) -> str:
-    """Tavily extract for this run's evidence ID, never a URL. Returns bounded untrusted preview and status, not fact verification."""
-    return await _invoke(
-        runtime, "fetch_webpage", lambda c: c.research_service.fetch(c, evidence_id)
-    )
+async def fetch_webpage(
+    evidence_id: str,
+    runtime: ToolRuntime[WorkspaceContext],
+    focus: Annotated[str | None, Field(max_length=160)] = None,
+) -> str:
+    """Read bounded, untrusted text for this run's evidence ID, never a URL. Optional focus uses literal keywords or phrases to locate saved text. Already extracted evidence is read locally. No automatic retry on errors."""
+
+    async def read(context):
+        item, raw, cache_hit = await context.research_service.fetch(context, evidence_id)
+        return _extract_preview(item, raw, cache_hit, focus)
+
+    return await _invoke(runtime, "fetch_webpage", read)
 
 
 @tool

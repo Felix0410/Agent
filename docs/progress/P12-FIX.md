@@ -23,3 +23,9 @@
 - 核对 DeerFlow 固定配置及 Agent 装配和 LangChain 1.4.9 最后一个 AIMessage 的同 Provider 触发路径。默认改为 32000/0/10/15564；Compose 同步。当前摘要仍使用主模型，可选同端点摘要模型，未发送未经验证的 thinking 参数。图仍由官方中间件裁剪和替换。审批指纹包含策略版本及实际摘要配置。
 - 用量区分摘要、其它模型、真实 Token、未知次数、近似上下文和联网请求账本。最近 32 次成功摘要记录触发命中及耗时。旧记录缺字段显示未知。
 - 摘要、多轮、Child、用量、脱敏、HITL 恢复回归 26 passed，前端 56 模块 build、Ruff 和 Compose config 检查通过。提交 `fix(p12-fix-a): tune native summary and report actual usage`。
+
+## B · 网页回执与同 Run 本地精读
+
+- 搜索简化为证据 ID、等级及有界 URL、标题、摘要，整体≤6 KiB；列表≤3 KiB。取文支持可选 160 字符 focus，返回有界连续原文、字符偏移和命中/截断/本地复用标识。保留历史 HTTP 摘录和原存储。
+- 同 Run 同证据首提取串行；再次读取核对活动身份，直接复用已提交正文、哈希和时间。等待期间取消、跨 Thread 和未知外部调用仍拦截。前端用量分别显示网络尝试与本地复用，现有供应商费用上限及 ToolGuard 不变。
+- 联网工具/仓库/供应商/报告、研究主链、Child 与 ToolGuard 共 45 passed。合成晚段五人阵容可定位原文，两个并行工具只提取一次。前端 56 模块 build，Ruff 通过。提交 `fix(p12-fix-b): focus and reuse extracted web evidence`。
