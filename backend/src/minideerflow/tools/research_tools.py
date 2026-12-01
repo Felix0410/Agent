@@ -161,7 +161,7 @@ async def fetch_webpage(
     runtime: ToolRuntime[WorkspaceContext],
     focus: Annotated[str | None, Field(max_length=160)] = None,
 ) -> str:
-    """Read bounded, untrusted text for this run's evidence ID, never a URL. Optional focus uses literal keywords or phrases to locate saved text. Already extracted evidence is read locally. No automatic retry on errors."""
+    """Read bounded, untrusted text for this run's evidence ID, never a URL. Optional focus locates literal keywords or phrases in saved text, not necessarily the full fact. Repeated reads of extracted evidence use the same saved content. No automatic retry on errors."""
 
     async def read(context):
         item, raw, cache_hit = await context.research_service.fetch(context, evidence_id)
