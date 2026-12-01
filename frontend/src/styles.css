@@ -139,6 +139,8 @@ summary::marker { color: var(--muted); }
 .empty-chat { display: grid; gap: 8px; align-content: center; min-height: min(48vh, 380px); text-align: center; color: var(--muted); }
 .empty-chat h2 { color: var(--ink); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 690; letter-spacing: -.03em; }
 .chat-notice { color: var(--muted); }
+.schedule-event { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.schedule-event p { margin: 4px 0; }
 .run { display: grid; gap: 14px; }
 .run + .run { margin-top: 34px; }
 .user-message { display: flex; justify-content: flex-end; }

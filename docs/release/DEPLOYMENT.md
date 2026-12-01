@@ -36,3 +36,7 @@ macOS arm64 上的 Docker Desktop Linux aarch64 已完成镜像构建、非 root
 先停服务，再备份完整原生数据目录或 Compose 的 `runtime-data` 命名卷。将 Runtime SQLite、Saver SQLite 及其同目录 sidecar、Workspace、Chroma、已审核 learned-skills 放在同一个备份周期内。若使用自定义路径，纳入对应路径。备份模型缓存为可选项。恢复应在另一个隔离目录或命名卷先验证，避免覆盖正在运行的项目数据。单独复制运行中 SQLite WAL 数据库的主文件无法保证一致性。
 
 Compose 重启可保留已验证审批暂停点。未知写入应先核对产物，等待期间的审批记录不能被自动当成授权。
+
+## 个人资源
+
+Compose 支持透传 `PERSONAL_ENABLED`、`PERSONAL_HISTORY_ENABLED`、`PERSONAL_TIMEZONE`，默认两个开关关闭。日程、逐会话权限、FTS 和原始运行回执共用 `runtime-data` 业务库。恢复卷时同时保留独立 Saver。依赖本机时区数据和 SQLite tokenizer，签入配置示例不代表已实测所有容器平台。

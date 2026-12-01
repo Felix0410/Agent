@@ -9,6 +9,7 @@
 | Deep Research | Tavily 搜索及页面提取、来源等级、报告与真实引用 |
 | 文档知识 | Docling 文本型 PDF、文本索引、Embedding、Chroma、FTS5/BM25、RRF 和可选重排。授权知识库可关联到新会话 |
 | 记忆与学习 | 用户长期偏好、纠正和删除；人工审核后发布 Skill 或失败教训 |
+| 个人管理 | 可选日程、逐会话授权的历史原话检索，联合当前记忆和已关联知识库 |
 | 可靠性 | 重复调用检测；启用后可审批指定写工具，核验后的暂停点可重启后恢复 |
 
 本项目使用单用户本地信任边界。任意代码执行、Sandbox、OCR、视觉/多模态、层级 RAG、多租户和分布式部署不在交付范围。
@@ -51,6 +52,8 @@ PyCharm 选择 `backend/.venv/bin/python`，Run/Debug 的脚本为 `backend/src/
 | `MEMORY_ENABLED`、`EXPERIENCE_LEARNING_ENABLED` | 默认关闭，启用后按反馈产生待审结果。默认使用本机向量服务 |
 | `HITL_ENABLED=true` | 默认关闭；Lead 的 `write_text` 和已注册的 `save_research_report` 执行前需要审批 |
 | `SUMMARIZATION_*` | 默认 Token 阈值 32000、关闭消息数触发、保留 10 条、摘要裁剪 15564；已有 `.env` 的显式值优先。可选 `SUMMARIZATION_MODEL_NAME` 使用同一端点 |
+| `PERSONAL_ENABLED`、`PERSONAL_TIMEZONE` | 默认关闭。日程可用 IANA 时区，默认 Asia/Shanghai。无模型也可在工作台管理 |
+| `PERSONAL_HISTORY_ENABLED` | 默认关闭，需开启个人管理，再逐会话授权 |
 | `LOG_LEVEL` | 应用摘要日志级别，默认 INFO |
 
 上传支持 TXT、MD、CSV、JSON 和 PDF。文本写入支持 TXT、MD、CSV、JSON，可下载且不可覆盖同名产物。PDF 文本抽取首次可能需要准备 Docling 模型缓存。
@@ -67,7 +70,9 @@ curl --fail http://127.0.0.1:8080/health
 
 ## 工作台、演示与故障排查
 
-左侧创建或切换会话，底部可打开记忆与学习、工具与 Skills、服务调试。中间输入框支持 Enter 发送和 Shift+Enter 换行。右上角「工作区」与输入框旁的入口打开同一面板，可上传文件、查看和下载产物、管理文档索引与知识库。窄屏使用抽屉，按 Esc 可关闭。待审批操作在对应回复旁显示。
+左侧创建或切换会话，底部可打开记忆与学习、工具与 Skills、服务调试。中间输入框支持 Enter 发送和 Shift+Enter 换行。右上角「工作区」与输入框旁的入口打开同一面板，可上传文件、查看和下载产物、管理文档索引与知识库。窄屏使用抽屉，按 Esc 可关闭。待审批操作在对应回复旁显示。左栏「日程」显示今天或未来七日，支持单次有明确时刻的事项。对话中创建、修改和取消必须审批，表单提交由用户直接确认。
+
+「历史检索授权」按左栏当前会话独立开启。检索只返回已完成的用户原话，命中片段会送给已配置的主模型。撤回阻止新的历史检索，旧回执仍保留。删除长期记忆与撤回原对话授权是独立操作。与个人工具同轮的联网、MCP 和委派会被拦截。跨轮隐私仍需依赖本机信任边界和用户对共享内容的选择。
 
 - [五条业务演示](docs/release/DEMO.md) 包含可重复输入、实际 Run、引用、下载校验及失败记录。
 - [真实评测](docs/release/EVALUATION.md) 包含冻结金标、检索/问答对照与限制。

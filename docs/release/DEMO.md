@@ -44,3 +44,7 @@
 ## 确定性回归与人工验收
 
 `test_loop_detection.py` 用受控模型验证同一 Thread 的一次八工具正常任务与随后 15 个 Run。工具结果未知、重复决定、取消和 SSE 缓冲缺口由专项测试覆盖。这些是确定性验证，独立于上面的真实模型和浏览器结果。用户人工验收仍待完成。[最终验收表](RELEASE_CHECKLIST.md)
+
+## P13 个人管理演示
+
+运行 `backend/.venv/bin/python backend/examples/personal_demo.py --env-file .env --root /path/to/new-isolated-dir`。真实模型处理虚构工作坊的审批和历史声明，现有 Embedding/Chroma 建立手册索引，记忆 Worker 提取偏好。联合询问只给建议。更正偏好、改日程、撤回历史及知识库关联后，另开 Thread 重新核对。隔离结果记录真实 H、K 及记忆召回来源。手动验收可用左栏「日程」及「历史检索授权」，命中的真实引用直接定位来源。[P13 进度](../progress/P13.md)

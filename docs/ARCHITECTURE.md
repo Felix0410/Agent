@@ -48,3 +48,7 @@ flowchart TD
 原生模式具备当前完整的本机依赖配置。Compose 采用两个非 root 服务和命名卷，后端经私有项目网络由前端同源代理。系统不承载任意代码、OCR、视觉、多模态、层级 RAG、多租户或分布式计划。部署细节与已知限制见 [部署说明](release/DEPLOYMENT.md)。
 
 参考固定 DeerFlow v2.0.0 的 `runtime/runs/manager.py` 和 `frontend/src/core/tasks/context.tsx`。前者按 Thread 索引权威 Run 数据，后者按实际任务事件合并状态。项目保留自己的 SQLite 和 EventBus。长期记忆参考 DeerFlow 的 memory prompt 与 Hermes 的 memory/skill 工具，审核机制复用本地业务层。[P12 对照合同](tasks/P12-ABCD.md) · [DeerFlow 固定源码](https://github.com/bytedance/deer-flow/tree/7e7f0410797693cf882594555ba414e0361d4c6f) · [Hermes 固定源码](https://github.com/NousResearch/hermes-agent/tree/7bdd2f4eee0684dad9393980e09c8de910ff8ef1)
+
+## 个人管理
+
+`personal/repository.py` 与 `personal/history.py` 复用现有业务库。日程 CAS 和业务回执同一事务，审批账本独立核对并保持未知结果语义。日程工具在 Lead 注册，写入走原生中断与审批。历史权限先于 FTS 排名，已完成用户原话按作用域查询，真实命中保留 H 来源。文档 K 来源仍来自显式知识库授权，相关偏好仍由既有 MemoryService 注入。日程或历史工具产生的同轮消息阻止向外部工具或子代理转发。

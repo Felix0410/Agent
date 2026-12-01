@@ -40,7 +40,10 @@ export default function SchedulePanel({ refreshKey }: { refreshKey: number }) {
     setPage(null);
     setLoading(true);
     listSchedules(range.from, range.to, offset).then((result) => {
-      if (live) setPage(result);
+      if (live) {
+        setPage(result);
+        setStatus(result);
+      }
     }).catch((reason) => { if (live) setError(String(reason)); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
@@ -131,7 +134,7 @@ export default function SchedulePanel({ refreshKey }: { refreshKey: number }) {
           {page?.events.map((event) => (
             <article className="schedule-event" key={event.id}>
               <strong>{event.title}</strong>
-              <p>{localTime(event.start_at, event.timezone)}{event.end_at && ` – ${localTime(event.end_at, event.timezone)}`} · {event.timezone}</p>
+              <p>{localTime(event.start_at, event.timezone)}{event.end_at && ` – ${localTime(event.end_at, event.timezone)}`} · {event.timezone} · 第 {event.revision} 版</p>
               {event.description && <p>{event.description}</p>}
               <div className="button-row">
                 <button disabled={busy} onClick={() => openForm(event)}>修改</button>

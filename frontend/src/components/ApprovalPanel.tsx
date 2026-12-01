@@ -61,9 +61,11 @@ export default function ApprovalPanel({
       {approval?.actions.map((action, i) => {
         const choice = decisions[i];
         const locked = busy || sent || phase === "RESUME_QUEUED";
+        const schedule = ["create_schedule", "update_schedule", "cancel_schedule"].includes(action.name);
         return (
           <fieldset key={action.tool_call_id} disabled={locked}>
             <legend>{action.name}</legend>
+            {schedule && <p>请核对绝对日期、时区、事件 ID 和版本。若需改动，请拒绝后重新提出。</p>}
             <details open>
               <summary>查看完整参数</summary>
               <pre>{JSON.stringify(action.args, null, 2)}</pre>
