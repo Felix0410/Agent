@@ -29,3 +29,9 @@
 - 搜索简化为证据 ID、等级及有界 URL、标题、摘要，整体≤6 KiB；列表≤3 KiB。取文支持可选 160 字符 focus，返回有界连续原文、字符偏移和命中/截断/本地复用标识。保留历史 HTTP 摘录和原存储。
 - 同 Run 同证据首提取串行；再次读取核对活动身份，直接复用已提交正文、哈希和时间。等待期间取消、跨 Thread 和未知外部调用仍拦截。前端用量分别显示网络尝试与本地复用，现有供应商费用上限及 ToolGuard 不变。
 - 联网工具/仓库/供应商/报告、研究主链、Child 与 ToolGuard 共 45 passed。合成晚段五人阵容可定位原文，两个并行工具只提取一次。前端 56 模块 build，Ruff 通过。提交 `fix(p12-fix-b): focus and reuse extracted web evidence`。
+
+## C · 联网查证停止策略
+
+- Lead 对简单当前事实直接搜索，证据够用即回答；低调用建议不构成门禁。缺口先精读既有正文，确需时再补来源。明确报告与复杂综合仍走原研究 Skill、可用计划与只读委派。
+- Research Child 与 deep-research Skill 同步按证据覆盖停止。未改 RAG 提示、授权、取消、循环保护或 Agent 图。现有前端入口同步复核，56 模块 build。
+- Lead、Research Demo、上下文研究、子任务、循环检测与 HITL 共 43 passed，Ruff 通过。提交 `fix(p12-fix-c): stop research when evidence is sufficient`。
