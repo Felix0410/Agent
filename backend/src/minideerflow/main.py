@@ -18,6 +18,7 @@ from minideerflow.api.knowledge_bases import router as knowledge_bases_router
 from minideerflow.api.memory import router as memory_router
 from minideerflow.api.memory import run_router as run_memory_router
 from minideerflow.api.personal import router as personal_router
+from minideerflow.api.personal import run_router as run_history_router
 from minideerflow.api.research import router as research_router
 from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
@@ -38,6 +39,7 @@ from minideerflow.memory.learning_repository import LearningRepository
 from minideerflow.memory.repository import MemoryRepository
 from minideerflow.memory.service import MemoryService
 from minideerflow.memory.worker import MemoryWorker
+from minideerflow.personal.history import HistoryIndex
 from minideerflow.personal.repository import ScheduleRepository
 from minideerflow.personal.service import PersonalService
 from minideerflow.research.provider import TavilyProvider
@@ -53,6 +55,7 @@ from minideerflow.runtime.runner import RunService
 from minideerflow.runtime.task_registry import TaskRegistry
 from minideerflow.skills.learned import LearnedSkillStore
 from minideerflow.skills.loader import SkillCatalog
+from minideerflow.tools.history_tools import register_history_tool
 from minideerflow.tools.knowledge_tools import register_knowledge_tools
 from minideerflow.tools.mcp_adapter import register_mcp_tools
 from minideerflow.tools.personal_tools import register_schedule_tools
@@ -153,7 +156,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # 11. 初始化技能工具注册器
         register_skill_tools(tool_registry)
         app.state.personal = PersonalService(ScheduleRepository(database), settings)
+        history = HistoryIndex(database, app.state.personal)
+        await history.initialize()
+        app.state.personal.history = history
+        if settings.personal_history_enabled:
+            repository.history_index = history
         register_schedule_tools(tool_registry, settings.personal_enabled)
+        register_history_tool(tool_registry, settings.personal_history_enabled)
         tool_registry.freeze()
         app.state.skill_service = SkillCatalog(tool_registry)
         app.state.tool_registry = tool_registry
@@ -261,6 +270,7 @@ def create_app() -> FastAPI:
     app.include_router(capabilities_router)
     app.include_router(research_router)
     app.include_router(personal_router)
+    app.include_router(run_history_router)
     app.include_router(knowledge_router)
     app.include_router(knowledge_bases_router)
     app.include_router(memory_router)

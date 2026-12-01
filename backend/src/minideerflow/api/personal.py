@@ -9,8 +9,10 @@ from fastapi.routing import APIRoute
 from minideerflow.personal.models import (
     CancelSchedule,
     CreateSchedule,
+    HistoryPermission,
     PatchSchedule,
     PersonalError,
+    Revision,
 )
 
 
@@ -38,6 +40,7 @@ class PersonalRoute(APIRoute):
 
 
 router = APIRouter(prefix="/api/personal", route_class=PersonalRoute)
+run_router = APIRouter(prefix="/api/runs", route_class=PersonalRoute)
 
 
 @router.get("/status")
@@ -69,3 +72,29 @@ async def update_schedule(event_id: str, body: PatchSchedule, request: Request):
 @router.post("/schedules/{event_id}/cancel")
 async def cancel_schedule(event_id: str, body: CancelSchedule, request: Request):
     return await request.app.state.personal.write("cancel", body, event_id=event_id)
+
+
+@router.get("/history/threads/{thread_id}")
+async def history_permission(thread_id: str, request: Request):
+    return await request.app.state.personal.history.permission(thread_id)
+
+
+@router.patch("/history/threads/{thread_id}")
+async def set_history_permission(thread_id: str, body: HistoryPermission, request: Request):
+    return await request.app.state.personal.history.set_permission(
+        thread_id,
+        body.expected_revision,
+        body.enabled,
+    )
+
+
+@router.post("/history/threads/{thread_id}/rebuild")
+async def rebuild_history(thread_id: str, body: Revision, request: Request):
+    return await request.app.state.personal.history.set_permission(
+        thread_id, body.expected_revision
+    )
+
+
+@run_router.get("/{run_id}/history-evidence")
+async def history_evidence(run_id: str, request: Request):
+    return await request.app.state.personal.history.evidence(run_id)

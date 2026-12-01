@@ -29,6 +29,11 @@ export function hasKnowledgeAnswer(run: RunDto): boolean {
   );
 }
 
+/** 历史来源只在存在实际调用或引用时加载。 */
+export function hasHistoryAnswer(run: RunDto): boolean {
+  return Boolean(run.answer && (run.answer.includes("[H:") || run.tool_calls.some((tool) => tool.name === "search_history")));
+}
+
 export function isTimelineEvent(event: RunEvent): boolean {
   return Object.hasOwn(labels, event.type);
 }
@@ -112,7 +117,10 @@ export default function RunTimeline({
             ) : (
               <KnowledgeEvidencePanel runId={run.id} answer={null} />
             )}
-            <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={revision} />
+              {hasHistoryAnswer(run) && (
+              <p><a href={`#history-sources-${run.id}`}>查看本轮历史来源</a></p>
+            )}
+          <ResearchPanel threadId={run.thread_id} runId={run.id} status={run.status} revision={revision} />
             <section aria-label="本次产物">
               <h4>本次产物</h4>
               {error && <p role="alert">{error}</p>}

@@ -104,3 +104,8 @@ def date_window(first, last, local_zone, today, *, max_days=31):
         raise PersonalError(
             "PERSONAL_INVALID_DATE_RANGE", f"请使用 YYYY-MM-DD 和最多 {max_days} 天的范围。"
         ) from None
+
+
+class HistoryPermission(StrictInput):
+    enabled: bool
+    expected_revision: int = Field(ge=0)

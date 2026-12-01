@@ -69,3 +69,33 @@ export function cancelSchedule(event: ScheduleEvent, key: string) {
     idempotency_key: key,
   });
 }
+
+export type HistoryPermission = {
+  enabled: boolean;
+  revision: number;
+  index_state: "ready" | "degraded" | "disabled";
+};
+export type HistoryReference = {
+  id: string;
+  source_run_id: string;
+  source_thread_id: string;
+  source_title: string;
+  quote: string;
+  role: "user";
+  source_time: string;
+  start_offset: number;
+  end_offset: number;
+  permission_revision: number;
+  truncated: boolean;
+  cited: boolean;
+};
+export type HistoryReferences = { evidence: HistoryReference[]; invalid_reference_count: number };
+
+const historyPath = (threadId: string) => `/api/personal/history/threads/${encodeURIComponent(threadId)}`;
+export const historyPermission = (threadId: string) => request<HistoryPermission>(historyPath(threadId));
+export const setHistoryPermission = (threadId: string, previous: HistoryPermission, enabled: boolean) =>
+  personalPatch<HistoryPermission>(historyPath(threadId), { enabled, expected_revision: previous.revision });
+export const rebuildHistory = (threadId: string, previous: HistoryPermission) =>
+  request<HistoryPermission>(historyPath(threadId) + "/rebuild", { expected_revision: previous.revision });
+export const historyEvidence = (runId: string) =>
+  request<HistoryReferences>(`/api/runs/${encodeURIComponent(runId)}/history-evidence`);

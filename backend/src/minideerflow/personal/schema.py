@@ -15,3 +15,18 @@ CREATE TABLE IF NOT EXISTS personal_mutations (
  receipt_json TEXT NOT NULL, PRIMARY KEY(actor,action_key)
 );
 """
+
+HISTORY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS personal_history_permissions (
+ thread_id TEXT PRIMARY KEY REFERENCES threads(id), enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+ revision INTEGER NOT NULL CHECK(revision>=1), updated_at TEXT NOT NULL,
+ dirty INTEGER NOT NULL DEFAULT 1 CHECK(dirty IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS run_history_evidence (
+ id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id),
+ source_run_id TEXT NOT NULL REFERENCES runs(id), source_thread_id TEXT NOT NULL REFERENCES threads(id),
+ source_title TEXT NOT NULL, quote TEXT NOT NULL, start_offset INTEGER NOT NULL, end_offset INTEGER NOT NULL,
+ source_time TEXT NOT NULL, permission_revision INTEGER NOT NULL, truncated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_personal_history_evidence ON run_history_evidence(run_id,id);
+"""

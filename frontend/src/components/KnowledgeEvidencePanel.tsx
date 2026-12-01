@@ -1,18 +1,27 @@
 import { useEffect, useState } from "react";
 import { listKnowledgeEvidence } from "../api/knowledge";
 import type { KnowledgeReferences } from "../api/knowledge";
+import { historyEvidence, type HistoryReferences } from "../api/personal";
+import HistoryEvidencePanel, { historyTarget } from "./HistoryEvidencePanel";
 
 export default function KnowledgeEvidencePanel({
   runId,
   answer,
+  showDocuments = true,
+  showHistory = false,
 }: {
   runId: string;
   answer: string | null;
+  showDocuments?: boolean;
+  showHistory?: boolean;
 }) {
   const [references, setReferences] = useState<KnowledgeReferences | null>(null);
   const [error, setError] = useState("");
+  const [history, setHistory] = useState<HistoryReferences | null>(null);
+  const [historyError, setHistoryError] = useState("");
 
   useEffect(() => {
+    if (!showDocuments) return;
     let active = true;
     listKnowledgeEvidence(runId)
       .then((result) => {
@@ -24,11 +33,23 @@ export default function KnowledgeEvidencePanel({
     return () => {
       active = false;
     };
-  }, [runId]);
+  }, [runId, showDocuments]);
+
+  useEffect(() => {
+    if (!showHistory) return;
+    let active = true;
+    historyEvidence(runId).then((result) => {
+      if (active) setHistory(result);
+    }).catch((reason) => {
+      if (active) setHistoryError(String(reason));
+    });
+    return () => { active = false; };
+  }, [runId, showHistory]);
 
   // 持久化回答中的标记需经同 Run 的证据 API 核验后才能跳转。
   const evidence = references?.evidence ?? [];
   const cited = new Set(evidence.filter((item) => item.cited).map((item) => item.id));
+  const past = new Set(history?.evidence.filter((item) => item.cited).map((item) => item.id));
   const invalidCount = references?.invalid_reference_count ?? 0;
   function target(id: string) {
     return `source-${runId}-${id}`;
@@ -38,16 +59,18 @@ export default function KnowledgeEvidencePanel({
     <>
       {answer && (
         <output className="document-answer">
-          {answer.split(/(\[K:[^\]\r\n]*\])/g).map((part, index) => {
-            const id = part.startsWith("[K:") ? part.slice(3, -1) : "";
-            if (!cited.has(id)) return part;
+          {answer.split(/(\[[KH]:[^\]\r\n]*\])/g).map((part, index) => {
+            const isHistory = part.startsWith("[H:");
+            const id = part.slice(3, -1);
+            if (isHistory ? !past.has(id) : !part.startsWith("[K:") || !cited.has(id)) return part;
+            const anchor = isHistory ? historyTarget(runId, id) : target(id);
             return (
               <a
                 className="citation-link"
                 key={index}
-                href={`#${target(id)}`}
+                href={`#${anchor}`}
                 onClick={() => {
-                  const source = document.getElementById(target(id));
+                  const source = document.getElementById(anchor);
                   if (source instanceof HTMLDetailsElement) source.open = true;
                 }}
               >
@@ -59,7 +82,7 @@ export default function KnowledgeEvidencePanel({
       )}
       {error && <p role="alert">文档来源加载失败：{error}</p>}
       {invalidCount > 0 && <p role="alert">{invalidCount} 个引用没有本轮登记来源。</p>}
-      {(answer || evidence.length > 0) && (
+      {showDocuments && (answer || evidence.length > 0) && (
         <section id={`document-sources-${runId}`} className="document-sources" aria-label="文档来源">
           <h3>文档来源</h3>
           <p>
@@ -93,6 +116,7 @@ export default function KnowledgeEvidencePanel({
           })}
         </section>
       )}
+      {showHistory && <HistoryEvidencePanel runId={runId} references={history} error={historyError} />}
     </>
   );
 }

@@ -376,6 +376,13 @@ class RunService:
             "For personal schedules use list_schedules. Propose changes only on clear requests with "
             "unambiguous times and obtain the exact event ID and revision before updates or cancellations. "
             "An approved action must return its actual receipt before claiming it was saved."
+            + (
+                " For a question about what the user previously mentioned, use authorized search_history "
+                "and cite only actual [H:UUID] hits. A past statement is not an assertion of current facts. "
+                "Do not send personal history or schedules to web or MCP tools."
+                if self.settings.personal_history_enabled
+                else ""
+            )
         )
 
     def _approval_fingerprint(self, model, agent):

@@ -2,7 +2,7 @@ import { useState } from "react";
 import ApprovalPanel from "./ApprovalPanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
 import RunFeedbackPanel from "./RunFeedbackPanel";
-import RunTimeline, { hasKnowledgeAnswer } from "./RunTimeline";
+import RunTimeline, { hasHistoryAnswer, hasKnowledgeAnswer } from "./RunTimeline";
 import { isTerminal, type RunDto, type RunEvent } from "../api/runtime";
 
 const names = {
@@ -68,8 +68,8 @@ export default function RunStatus({
         )}
         {run.answer && (
           <section aria-label="最终答复">
-            {hasKnowledgeAnswer(run)
-              ? <KnowledgeEvidencePanel runId={run.id} answer={run.answer} />
+            {hasKnowledgeAnswer(run) || hasHistoryAnswer(run)
+              ? <KnowledgeEvidencePanel runId={run.id} answer={run.answer} showDocuments={hasKnowledgeAnswer(run)} showHistory={hasHistoryAnswer(run)} />
               : <output className="run-answer">{run.answer}</output>}
             <button className="quiet-button copy-answer" onClick={() => void copy(run.answer!)}>复制答复</button>
             {copied && <small role="status">{copied}</small>}

@@ -54,6 +54,7 @@ class RuntimeRepository:
     # 初始化数据库连接
     def __init__(self, database: RuntimeDatabase) -> None:
         self.database = database
+        self.history_index = None
 
     async def create_thread(self, title: str = "新会话") -> ThreadDto:
         """创建一个新会话"""
@@ -268,6 +269,8 @@ class RuntimeRepository:
                     current.thread_id,
                 ),
             )
+            if target == RunStatus.SUCCEEDED and self.history_index is not None:
+                await self.history_index.observe_success(conn, current)
             # 5. 返回更新后的 Run 状态
             result = await _run(conn, run_id)
         return result

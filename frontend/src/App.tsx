@@ -4,12 +4,14 @@ import CapabilityPanel from "./components/CapabilityPanel";
 import ChatPanel from "./components/ChatPanel";
 import DebugPanel from "./components/DebugPanel";
 import FilesPanel from "./components/FilesPanel";
+import HistoryPermissionPanel from "./components/HistoryPermissionPanel";
 import SchedulePanel from "./components/SchedulePanel";
 import MemoryPanel from "./components/MemoryPanel";
 import ThreadList from "./components/ThreadList";
 
 const panelTitles = {
   schedule: "日程",
+  history: "历史检索授权",
   files: "工作区",
   memory: "记忆与学习",
   tools: "工具与 Skills",
@@ -151,7 +153,7 @@ export default function App() {
         />
 
         <nav className="management-nav" aria-label="管理">
-          {(["schedule", "memory", "tools", "debug"] as const).map((item) => (
+          {(["schedule", "history", "memory", "tools", "debug"] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -161,7 +163,7 @@ export default function App() {
               aria-expanded={panel === item}
               onClick={(event) => togglePanel(item, event.currentTarget)}
             >
-              <span aria-hidden="true" className="nav-mark">{{ schedule: "历", memory: "忆", tools: "具", debug: "调" }[item]}</span>
+              <span aria-hidden="true" className="nav-mark">{{ schedule: "历", history: "史", memory: "忆", tools: "具", debug: "调" }[item]}</span>
               <span className="nav-text">{panelTitles[item]}</span>
             </button>
           ))}
@@ -232,6 +234,7 @@ export default function App() {
               <FilesPanel key={selectedThread.id} threadId={selectedThread.id} refreshKey={fileEpoch} />
             ) : <p>请先新建或选择会话。</p>}
           </div>
+          <div hidden={panel !== "history"}><HistoryPermissionPanel key={selectedThread?.id ?? "none"} thread={selectedThread} /></div>
           <div hidden={panel !== "schedule"}><SchedulePanel refreshKey={fileEpoch} /></div>
           <div hidden={panel !== "memory"}><MemoryPanel /></div>
           <div hidden={panel !== "tools"}><CapabilityPanel /></div>
