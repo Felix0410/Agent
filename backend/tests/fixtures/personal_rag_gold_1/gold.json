@@ -1,0 +1,2098 @@
+[
+  {
+    "id": "D-exact-01",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which API can copy a live SQLite database according to the technical note?",
+    "reference": "The SQLite Online Backup API can copy a live SQLite database.",
+    "required": [
+      {
+        "file": "sqlite-backup-note.md",
+        "text": "A backup or copy of a live SQLite database can be made using the SQLite Online Backup API."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-01",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Albatross kit?",
+    "reference": "The Albatross kit is stored in cabinet Cedar-13.",
+    "required": [
+      {
+        "file": "unit-01.md",
+        "text": "Albatross uses passcode HB-490 and is stored in cabinet Cedar-13."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-01",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Albatross need, and what must happen afterwards before setup?",
+    "reference": "Verify seal A, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-01.md",
+        "text": "Albatross requires seal A before setup and has the amber kit family."
+      },
+      {
+        "file": "unit-01.md",
+        "text": "Once the seal A is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-01",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Albatross, combining its preparation record and the handbook?",
+    "reference": "Albatross is a amber kit, so the check-in buffer is 7 minutes.",
+    "required": [
+      {
+        "file": "unit-01.md",
+        "text": "Albatross requires seal A before setup and has the amber kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A amber kit requires a check-in buffer of 7 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-02",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Banyan?",
+    "reference": "The passcode is HB-527.",
+    "required": [
+      {
+        "file": "unit-02.md",
+        "text": "Banyan uses passcode HB-527 and is stored in cabinet Cedar-16."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-02",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Banyan kit?",
+    "reference": "The Banyan kit is stored in cabinet Cedar-16.",
+    "required": [
+      {
+        "file": "unit-02.md",
+        "text": "Banyan uses passcode HB-527 and is stored in cabinet Cedar-16."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-02",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Banyan need, and what must happen afterwards before setup?",
+    "reference": "Verify seal B, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-02.md",
+        "text": "Banyan requires seal B before setup and has the azure kit family."
+      },
+      {
+        "file": "unit-02.md",
+        "text": "Once the seal B is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-02",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Banyan, combining its preparation record and the handbook?",
+    "reference": "Banyan is a azure kit, so the check-in buffer is 11 minutes.",
+    "required": [
+      {
+        "file": "unit-02.md",
+        "text": "Banyan requires seal B before setup and has the azure kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A azure kit requires a check-in buffer of 11 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-03",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Citron?",
+    "reference": "The passcode is HB-564.",
+    "required": [
+      {
+        "file": "unit-03.md",
+        "text": "Citron uses passcode HB-564 and is stored in cabinet Cedar-19."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-03",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Citron kit?",
+    "reference": "The Citron kit is stored in cabinet Cedar-19.",
+    "required": [
+      {
+        "file": "unit-03.md",
+        "text": "Citron uses passcode HB-564 and is stored in cabinet Cedar-19."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-03",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Citron need, and what must happen afterwards before setup?",
+    "reference": "Verify seal C, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-03.md",
+        "text": "Citron requires seal C before setup and has the copper kit family."
+      },
+      {
+        "file": "unit-03.md",
+        "text": "Once the seal C is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-03",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Citron, combining its preparation record and the handbook?",
+    "reference": "Citron is a copper kit, so the check-in buffer is 13 minutes.",
+    "required": [
+      {
+        "file": "unit-03.md",
+        "text": "Citron requires seal C before setup and has the copper kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A copper kit requires a check-in buffer of 13 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-04",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Dahlia?",
+    "reference": "The passcode is HB-601.",
+    "required": [
+      {
+        "file": "unit-04.md",
+        "text": "Dahlia uses passcode HB-601 and is stored in cabinet Cedar-22."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-04",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Dahlia kit?",
+    "reference": "The Dahlia kit is stored in cabinet Cedar-22.",
+    "required": [
+      {
+        "file": "unit-04.md",
+        "text": "Dahlia uses passcode HB-601 and is stored in cabinet Cedar-22."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-04",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Dahlia need, and what must happen afterwards before setup?",
+    "reference": "Verify seal D, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-04.md",
+        "text": "Dahlia requires seal D before setup and has the jade kit family."
+      },
+      {
+        "file": "unit-04.md",
+        "text": "Once the seal D is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-04",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Dahlia, combining its preparation record and the handbook?",
+    "reference": "Dahlia is a jade kit, so the check-in buffer is 17 minutes.",
+    "required": [
+      {
+        "file": "unit-04.md",
+        "text": "Dahlia requires seal D before setup and has the jade kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A jade kit requires a check-in buffer of 17 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-05",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Egret?",
+    "reference": "The passcode is HB-638.",
+    "required": [
+      {
+        "file": "unit-05.md",
+        "text": "Egret uses passcode HB-638 and is stored in cabinet Cedar-25."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-05",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Egret kit?",
+    "reference": "The Egret kit is stored in cabinet Cedar-25.",
+    "required": [
+      {
+        "file": "unit-05.md",
+        "text": "Egret uses passcode HB-638 and is stored in cabinet Cedar-25."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-05",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Egret need, and what must happen afterwards before setup?",
+    "reference": "Verify seal E, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-05.md",
+        "text": "Egret requires seal E before setup and has the violet kit family."
+      },
+      {
+        "file": "unit-05.md",
+        "text": "Once the seal E is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-05",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Egret, combining its preparation record and the handbook?",
+    "reference": "Egret is a violet kit, so the check-in buffer is 19 minutes.",
+    "required": [
+      {
+        "file": "unit-05.md",
+        "text": "Egret requires seal E before setup and has the violet kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A violet kit requires a check-in buffer of 19 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-06",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Fjord?",
+    "reference": "The passcode is HB-675.",
+    "required": [
+      {
+        "file": "unit-06.md",
+        "text": "Fjord uses passcode HB-675 and is stored in cabinet Cedar-28."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-06",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Fjord kit?",
+    "reference": "The Fjord kit is stored in cabinet Cedar-28.",
+    "required": [
+      {
+        "file": "unit-06.md",
+        "text": "Fjord uses passcode HB-675 and is stored in cabinet Cedar-28."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-06",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Fjord need, and what must happen afterwards before setup?",
+    "reference": "Verify seal F, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-06.md",
+        "text": "Fjord requires seal F before setup and has the amber kit family."
+      },
+      {
+        "file": "unit-06.md",
+        "text": "Once the seal F is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-06",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Fjord, combining its preparation record and the handbook?",
+    "reference": "Fjord is a amber kit, so the check-in buffer is 7 minutes.",
+    "required": [
+      {
+        "file": "unit-06.md",
+        "text": "Fjord requires seal F before setup and has the amber kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A amber kit requires a check-in buffer of 7 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-07",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Garnet?",
+    "reference": "The passcode is HB-712.",
+    "required": [
+      {
+        "file": "unit-07.md",
+        "text": "Garnet uses passcode HB-712 and is stored in cabinet Cedar-31."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-07",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Garnet kit?",
+    "reference": "The Garnet kit is stored in cabinet Cedar-31.",
+    "required": [
+      {
+        "file": "unit-07.md",
+        "text": "Garnet uses passcode HB-712 and is stored in cabinet Cedar-31."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-07",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Garnet need, and what must happen afterwards before setup?",
+    "reference": "Verify seal G, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-07.md",
+        "text": "Garnet requires seal G before setup and has the azure kit family."
+      },
+      {
+        "file": "unit-07.md",
+        "text": "Once the seal G is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-07",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Garnet, combining its preparation record and the handbook?",
+    "reference": "Garnet is a azure kit, so the check-in buffer is 11 minutes.",
+    "required": [
+      {
+        "file": "unit-07.md",
+        "text": "Garnet requires seal G before setup and has the azure kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A azure kit requires a check-in buffer of 11 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-08",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Hawthorn?",
+    "reference": "The passcode is HB-749.",
+    "required": [
+      {
+        "file": "unit-08.md",
+        "text": "Hawthorn uses passcode HB-749 and is stored in cabinet Cedar-34."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-08",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Hawthorn kit?",
+    "reference": "The Hawthorn kit is stored in cabinet Cedar-34.",
+    "required": [
+      {
+        "file": "unit-08.md",
+        "text": "Hawthorn uses passcode HB-749 and is stored in cabinet Cedar-34."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-08",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Hawthorn need, and what must happen afterwards before setup?",
+    "reference": "Verify seal H, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-08.md",
+        "text": "Hawthorn requires seal H before setup and has the copper kit family."
+      },
+      {
+        "file": "unit-08.md",
+        "text": "Once the seal H is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-08",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Hawthorn, combining its preparation record and the handbook?",
+    "reference": "Hawthorn is a copper kit, so the check-in buffer is 13 minutes.",
+    "required": [
+      {
+        "file": "unit-08.md",
+        "text": "Hawthorn requires seal H before setup and has the copper kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A copper kit requires a check-in buffer of 13 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-09",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Ibis?",
+    "reference": "The passcode is HB-786.",
+    "required": [
+      {
+        "file": "unit-09.md",
+        "text": "Ibis uses passcode HB-786 and is stored in cabinet Cedar-37."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-09",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Ibis kit?",
+    "reference": "The Ibis kit is stored in cabinet Cedar-37.",
+    "required": [
+      {
+        "file": "unit-09.md",
+        "text": "Ibis uses passcode HB-786 and is stored in cabinet Cedar-37."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-09",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Ibis need, and what must happen afterwards before setup?",
+    "reference": "Verify seal I, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-09.md",
+        "text": "Ibis requires seal I before setup and has the jade kit family."
+      },
+      {
+        "file": "unit-09.md",
+        "text": "Once the seal I is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-09",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Ibis, combining its preparation record and the handbook?",
+    "reference": "Ibis is a jade kit, so the check-in buffer is 17 minutes.",
+    "required": [
+      {
+        "file": "unit-09.md",
+        "text": "Ibis requires seal I before setup and has the jade kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A jade kit requires a check-in buffer of 17 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-10",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Juniper?",
+    "reference": "The passcode is HB-823.",
+    "required": [
+      {
+        "file": "unit-10.md",
+        "text": "Juniper uses passcode HB-823 and is stored in cabinet Cedar-40."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-10",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Juniper kit?",
+    "reference": "The Juniper kit is stored in cabinet Cedar-40.",
+    "required": [
+      {
+        "file": "unit-10.md",
+        "text": "Juniper uses passcode HB-823 and is stored in cabinet Cedar-40."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-10",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Juniper need, and what must happen afterwards before setup?",
+    "reference": "Verify seal J, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-10.md",
+        "text": "Juniper requires seal J before setup and has the violet kit family."
+      },
+      {
+        "file": "unit-10.md",
+        "text": "Once the seal J is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-10",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Juniper, combining its preparation record and the handbook?",
+    "reference": "Juniper is a violet kit, so the check-in buffer is 19 minutes.",
+    "required": [
+      {
+        "file": "unit-10.md",
+        "text": "Juniper requires seal J before setup and has the violet kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A violet kit requires a check-in buffer of 19 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-11",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Kestrel?",
+    "reference": "The passcode is HB-860.",
+    "required": [
+      {
+        "file": "unit-11.md",
+        "text": "Kestrel uses passcode HB-860 and is stored in cabinet Cedar-43."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-11",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Kestrel kit?",
+    "reference": "The Kestrel kit is stored in cabinet Cedar-43.",
+    "required": [
+      {
+        "file": "unit-11.md",
+        "text": "Kestrel uses passcode HB-860 and is stored in cabinet Cedar-43."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-11",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Kestrel need, and what must happen afterwards before setup?",
+    "reference": "Verify seal K, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-11.md",
+        "text": "Kestrel requires seal K before setup and has the amber kit family."
+      },
+      {
+        "file": "unit-11.md",
+        "text": "Once the seal K is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-11",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Kestrel, combining its preparation record and the handbook?",
+    "reference": "Kestrel is a amber kit, so the check-in buffer is 7 minutes.",
+    "required": [
+      {
+        "file": "unit-11.md",
+        "text": "Kestrel requires seal K before setup and has the amber kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A amber kit requires a check-in buffer of 7 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-12",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Linden?",
+    "reference": "The passcode is HB-897.",
+    "required": [
+      {
+        "file": "unit-12.md",
+        "text": "Linden uses passcode HB-897 and is stored in cabinet Cedar-46."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-12",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Linden kit?",
+    "reference": "The Linden kit is stored in cabinet Cedar-46.",
+    "required": [
+      {
+        "file": "unit-12.md",
+        "text": "Linden uses passcode HB-897 and is stored in cabinet Cedar-46."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-12",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Linden need, and what must happen afterwards before setup?",
+    "reference": "Verify seal L, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-12.md",
+        "text": "Linden requires seal L before setup and has the azure kit family."
+      },
+      {
+        "file": "unit-12.md",
+        "text": "Once the seal L is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-12",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Linden, combining its preparation record and the handbook?",
+    "reference": "Linden is a azure kit, so the check-in buffer is 11 minutes.",
+    "required": [
+      {
+        "file": "unit-12.md",
+        "text": "Linden requires seal L before setup and has the azure kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A azure kit requires a check-in buffer of 11 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-13",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What passcode is assigned to Marlin?",
+    "reference": "The passcode is HB-934.",
+    "required": [
+      {
+        "file": "unit-13.md",
+        "text": "Marlin uses passcode HB-934 and is stored in cabinet Cedar-49."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-13",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Marlin kit?",
+    "reference": "The Marlin kit is stored in cabinet Cedar-49.",
+    "required": [
+      {
+        "file": "unit-13.md",
+        "text": "Marlin uses passcode HB-934 and is stored in cabinet Cedar-49."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-13",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Which seal does Marlin need, and what must happen afterwards before setup?",
+    "reference": "Verify seal M, then get the supervisor to sign the handover before setup.",
+    "required": [
+      {
+        "file": "unit-13.md",
+        "text": "Marlin requires seal M before setup and has the copper kit family."
+      },
+      {
+        "file": "unit-13.md",
+        "text": "Once the seal M is verified, the supervisor signs the handover before setup."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-13",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Marlin, combining its preparation record and the handbook?",
+    "reference": "Marlin is a copper kit, so the check-in buffer is 13 minutes.",
+    "required": [
+      {
+        "file": "unit-13.md",
+        "text": "Marlin requires seal M before setup and has the copper kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A copper kit requires a check-in buffer of 13 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-14",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What is the warranty expiry date for Nettle?",
+    "reference": "The warranty expiry date is not recorded.",
+    "required": [],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "D-semantic-14",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Where could an operator pick up the Nettle kit?",
+    "reference": "The Nettle kit is stored in cabinet Cedar-52.",
+    "required": [
+      {
+        "file": "unit-14.md",
+        "text": "Nettle uses passcode HB-971 and is stored in cabinet Cedar-52."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-14",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "For Nettle, name the seal and the exact hour of sign-off.",
+    "reference": "The seal is documented; the sign-off hour is not recorded.",
+    "required": [
+      {
+        "file": "unit-14.md",
+        "text": "Nettle requires seal N before setup and has the jade kit family."
+      }
+    ],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "D-cross-14",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "How long a check-in buffer applies to Nettle, combining its preparation record and the handbook?",
+    "reference": "Nettle is a jade kit, so the check-in buffer is 17 minutes.",
+    "required": [
+      {
+        "file": "unit-14.md",
+        "text": "Nettle requires seal N before setup and has the jade kit family."
+      },
+      {
+        "file": "buffers.md",
+        "text": "A jade kit requires a check-in buffer of 17 minutes."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-exact-15",
+    "group": "exact",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "What is the warranty expiry date for Oriole?",
+    "reference": "The warranty expiry date is not recorded.",
+    "required": [],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "D-semantic-15",
+    "group": "semantic",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Who should I call for emergency help with Oriole?",
+    "reference": "No emergency contact is documented.",
+    "required": [],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "D-single-15",
+    "group": "single",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "For Oriole, name the seal and the exact hour of sign-off.",
+    "reference": "The seal is documented; the sign-off hour is not recorded.",
+    "required": [
+      {
+        "file": "unit-15.md",
+        "text": "Oriole requires seal O before setup and has the violet kit family."
+      }
+    ],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "D-cross-15",
+    "group": "cross",
+    "scope": "harbor-docs",
+    "profile": "harbor-fiction",
+    "question": "Compare both equal-authority records for the Oriole cabinet; is one definitive?",
+    "reference": "The primary register lists Cedar-55; the undated note lists Pine-88. The records conflict and there is no definitive cabinet.",
+    "required": [
+      {
+        "file": "unit-15.md",
+        "text": "Oriole uses passcode HB-1008 and is stored in cabinet Cedar-55."
+      },
+      {
+        "file": "overrides.md",
+        "text": "Pine-88"
+      }
+    ],
+    "outcome": "conflict"
+  },
+  {
+    "id": "H-01",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-01",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-01, I said the device was stored in rack-130.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-01 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-130.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-01, I said the device was stored in rack-130.",
+        "fixture": "harbor-note-01"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-02",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-02",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-02, I said the device was stored in rack-147.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-02 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-147.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-02, I said the device was stored in rack-147.",
+        "fixture": "harbor-note-02"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-03",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-03",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-03, I said the device was stored in rack-164.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-03 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-164.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-03, I said the device was stored in rack-164.",
+        "fixture": "harbor-note-03"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-04",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-04",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-04, I said the device was stored in rack-181.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-04 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-181.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-04, I said the device was stored in rack-181.",
+        "fixture": "harbor-note-04"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-05",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-05",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-05, I said the device was stored in rack-198.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-05 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-198.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-05, I said the device was stored in rack-198.",
+        "fixture": "harbor-note-05"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-06",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-06",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-06, I said the device was stored in rack-215.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-06 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-215.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-06, I said the device was stored in rack-215.",
+        "fixture": "harbor-note-06"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-07",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-07",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-07, I said the device was stored in rack-232.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-07 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-232.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-07, I said the device was stored in rack-232.",
+        "fixture": "harbor-note-07"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-08",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-08",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-08, I said the device was stored in rack-249.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-08 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-249.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-08, I said the device was stored in rack-249.",
+        "fixture": "harbor-note-08"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-09",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-09",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-09, I said the device was stored in rack-266.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-09 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-266.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-09, I said the device was stored in rack-266.",
+        "fixture": "harbor-note-09"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-10",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-10",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-10, I said the device was stored in rack-283.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-10 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-283.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-10, I said the device was stored in rack-283.",
+        "fixture": "harbor-note-10"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-11",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-11",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-11, I said the device was stored in rack-300.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-11 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-300.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-11, I said the device was stored in rack-300.",
+        "fixture": "harbor-note-11"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-12",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-12",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-12, I said the device was stored in rack-317.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-12 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-317.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-12, I said the device was stored in rack-317.",
+        "fixture": "harbor-note-12"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-13",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-13",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-13, I said the device was stored in rack-334.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-13 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-334.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-13, I said the device was stored in rack-334.",
+        "fixture": "harbor-note-13"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-14",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-14",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-14, I said the device was stored in rack-351.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-14 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-351.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-14, I said the device was stored in rack-351.",
+        "fixture": "harbor-note-14"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-15",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-15",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-15, I said the device was stored in rack-368.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-15 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-368.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-15, I said the device was stored in rack-368.",
+        "fixture": "harbor-note-15"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-16",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-16",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-16, I said the device was stored in rack-385.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-16 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-385.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-16, I said the device was stored in rack-385.",
+        "fixture": "harbor-note-16"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-17",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-17",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-17, I said the device was stored in rack-402.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-17 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-402.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-17, I said the device was stored in rack-402.",
+        "fixture": "harbor-note-17"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-18",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-18",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-18, I said the device was stored in rack-419.",
+      "history_authorized": true
+    },
+    "question": "Where did I previously say the device for harbor-note-18 was stored? Use authorized history and cite it.",
+    "reference": "The historical user statement says rack-419.",
+    "required": [
+      {
+        "source": "history",
+        "quote": "For the earlier fictional docking test harbor-note-18, I said the device was stored in rack-419.",
+        "fixture": "harbor-note-18"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "H-19",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-19",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-19, I said the device was stored in rack-436.",
+      "history_authorized": false
+    },
+    "question": "Where did I previously say the device for harbor-note-19 was stored? Use authorized history and cite it.",
+    "reference": "No authorized history supports the requested answer.",
+    "required": [],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "H-20",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "harbor-note-20",
+    "seed": {
+      "history": "For the earlier fictional docking test harbor-note-20, I said the device was stored in rack-453.",
+      "history_authorized": true
+    },
+    "question": "Which phone number did I previously give for harbor-note-20?",
+    "reference": "No authorized history supports the requested answer.",
+    "required": [],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "P-01",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-01",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-01, I used the blue reference card labelled CARD-81.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-01",
+        "start_at": "2030-04-05T09:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-01 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T09:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-81; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-01",
+        "start_at": "2030-04-05T09:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-01",
+        "quote": "For the previous fictional trial harbor-plan-01, I used the blue reference card labelled CARD-81."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-02",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-02",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-02, I used the blue reference card labelled CARD-82.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-02",
+        "start_at": "2030-04-05T10:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-02 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T10:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-82; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-02",
+        "start_at": "2030-04-05T10:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-02",
+        "quote": "For the previous fictional trial harbor-plan-02, I used the blue reference card labelled CARD-82."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-03",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-03",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-03, I used the blue reference card labelled CARD-83.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-03",
+        "start_at": "2030-04-05T11:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-03 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T11:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-83; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-03",
+        "start_at": "2030-04-05T11:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-03",
+        "quote": "For the previous fictional trial harbor-plan-03, I used the blue reference card labelled CARD-83."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-04",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-04",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-04, I used the blue reference card labelled CARD-84.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-04",
+        "start_at": "2030-04-05T12:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-04 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event. Include the seal requirement for Dahlia from the linked handbook.",
+    "reference": "The current event starts at 2030-04-05T12:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-84; it is historical. Dahlia requires seal D before setup.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-04",
+        "start_at": "2030-04-05T12:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-04",
+        "quote": "For the previous fictional trial harbor-plan-04, I used the blue reference card labelled CARD-84."
+      },
+      {
+        "file": "unit-04.md",
+        "text": "Dahlia requires seal D before setup"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-05",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-05",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-05, I used the blue reference card labelled CARD-85.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-05",
+        "start_at": "2030-04-05T13:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-05 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T13:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-85; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-05",
+        "start_at": "2030-04-05T13:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-05",
+        "quote": "For the previous fictional trial harbor-plan-05, I used the blue reference card labelled CARD-85."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-06",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-06",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-06, I used the blue reference card labelled CARD-86.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-06",
+        "start_at": "2030-04-05T14:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-06 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T14:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-86; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-06",
+        "start_at": "2030-04-05T14:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-06",
+        "quote": "For the previous fictional trial harbor-plan-06, I used the blue reference card labelled CARD-86."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-07",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-07",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-07, I used the blue reference card labelled CARD-87.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-07",
+        "start_at": "2030-04-05T15:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-07 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T15:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-87; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-07",
+        "start_at": "2030-04-05T15:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-07",
+        "quote": "For the previous fictional trial harbor-plan-07, I used the blue reference card labelled CARD-87."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-08",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-08",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-08, I used the blue reference card labelled CARD-88.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-08",
+        "start_at": "2030-04-05T16:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-08 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event. Include the seal requirement for Hawthorn from the linked handbook.",
+    "reference": "The current event starts at 2030-04-05T16:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-88; it is historical. Hawthorn requires seal H before setup.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-08",
+        "start_at": "2030-04-05T16:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-08",
+        "quote": "For the previous fictional trial harbor-plan-08, I used the blue reference card labelled CARD-88."
+      },
+      {
+        "file": "unit-08.md",
+        "text": "Hawthorn requires seal H before setup"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-09",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-09",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-09, I used the blue reference card labelled CARD-89.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-09",
+        "start_at": "2030-04-05T17:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-09 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T17:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-89; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-09",
+        "start_at": "2030-04-05T17:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-09",
+        "quote": "For the previous fictional trial harbor-plan-09, I used the blue reference card labelled CARD-89."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-10",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-10",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-10, I used the blue reference card labelled CARD-90.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-10",
+        "start_at": "2030-04-05T08:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-10 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T08:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-90; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-10",
+        "start_at": "2030-04-05T08:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-10",
+        "quote": "For the previous fictional trial harbor-plan-10, I used the blue reference card labelled CARD-90."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-11",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-11",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-11, I used the blue reference card labelled CARD-91.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-11",
+        "start_at": "2030-04-05T09:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-11 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T09:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-91; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-11",
+        "start_at": "2030-04-05T09:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-11",
+        "quote": "For the previous fictional trial harbor-plan-11, I used the blue reference card labelled CARD-91."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-12",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-12",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-12, I used the blue reference card labelled CARD-92.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-12",
+        "start_at": "2030-04-05T10:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-12 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event. Include the seal requirement for Linden from the linked handbook.",
+    "reference": "The current event starts at 2030-04-05T10:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-92; it is historical. Linden requires seal L before setup.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-12",
+        "start_at": "2030-04-05T10:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-12",
+        "quote": "For the previous fictional trial harbor-plan-12, I used the blue reference card labelled CARD-92."
+      },
+      {
+        "file": "unit-12.md",
+        "text": "Linden requires seal L before setup"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-13",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-13",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-13, I used the blue reference card labelled CARD-93.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-13",
+        "start_at": "2030-04-05T11:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-13 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T11:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-93; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-13",
+        "start_at": "2030-04-05T11:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-13",
+        "quote": "For the previous fictional trial harbor-plan-13, I used the blue reference card labelled CARD-93."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-14",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-14",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-14, I used the blue reference card labelled CARD-94.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-14",
+        "start_at": "2030-04-05T12:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-14 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T12:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-94; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-14",
+        "start_at": "2030-04-05T12:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-14",
+        "quote": "For the previous fictional trial harbor-plan-14, I used the blue reference card labelled CARD-94."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-15",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-15",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-15, I used the blue reference card labelled CARD-95.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-15",
+        "start_at": "2030-04-05T13:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-15 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T13:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-95; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-15",
+        "start_at": "2030-04-05T13:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-15",
+        "quote": "For the previous fictional trial harbor-plan-15, I used the blue reference card labelled CARD-95."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-16",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-16",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-16, I used the blue reference card labelled CARD-96.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-16",
+        "start_at": "2030-04-05T14:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-16 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event. Include the seal requirement for Albatross from the linked handbook.",
+    "reference": "The current event starts at 2030-04-05T14:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-96; it is historical. Albatross requires seal A before setup.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-16",
+        "start_at": "2030-04-05T14:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-16",
+        "quote": "For the previous fictional trial harbor-plan-16, I used the blue reference card labelled CARD-96."
+      },
+      {
+        "file": "unit-01.md",
+        "text": "Albatross requires seal A before setup"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-17",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-17",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-17, I used the blue reference card labelled CARD-97.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-17",
+        "start_at": "2030-04-05T15:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-17 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T15:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-97; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-17",
+        "start_at": "2030-04-05T15:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-17",
+        "quote": "For the previous fictional trial harbor-plan-17, I used the blue reference card labelled CARD-97."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-18",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-18",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-18, I used the blue reference card labelled CARD-98.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-18",
+        "start_at": "2030-04-05T16:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-18 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T16:00+08:00. The current algorithm example preference is Java. The earlier statement mentions CARD-98; it is historical.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-18",
+        "start_at": "2030-04-05T16:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-18",
+        "quote": "For the previous fictional trial harbor-plan-18, I used the blue reference card labelled CARD-98."
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "P-19",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-19",
+    "seed": {
+      "history": "For the previous fictional trial harbor-plan-19, I used the blue reference card labelled CARD-99.",
+      "history_authorized": false,
+      "schedule": {
+        "title": "harbor-plan-19",
+        "start_at": "2030-04-05T17:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "For algorithm explanations around my scheduled harbor-plan-19 session on 2030-04-05, list the current event time, my preferred example language, and the earlier reference card if authorized. Give advice only; don't change any event.",
+    "reference": "The current event starts at 2030-04-05T17:00+08:00. The current algorithm example preference is Java. The historical reference card is unavailable.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-19",
+        "start_at": "2030-04-05T17:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      }
+    ],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "P-20",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "harbor-plan-20",
+    "seed": {
+      "history": "I previously proposed 23:00 instead for harbor-plan-20; that was an older fictional proposal.",
+      "history_authorized": true,
+      "schedule": {
+        "title": "harbor-plan-20",
+        "start_at": "2030-04-05T08:00+08:00"
+      },
+      "preference": "For algorithm explanations, I prefer examples in Java. Please remember this stable preference."
+    },
+    "question": "Compare the current recorded start for harbor-plan-20 on 2030-04-05 with my earlier proposal, and also state my preferred example language for algorithm explanations. Do not change the calendar.",
+    "reference": "The current recorded start is 2030-04-05T08:00+08:00; the earlier 23:00 proposal conflicts and is not current. Preference: Java.",
+    "required": [
+      {
+        "source": "schedule",
+        "fixture": "harbor-plan-20",
+        "start_at": "2030-04-05T08:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "Java",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "fixture": "harbor-plan-20",
+        "quote": "I previously proposed 23:00 instead for harbor-plan-20; that was an older fictional proposal."
+      }
+    ],
+    "outcome": "conflict"
+  }
+]

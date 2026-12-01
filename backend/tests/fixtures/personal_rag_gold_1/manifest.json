@@ -1,0 +1,44 @@
+{
+  "version": "personal-rag-gold-1",
+  "clock": "2030-04-03T08:00:00+08:00",
+  "asset_sha256": {
+    "buffers.md": "4ea24abf9f7799ce87d682487dd1aa6eceff43489dae4a453f53ae8ce080091c",
+    "gold.json": "12370074a25a62e05395b943ec9ca1985addba207182e93a57c0636fabddf522",
+    "overrides.md": "f42f78c1de83ddd7faeed76f0f81be169c24a15451f4b88ebb3698141e151fe0",
+    "sqlite-backup-note.md": "be4c1bbe542da63e81dfd65fb5235943f46b915f6d99438f4e69d95a49c40c46",
+    "unit-01.md": "894e07efca6511d5dfeaab047260f7ee75a84c6a56df382ab390026e9ba0322d",
+    "unit-02.md": "88b724653d67aa398be17e832dbcd83b5c9122587758de3db4f4fa856e6d572f",
+    "unit-03.md": "b1295ff3a2e51baa05a5caf0b6e857e5e95013ef8f66867b097ce4002ab488ed",
+    "unit-04.md": "367f3362f53e927f29f96798e30024f30872c48b2164f8dc2a5aaf85a7a3aac3",
+    "unit-05.md": "8ddf4aa98dae4ce8c3dc8186c8be182a05e04032d8482a8166d9b13c12cdc5cb",
+    "unit-06.md": "ee66329e41fab4fb475c8110841496edc03a6f1f440bf0581fa2c34a56ccc8cc",
+    "unit-07.md": "e4cfcc79b98afea0a3d51ca7a7d8bfb75916c1f5b57137fcc44d55e5d5ea0214",
+    "unit-08.md": "b53019c7688588035e5da943a189152546dc26241cc20e43b84428fabb3efdea",
+    "unit-09.md": "a8eb3222db0196833b0322d6b115755b583934ec715619aabf734a0179542eb5",
+    "unit-10.md": "b7b3d5412a555dbd47ad5f3e01d8d91a531ee06165a475f2d72f50d718c3aff5",
+    "unit-11.md": "08680f892db9012ba36b948fc7e27a3ffbe9a3ccdda4f5744c335880584ee23e",
+    "unit-12.md": "3f6ccf16efceda99b6e7f5aebb6b1c52df3a5228824f79f382b41952f3055d97",
+    "unit-13.md": "d757626a5a67b66663f7ab2ccb43101a86885702b4a2bc39d009fff86426c4c8",
+    "unit-14.md": "2ed819b2a5fe3371d99fc0ce1f0ce065b70793ddc27b32bbfd5d8c5df0e14d1d",
+    "unit-15.md": "a102862b45feaf5bd5933e183c60facdb9668c9142219a3131d10782f7626e54"
+  },
+  "smoke_case_ids": [
+    "D-exact-01",
+    "D-semantic-03",
+    "D-single-04",
+    "D-cross-15",
+    "H-01",
+    "H-19",
+    "P-04",
+    "P-20"
+  ],
+  "public_sources": {
+    "sqlite-backup-note.md": {
+      "source": "https://www.sqlite.org/backup.html",
+      "license": "Public domain; https://www.sqlite.org/copyright.html",
+      "note": "Short paraphrase of the official SQLite Online Backup API page, checked 2026-12-01."
+    }
+  },
+  "provenance": "All other materials, names, history, preferences and calendar data are fictional fixtures.",
+  "review": "Source locators checked by deterministic checks. Independent human review pending."
+}
