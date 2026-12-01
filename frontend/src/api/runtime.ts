@@ -212,6 +212,26 @@ export function getSubtasks(runId: string): Promise<TaskRecord[]> {
   return request(`/api/runs/${encodeURIComponent(runId)}/subtasks`);
 }
 
+export type ModelUsageGroup = {
+  calls: number;
+  provider_input_tokens: number | null;
+  provider_output_tokens: number | null;
+  unknown_calls: number;
+  elapsed_ms: number;
+};
+
+type SummaryDiagnostic = {
+  old_message_count: number;
+  new_message_count: number;
+  estimated_before: number;
+  estimated_after: number;
+  elapsed_ms: number;
+  estimate_unit: string;
+  matched_triggers?: string[];
+  provider_reported_total?: number | null;
+  source?: string;
+};
+
 export type RunUsage = {
   recorded?: boolean;
   run_id: string;
@@ -226,6 +246,8 @@ export type RunUsage = {
   estimator_version: string | null;
   estimated_token_unit: string;
   summary_calls: number;
+  model_usage?: Record<string, ModelUsageGroup> | null;
+  research_attempts?: Record<string, Record<string, number>>;
   summary_settings: {
     enabled?: boolean;
     trigger_tokens?: number;
@@ -234,15 +256,12 @@ export type RunUsage = {
     trim_tokens?: number;
     estimate_unit?: string;
     confirmed_model_window?: number | null;
+    summary_model?: string | null;
   };
-  summary_diagnostic: {
-    old_message_count: number;
-    new_message_count: number;
-    estimated_before: number;
-    estimated_after: number;
-    elapsed_ms: number;
-    estimate_unit: string;
-  } | null;
+  summary_diagnostic: SummaryDiagnostic | null;
+  summary_diagnostics?: SummaryDiagnostic[] | null;
+  summary_elapsed_ms?: number | null;
+  summary_diagnostics_truncated?: boolean | null;
   estimate_unit: string;
   context_breakdown: {
     system_bytes: number;

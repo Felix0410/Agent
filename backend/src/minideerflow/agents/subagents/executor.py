@@ -51,7 +51,7 @@ async def execute_child(
             checkpointer=None,
             middleware=[
                 ToolTraceObserver(traces),
-                *summarization_middleware(model, settings, source="child"),
+                *summarization_middleware(model, settings, source="child", task_id=task_id),
                 detector,
                 ModelUsageMiddleware("child"),
                 # Guard 统一计数；旧直接调用接口保留 ToolUsageMiddleware，不叠加。

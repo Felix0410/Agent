@@ -13,7 +13,12 @@ from minideerflow.agents.context import AgentRunContext
 from minideerflow.agents.lead import build_lead_agent
 from minideerflow.agents.middleware import ModelUsageMiddleware
 from minideerflow.agents.state import P04AgentState
-from minideerflow.agents.summarization import ObservedSummarizationMiddleware, SummarizationError
+from minideerflow.agents.summarization import (
+    SummarizationError,
+    summarization_middleware,
+    summary_configuration,
+)
+from minideerflow.config import Settings
 from minideerflow.runtime.budget import RunBudget, RunBudgetTracker
 from minideerflow.runtime.checkpoints import open_checkpointer, thread_config
 from minideerflow.runtime.streaming import stream_agent
@@ -33,14 +38,21 @@ def assert_tool_pairs(messages):
 
 
 def test_unknown_window_defaults_and_disabled_mode():
-    from minideerflow.agents.summarization import summarization_middleware, summary_configuration
-    from minideerflow.config import Settings
-
-    config = summary_configuration(Settings())
+    config = summary_configuration(Settings(_env_file=None))
     assert config["confirmed_model_window"] is None
+    assert (config["trigger_tokens"], config["trigger_messages"]) == (32000, 0)
+    assert (config["keep_messages"], config["trim_tokens"]) == (10, 15564)
     assert config["estimate_unit"] == "langchain_approximate_tokens"
-    known = summary_configuration(Settings(model_context_window_tokens=1000))
-    assert known["trigger_tokens"] < 1000 and known["trim_tokens"] < 1000
+    known = summary_configuration(
+        Settings(
+            _env_file=None, model_context_window_tokens=1000, summarization_trigger_messages=24
+        )
+    )
+    assert (known["trigger_tokens"], known["trim_tokens"], known["trigger_messages"]) == (
+        650,
+        500,
+        24,
+    )
     assert summarization_middleware(None, Settings(summarization_enabled=False)) == []
 
 
@@ -101,6 +113,32 @@ class NativeModel(ScriptedModel):
         return ChatResult(generations=[ChatGeneration(message=reply)])
 
 
+@pytest.mark.parametrize("provider", ["synthetic", "different"])
+def test_reported_only_uses_official_provider_matching(provider):
+    class ProviderModel(NativeModel):
+        def _get_ls_params(self, stop=None, **kwargs):
+            return {"ls_provider": "synthetic"}
+
+    model = ProviderModel(responses=[AIMessage(content="unused")])
+    settings = Settings(
+        _env_file=None, summarization_trigger_tokens=1000, summarization_trigger_messages=0
+    )
+    middleware = summarization_middleware(model, settings)[0]
+    history = [
+        HumanMessage(content="short"),
+        AIMessage(
+            content="short",
+            response_metadata={"model_provider": provider},
+            usage_metadata={"input_tokens": 10, "output_tokens": 10, "total_tokens": 1500},
+        ),
+    ]
+    expected = provider == "synthetic"
+    assert middleware._should_summarize(history, 50) == expected
+    assert middleware._observed_triggers(history, 50) == (
+        (["PROVIDER_REPORTED_TOTAL"], 1500) if expected else (["UNKNOWN"], None)
+    )
+
+
 @pytest.mark.parametrize("mode", ["ok", "empty", "cancel"])
 def test_native_summary_state_and_actual_usage(tmp_path, mode):
     async def scenario():
@@ -135,11 +173,14 @@ def test_native_summary_state_and_actual_usage(tmp_path, mode):
                     context_schema=AgentRunContext,
                     state_schema=P04AgentState,
                     middleware=[
-                        ObservedSummarizationMiddleware(
+                        *summarization_middleware(
                             model,
-                            trigger=("messages", 5),
-                            keep=("messages", 2),
-                            trim_tokens_to_summarize=1000,
+                            Settings(
+                                _env_file=None,
+                                summarization_trigger_messages=5,
+                                summarization_keep_messages=2,
+                                summarization_trim_tokens=1000,
+                            ),
                         ),
                         ModelUsageMiddleware(),
                     ],
@@ -191,6 +232,8 @@ def test_native_summary_state_and_actual_usage(tmp_path, mode):
             if mode == "ok":
                 assert result.compaction_count == 1 and result.model_calls == 2
                 assert result.provider_input_tokens == 14 and result.provider_output_tokens == 4
+                assert result.summary_diagnostics[0]["matched_triggers"] == ["MESSAGE_COUNT"]
+                assert result.model_usage["summary"].provider_input_tokens == 7
             elif mode == "cancel":
                 assert result.usage_unknown_calls == 1 and result.compaction_count == 0
             else:

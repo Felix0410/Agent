@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { getUsage } from "../api/runtime";
 import type { RunUsage } from "../api/runtime";
+
+const triggerLabels: Record<string, string> = {
+  APPROX_TOKENS: "近似上下文 Token 达阈值",
+  PROVIDER_REPORTED_TOTAL: "上一同 Provider 调用上报总 Token 达阈值",
+  MESSAGE_COUNT: "消息数达阈值",
+  UNKNOWN: "触发依据未知",
+};
+
 /** 显示SQL权威用量，缺失Provider数字不会显示为零费用。 */
 export default function UsagePanel({
   runId,
@@ -51,15 +59,31 @@ export default function UsagePanel({
               : `${usage.provider_input_tokens} / ${usage.provider_output_tokens}`}
           </p>
           <p>未返回Provider统计的调用：{usage.usage_unknown_calls}</p>
+          {usage.model_usage && Object.entries(usage.model_usage).map(([kind, data]) => (
+            <p key={kind}>
+              {kind === "summary" ? "摘要模型" : "其它模型（含子任务及评估）"}：
+              {data.calls} 次，已报告输入/输出 {data.provider_input_tokens ?? "未知"} /{" "}
+              {data.provider_output_tokens ?? "未知"}，未知 {data.unknown_calls} 次，调用累计 {data.elapsed_ms} ms。
+            </p>
+          ))}
+          {Object.entries(usage.research_attempts ?? {}).map(([kind, states]) => (
+            <p key={kind}>
+              {kind === "SEARCH" ? "联网搜索" : "外部正文提取"}尝试：
+              {Object.values(states).reduce((total, count) => total + count, 0)}{" "}
+              （{Object.entries(states).map(([state, count]) => `${state} ${count}`).join("、")}）
+            </p>
+          ))}
           {usage.budget.mode === "observe_only" && (
             <>
               <p>摘要模型尝试：{usage.summary_calls}；原生自动摘要次数：{usage.compaction_count}</p>
               <p>
                 自动摘要：{usage.summary_settings.enabled ? "已启用" : "已关闭"}；
-                触发条件为约 {usage.summary_settings.trigger_tokens ?? "—"} Token 或{" "}
-                {usage.summary_settings.trigger_messages ?? "—"} 条消息，保留最近{" "}
+                Token 阈值 {usage.summary_settings.trigger_tokens ?? "—"}；
+                {usage.summary_settings.trigger_messages === 0
+                  ? "消息数触发已关闭"
+                  : `消息数触发 ${usage.summary_settings.trigger_messages ?? "未知"}`}，保留最近{" "}
                 {usage.summary_settings.keep_messages ?? "—"} 条（工具配对由框架保护）。
-                这是 LangChain 近似触发值，非Provider真实窗口或执行额度。
+                LangChain 比较近似上下文 Token 和上一同 Provider 调用上报的总 Token。
               </p>
               {usage.summary_diagnostic && (
                 <p>
@@ -67,7 +91,28 @@ export default function UsagePanel({
                   {usage.summary_diagnostic.new_message_count}；近似Token：{" "}
                   {usage.summary_diagnostic.estimated_before} → {usage.summary_diagnostic.estimated_after}；
                   耗时 {usage.summary_diagnostic.elapsed_ms} ms。
+                  {usage.summary_diagnostic.matched_triggers?.map((key) => triggerLabels[key] ?? key).join("、")
+                    ?? "触发依据未知"}。
+                  {usage.summary_diagnostic.provider_reported_total != null
+                    && `上一次上报总量 ${usage.summary_diagnostic.provider_reported_total} Token。`}
                 </p>
+              )}
+              {usage.summary_elapsed_ms != null && (
+                <p>成功摘要阶段累计 {usage.summary_elapsed_ms} ms；并行调用的累计值与墙钟耗时分别统计。</p>
+              )}
+              {!!usage.summary_diagnostics?.length && (
+                <details>
+                  <summary>摘要诊断记录{usage.summary_diagnostics_truncated ? "（最近 32 条）" : ""}</summary>
+                  <ol>
+                    {usage.summary_diagnostics.map((entry, index) => (
+                      <li key={index}>
+                        {entry.source ?? "未知来源"} ·{" "}
+                        {entry.matched_triggers?.map((key) => triggerLabels[key] ?? key).join("、")} ·{" "}
+                        近似 Token {entry.estimated_before} → {entry.estimated_after} · {entry.elapsed_ms} ms
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               )}
             </>
           )}

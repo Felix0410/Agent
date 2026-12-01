@@ -21,6 +21,14 @@ class UsageCall(BaseModel):
     status: str = "PENDING"
 
 
+class ModelUsageGroup(BaseModel):
+    calls: int
+    provider_input_tokens: int | None
+    provider_output_tokens: int | None
+    unknown_calls: int
+    elapsed_ms: int
+
+
 class RunUsage(BaseModel):
     recorded: bool = False
     run_id: str
@@ -45,6 +53,11 @@ class RunUsage(BaseModel):
     summary_settings: dict = Field(default_factory=dict)
     summary_calls: int = 0
     summary_diagnostic: dict | None = None
+    summary_diagnostics: list[dict] | None = None
+    summary_elapsed_ms: int | None = None
+    summary_diagnostics_truncated: bool | None = None
+    model_usage: dict[str, ModelUsageGroup] | None = None
+    research_attempts: dict[str, dict[str, int]] = Field(default_factory=dict)
 
 
 class UsageRepository:
@@ -120,7 +133,7 @@ class UsageRepository:
     async def metrics(self, run_id, elapsed_ms, compactions, externalized):
         async with self.database.transaction() as conn:
             await conn.execute(
-                "UPDATE run_usage SET elapsed_ms=MAX(elapsed_ms,?),compaction_count=?,output_externalized_count=? WHERE run_id=?",
+                "UPDATE run_usage SET elapsed_ms=MAX(elapsed_ms,?),compaction_count=MAX(compaction_count,?),output_externalized_count=MAX(output_externalized_count,?) WHERE run_id=?",
                 (elapsed_ms, compactions, externalized, run_id),
             )
 
@@ -165,6 +178,12 @@ class UsageRepository:
                 row = await cur.fetchone()
             budget = json.loads(row[0])
             budget["summary_diagnostic"] = data
+            recent = [*budget.get("summary_diagnostics", []), data]
+            budget["summary_diagnostics"] = recent[-32:]
+            budget["summary_diagnostics_truncated"] = (
+                budget.get("summary_diagnostics_truncated", False) or len(recent) > 32
+            )
+            budget["summary_elapsed_ms"] = budget.get("summary_elapsed_ms", 0) + data["elapsed_ms"]
             await conn.execute(
                 "UPDATE run_usage SET budget_json=? WHERE run_id=?", (json.dumps(budget), run_id)
             )
@@ -192,10 +211,38 @@ class UsageRepository:
             data["context_breakdown"] = data["budget"].get("context_breakdown")
             data["summary_diagnostic"] = data["budget"].get("summary_diagnostic")
             data["summary_settings"] = data["budget"].get("summarization", {})
+            for key in (
+                "summary_diagnostics",
+                "summary_elapsed_ms",
+                "summary_diagnostics_truncated",
+            ):
+                data[key] = data["budget"].get(key)
+            if data["summary_settings"].get("strategy_version") and data["compaction_count"] == 0:
+                data["summary_diagnostics"] = data["summary_diagnostics"] or []
+                data["summary_elapsed_ms"] = data["summary_elapsed_ms"] or 0
+                data["summary_diagnostics_truncated"] = False
+            # 源记录按 invocation ID 去重；未上报用量的调用保留未知。
             async with conn.execute(
-                "SELECT COUNT(*) FROM usage_calls WHERE run_id=? AND source='summary'", (run_id,)
+                """SELECT CASE WHEN source='summary' THEN 'summary' ELSE 'other' END AS category,
+                   COUNT(*) AS calls,SUM(provider_input_tokens) AS provider_input_tokens,
+                   SUM(provider_output_tokens) AS provider_output_tokens,
+                   SUM(provider_input_tokens IS NULL OR provider_output_tokens IS NULL) AS unknown_calls,
+                   SUM(elapsed_ms) AS elapsed_ms FROM usage_calls
+                   WHERE run_id=? AND kind='model' GROUP BY category""",
+                (run_id,),
             ) as cur:
-                data["summary_calls"] = (await cur.fetchone())[0]
+                groups = {row["category"]: dict(row) for row in await cur.fetchall()}
+            data["summary_calls"] = groups.get("summary", {}).get("calls", 0)
+            if sum(group["calls"] for group in groups.values()) == data["model_calls"]:
+                data["model_usage"] = groups
+            async with conn.execute(
+                "SELECT kind,status,COUNT(*) FROM research_requests WHERE run_id=? GROUP BY kind,status",
+                (run_id,),
+            ) as cur:
+                attempts = {}
+                for kind, status, count in await cur.fetchall():
+                    attempts.setdefault(kind, {})[status] = count
+                data["research_attempts"] = attempts
             data["tool_history_compaction_count"] = data["budget"].get(
                 "tool_history_compaction_count", 0
             )

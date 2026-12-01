@@ -60,16 +60,23 @@ class Settings(BaseSettings):
     loop_hard_threshold: int = Field(default=5, ge=2)
     loop_window_size: int = Field(default=20, ge=2)
     summarization_enabled: bool = True
-    summarization_trigger_tokens: int = Field(default=6000, ge=128, le=1000000)
-    summarization_trigger_messages: int = Field(default=24, ge=3, le=1000)
-    summarization_keep_messages: int = Field(default=8, ge=2, le=100)
-    summarization_trim_tokens: int = Field(default=4000, ge=128, le=1000000)
+    summarization_trigger_tokens: int = Field(default=32000, ge=128, le=1000000)
+    summarization_trigger_messages: int = Field(default=0, ge=0, le=1000)
+    summarization_keep_messages: int = Field(default=10, ge=2, le=100)
+    summarization_trim_tokens: int = Field(default=15564, ge=128, le=1000000)
+    summarization_model_name: str | None = None
     # 已确认的窗口仅用于更早触发摘要，不作为本地执行许可。
     model_context_window_tokens: int | None = Field(default=None, ge=128, le=2000000)
     subagent_timeout_seconds: float = Field(default=35, gt=0, le=35)
     subagent_recursion_limit: int = Field(default=14, ge=2, le=14)
     max_subagent_concurrency: int = Field(default=3, ge=1, le=3)
     max_subagent_calls_per_run: int = Field(default=4, ge=1, le=4)
+
+    @field_validator("model_context_window_tokens", mode="before")
+    @classmethod
+    def optional_window(cls, value):
+        """Compose 的空值与原生未配置窗口含义相同。"""
+        return None if value == "" else value
 
     @field_validator("mcp_config_path", mode="before")
     @classmethod
@@ -100,7 +107,10 @@ class Settings(BaseSettings):
         """业务库与 Graph 库必须分开，不能误认为两者有原子事务。"""
         if not self.loop_warn_threshold < self.loop_hard_threshold <= self.loop_window_size:
             raise ValueError("loop thresholds must satisfy warn < hard <= window")
-        if self.summarization_trigger_messages <= self.summarization_keep_messages:
+        if (
+            self.summarization_trigger_messages
+            and self.summarization_trigger_messages <= self.summarization_keep_messages
+        ):
             raise ValueError("summary message trigger must exceed retained messages")
         if self.runtime_db_path == self.checkpoint_db_path:
             raise ValueError("runtime and checkpoint databases must use separate files")
