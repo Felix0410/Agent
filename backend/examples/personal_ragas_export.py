@@ -449,6 +449,13 @@ def select_v3(args, cases, frozen):
     ]
     if not selected or choices and set(choices) != {row["id"] for row in selected}:
         raise ValueError("Case IDs do not match split")
+    if args.shard:
+        if choices:
+            raise ValueError("Fixed shards cannot be combined with diagnostic or smoke selection")
+        index, count = map(int, args.shard.split("/"))
+        if not 0 <= index < count <= len(selected):
+            raise ValueError("Shard must be a zero-based index/count within the selected split")
+        selected = selected[index::count]
     return split, selected
 
 
@@ -564,6 +571,7 @@ def run_v3(args, root, dataset, frozen, cases):
         "groups": groups,
         "smoke": args.smoke,
         "diagnostic": bool(args.case_ids),
+        "shard": args.shard,
         "clock": clock.isoformat(),
         "timezone": frozen["timezone"],
         "model": settings.model_name,
@@ -658,6 +666,7 @@ def main():
     parser.add_argument("--groups", choices=DOCUMENT_GROUPS + PERSONAL_GROUPS, nargs="+")
     parser.add_argument("--split", choices=("dev", "test"))
     parser.add_argument("--case-ids", nargs="+")
+    parser.add_argument("--shard", metavar="INDEX/COUNT")
     parser.add_argument("--runtime-ref", default="HEAD")
     args = parser.parse_args()
     # 1. 核验冻结资产和断点范围，再创建隔离的运行目录。
