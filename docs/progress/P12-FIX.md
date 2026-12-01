@@ -35,3 +35,7 @@
 - Lead 对简单当前事实直接搜索，证据够用即回答；低调用建议不构成门禁。缺口先精读既有正文，确需时再补来源。明确报告与复杂综合仍走原研究 Skill、可用计划与只读委派。
 - Research Child 与 deep-research Skill 同步按证据覆盖停止。未改 RAG 提示、授权、取消、循环保护或 Agent 图。现有前端入口同步复核，56 模块 build。
 - Lead、Research Demo、上下文研究、子任务、循环检测与 HITL 共 43 passed，Ruff 通过。提交 `fix(p12-fix-c): stop research when evidence is sufficient`。
+
+### C 修正 · 固定相对日期
+
+- 真实完整方案首轮把「今年」误解成 2025，阵容题答成 T1。保留首轮测量；补充当前服务端日期，并要求日期敏感查询包含解析出的年份及核对来源时期。只改 Lead 提示。

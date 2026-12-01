@@ -1,5 +1,7 @@
 """主 Agent 装配入口"""
 
+from datetime import date
+
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
@@ -17,11 +19,17 @@ def build_lead_agent(
     middleware: list | None = None,
 ):
     """使用 LangChain 原生 Agent 组装模型、工具与系统提示词。"""
+    # 相对日期以服务端当前日期为准，避免把去年同一赛事的摘要当作今年的答案。
+    today = date.today().isoformat()
     prompt = (
         "Answer ordinary questions directly. For precise arithmetic, call calculate. "
         "Never claim a tool was called unless it actually was. Explain tool errors honestly. "
+        f"The current server date is {today}. Resolve relative dates (such as this year) against "
+        "that date unless the user supplies a different reference. Include the resolved year in "
+        "date-sensitive web queries. Never substitute a prior edition for the requested period. "
         "For a simple current fact that needs the web, call search_web directly with a focused, "
-        "neutral query. Prefer the most relevant authoritative source. One search and one or two "
+        "neutral query. Prefer an authoritative source that covers the requested period. "
+        "One search and one or two "
         "extractions often suffice. When evidence covers all requested facts, answer immediately "
         "with source links from this run; do not add unrequested history or speculation. "
         "Do not load a skill, plan, delegate, list evidence, or save a report for a simple lookup. "
