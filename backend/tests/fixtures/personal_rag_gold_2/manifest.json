@@ -1,0 +1,28 @@
+{
+  "version": "personal-rag-gold-2",
+  "clock": "2030-04-03T08:00:00+08:00",
+  "asset_sha256": {
+    "borrowed-recorder.md": "962a48ed29ecabbea5dc334a874b9a1e07fa763f3f20d49a5b7cf19c7fe4b9e7",
+    "field-trip-checklist.md": "82e7f23ecf70b80cce8ce19219f978fcc20a98beb8223f1db77b9f98320fa779",
+    "gold.json": "9798f1da052e5845f03106b3fe4d4dd311fb3c33c278293fe070b2279e7aa19e",
+    "guest-letter.md": "b8b5e449d100204c918ed82f245781a1ea74212a40cbfdfd4686f497f9ec0fff",
+    "neighborhood-workshop.md": "6b31d420550dda253918962da733a5c2e2c5afe99ee7d8ca6f29781134a9f736",
+    "recorder-handoff.md": "fa478c40445a491655f5c125521c5af7c160effaecc59e001ee9bcfafa21fed7",
+    "studio-room-booking.md": "2e5ae79219b534fa71a2f8520ff7ac88461a584bd1f12f1e090e164dcc34fa14",
+    "travel-expense.md": "ae51c4f06e628611b4b9c66db89bab56f510adb93c2dd7114b5785e0d009d8a2"
+  },
+  "smoke_case_ids": [
+    "D-exact-01",
+    "D-semantic-02",
+    "D-single-03",
+    "D-cross-04",
+    "D-cross-05",
+    "D-exact-06",
+    "H-07",
+    "H-08",
+    "P-09",
+    "P-10"
+  ],
+  "provenance": "Original synthetic Chinese scenario documents, history, preferences and schedules. No external source, user data or third-party text.",
+  "review": "Source locators checked against fixture text. Independent human review pending."
+}

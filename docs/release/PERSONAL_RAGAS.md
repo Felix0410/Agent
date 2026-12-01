@@ -136,3 +136,47 @@ backend/.venv/bin/python backend/examples/personal_ragas_export.py --env-file .e
 ```
 
 本机逐题导出、判分及引用与记忆台账审计位于 `backend/data/p13-ragas/recheck/`，其中 `diagnostic` 是隔离问题排查轮，`isolated` 是正式配对复跑。未复制 SQLite 业务库或服务日志。
+
+## 中文个人工作台场景集 v2
+
+v1 擅长检验短文本定位、同构干扰和稳定的检索策略对照。主要文档用相近的 Registry/Preparation/Handover 模板重复描述虚构套件，smoke 又集中在编号、柜号、封签和口令。它较少检验真实工作中常见的语义改写、确认状态、资料与日历分工、日期不明的旧提议，以及找不到依据时怎样告知用户。
+
+新增 `personal-rag-gold-2` 作为 10 题中文小集。7 份虚构文件模拟工作坊执行单、会议室预约指南、读书会清单与邮件、录音设备登记与交接、报销便笺。6 道文档题覆盖精确查找、语义改写、单文档流程和跨文档冲突，另有 2 道授权历史、2 道日历/记忆/历史/文档联合题。全套包括 2 个冲突和 2 个证据不足场景。冻结问题、来源定位、冲突标签、固定时钟和逐文件哈希，独立人工复核仍待完成。资料和个人记录均为原创合成内容。[v2 金标](../../backend/tests/fixtures/personal_rag_gold_2/gold.json) · [v2 来源与哈希](../../backend/tests/fixtures/personal_rag_gold_2/manifest.json)
+
+v2 的 `gold.json` SHA-256 为 `9798f1da052e5845f03106b3fe4d4dd311fb3c33c278293fe070b2279e7aa19e`。v1 的 100 题、既有评测和评判失败记录照原样保存。两个数据集分别聚合，本节得分用于新场景内部比较。
+
+使用独立输出目录复跑。D2 为 Hybrid + Rerank 单次检索，D3 为现有 Lead 自主补查，P1 为个人多源自主检索。本轮覆盖全部 10 道 v2 题，D0、D1、P0 未运行。评分使用已有独立锁，沿用相同 DeepSeek 模型和 RAGAS 4 项指标。
+
+```bash
+uv run --project backend --locked python backend/examples/personal_ragas_export.py \
+  --env-file .env --output backend/data/p13-ragas-v2-repro/results \
+  --dataset personal-rag-gold-2 --smoke --groups D2 D3 P1
+uv run --project backend/eval-ragas --locked python backend/eval-ragas/score.py \
+  --env-file .env --input backend/data/p13-ragas-v2-repro/results \
+  --output backend/data/p13-ragas-v2-repro/judge --max-judge-tokens 4096 --deepseek-nonthinking
+```
+
+### 原文核对与评测边界
+
+- **会议室与报销**：D2 和 D3 均正确区分共享表暂留与前台确认，两组都拒绝猜测资料未给出的打车限额。两组也都给出了录音机位置的两个版本，并保留冲突。
+- **雨天会合**：D-cross-04 只明确了室内阅读地点，原金标把该地点也当成集合点。文档未确认集合点是否变化。D2 直接采用室内地点并遗漏提前通知讲者的规则，D3 找回该规则，却直接沿用常规公交站集合点。两种断言都超出了材料对雨天集合的明确规定。冻结的回答和分数保留，该题不作为集合地点正确性的单独验收依据。
+- **个人工作台**：H-07 正确引用 USB-C 转接器和 TURQ-17。H-08 未返回未经授权的物品或编号，未生成 H 引用，但措辞将检索范围说成所有对话线程，容易误解。P-09 使用了表格偏好，正确引用历史和文档。P-10 正确区分 13:30 的现行安排与日期、时区均待核实的 15:00 提议，但未召回表格偏好，也未给出 H/K 引用。两个融合题均无日程写入。
+- **评分与事实分开核对**：两个 D-exact-01 的核心答案都是青桥社区中心二层服务台，且有真实 K 引用，事实正确度均被判为 0。纯分数无法代表本批答对率，也不足以判断 v2 优劣；应结合实际摘录和结构化回执。
+
+### v2 实跑结果
+
+真实 DeepSeek、Qwen3 Embedding 和 Rerank 共生成 16/16 个评测样本。H-08 首次历史资料登记返回 `AGENT_EXECUTION_FAILED`，记录已保留。调整评测登记方式后，使用断点续跑其余样本。运行时证据包含 95 个带真实重排分数的片段。RAGAS 共 61/64 个有效指标，H-08 的三个上下文指标因授权结果为空记为 `null`，无评判异常。评判提交 172 个请求，实际报告 193,158 输入和 36,354 输出 Token，分样本耗时累计 755.09 秒。
+
+| 组别 | ContextPrecision | ContextRecall | Faithfulness | FactualCorrectness |
+| --- | ---: | ---: | ---: | ---: |
+| D2 | 0.417（6/6） | 0.875（6/6） | 0.887（6/6） | 0.533（6/6） |
+| D3 | 0.389（6/6） | 1.000（6/6） | 0.900（6/6） | 0.530（6/6） |
+| P1 | 0.333（3/4） | 0.917（3/4） | 0.530（3/4） | 0.323（4/4） |
+
+| 组别 | 必要文档证据覆盖 | 模型 / 工具调用 | 生成 Token 入 / 出 | 生成累计耗时 | 有效 K / H |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| D2 | 7/8 | 12 / 6 | 26,533 / 2,411 | 24.61 秒 | 12 / 0 |
+| D3 | 8/8 | 23 / 23 | 96,301 / 10,582 | 82.35 秒 | 13 / 0 |
+| P1 | 2/2 | 16 / 17 | 56,462 / 5,337 | 38.35 秒 | 2 / 3 |
+
+D2 对 5 道有必要文档定位的题得到 Recall@5 0.933、MRR@5 0.900、nDCG@5 0.879。D3 的覆盖统计为累计证据，确实找回了 D-cross-04 的一处遗漏，工具调用与用量也增加，事实正确度几乎持平。全批登记无效引用为 0，P-10 仍存在缺少引用的独立问题。逐样本导出、两批合并的判分和首次登记失败归档于本地忽略路径 `backend/data/p13-ragas-v2/`。v2 仍是小规模场景验证，待独立人工核验及更宽的个人场景覆盖。

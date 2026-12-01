@@ -62,11 +62,11 @@ def link(client, thread, library):
     ).raise_for_status()
 
 
-def build_corpus(client, dataset):
+def build_corpus(client, dataset, *, name=None):
     """建立一次真实索引，所有评估运行共用同一个显式关联库。"""
-    source = new_thread(client, "P10 synthetic corpus")
+    source = new_thread(client, f"Corpus · {name}" if name else "P10 synthetic corpus")
     base = (
-        client.post("/api/knowledge-bases", json={"name": "P10 gold"})
+        client.post("/api/knowledge-bases", json={"name": name or "P10 gold"})
         .raise_for_status()
         .json()["id"]
     )

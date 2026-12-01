@@ -193,7 +193,7 @@ async def main():
             "Only the documented DeepSeek models on the official endpoint support this option"
         )
     source = json.loads((args.input / "manifest.json").read_text())
-    if source["dataset"] != "personal-rag-gold-1":
+    if source["dataset"] not in {"personal-rag-gold-1", "personal-rag-gold-2"}:
         raise ValueError("Unrecognized synthetic fixture manifest")
     manifest = {
         "judge_model": model,

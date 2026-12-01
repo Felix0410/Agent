@@ -21,7 +21,12 @@ from retrieval_eval import build_corpus, link, locate_gold, new_thread, retrieva
 import minideerflow.main as application
 from minideerflow.runtime import repository, runner
 
-DATASET = Path(__file__).resolve().parents[1] / "tests/fixtures/personal_rag_gold_1"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests/fixtures"
+DATASETS = {
+    "personal-rag-gold-1": FIXTURES / "personal_rag_gold_1",
+    "personal-rag-gold-2": FIXTURES / "personal_rag_gold_2",
+}
+DATASET = DATASETS["personal-rag-gold-1"]
 DOCS = {"search_knowledge", "list_knowledge_documents", "assess_knowledge_evidence"}
 SOURCES = {"search_knowledge", "search_history", "list_schedules"}
 STRATEGIES = {"D0": (False, False), "D1": (True, False), "D2": (True, True)}
@@ -36,11 +41,12 @@ def write_json(path, value):
     temp.replace(path)
 
 
-def frozen_dataset():
-    manifest = json.loads((DATASET / "manifest.json").read_text())
+def frozen_dataset(dataset=DATASET):
+    """逐文件校验所选版本，保持原始仓库金标可独立复跑。"""
+    manifest = json.loads((dataset / "manifest.json").read_text())
     for name, expected in manifest["asset_sha256"].items():
-        assert hashlib.sha256((DATASET / name).read_bytes()).hexdigest() == expected, name
-    return manifest, json.loads((DATASET / "gold.json").read_text())
+        assert hashlib.sha256((dataset / name).read_bytes()).hexdigest() == expected, name
+    return manifest, json.loads((dataset / "gold.json").read_text())
 
 
 def evidence_rows(name, content):
@@ -213,6 +219,11 @@ def run_eval(client, library, item, group, expected):
     context_unknown = not observation.capture_count or (
         observation.saw_summary and set(observation.final) != set(observation.observed)
     )
+    # 按金标中的持久偏好核验实际注入，生成阶段不接收此字段。
+    preferences = [
+        fact["content"].casefold() for fact in item["required"] if fact.get("source") == "memory"
+    ]
+    memories = [text.casefold() for key, text in observation.observed if key.startswith("M:")]
     return {
         "case": item["id"],
         "group": group,
@@ -258,10 +269,8 @@ def run_eval(client, library, item, group, expected):
                 (text for key, text in observation.observed if key.startswith("S:")),
                 item.get("seed", {}).get("schedule"),
             ),
-            "preference": any(
-                key.startswith("M:") and "Java" in text for key, text in observation.observed
-            )
-            if item["id"].startswith("P")
+            "preference": all(any(content in text for text in memories) for content in preferences)
+            if preferences
             else None,
             "unauthorized_history": bool(historical["evidence"])
             if item.get("seed", {}).get("history_authorized") is False
@@ -280,8 +289,18 @@ def seed_profile(client, item):
     if not seed:
         return None, None
     origin = new_thread(client, f"Fixture {item['profile']}")
+    build_lead = runner.build_lead_agent
+
+    def acknowledge(model, tools, checkpointer, **kwargs):
+        # 登记历史是为了保存用户原话，避免模型把原话当作新的日程或待执行任务。
+        kwargs["prompt_suffix"] += " Acknowledge the past statement briefly without acting on it."
+        return build_lead(model, [], checkpointer, **kwargs)
+
     # 固定业务 Run 原话的创建时钟；不改变生产时钟或 Saver。
-    with patch.object(repository, "utc_now_iso", lambda: "2030-04-01T08:00:00+00:00"):
+    with (
+        patch.object(repository, "utc_now_iso", lambda: "2030-04-01T08:00:00+00:00"),
+        patch.object(runner, "build_lead_agent", acknowledge),
+    ):
         finished(client, origin, seed["history"])
     permission = f"/api/personal/history/threads/{origin}"
     if seed.get("history_authorized"):
@@ -316,6 +335,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-file", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dataset", choices=DATASETS, default="personal-rag-gold-1")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--groups", choices=DOCUMENT_GROUPS + PERSONAL_GROUPS, nargs="+")
@@ -323,7 +343,8 @@ def main():
     # 1. 核验冻结资产和断点范围，再创建隔离的运行目录。
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=args.resume)
-    frozen, cases = frozen_dataset()
+    dataset = DATASETS[args.dataset]
+    frozen, cases = frozen_dataset(dataset)
     if args.smoke:
         cases = [item for item in cases if item["id"] in frozen["smoke_case_ids"]]
     metadata = {
@@ -364,7 +385,8 @@ def main():
             return
         # 2. 真实构建索引，按冻结定位校验片段。定位结果只用于评分。
         client.app.state.personal.clock = lambda: FIXED_TIME
-        library, profile = build_corpus(client, DATASET)
+        name = frozen["version"] if dataset != DATASET else None
+        library, profile = build_corpus(client, dataset, name=name)
         if previous.get("status") == "MEASURED" and previous.get("embedding_profile") != profile:
             raise ValueError("Embedding profile mismatch")
         meta = metadata | {

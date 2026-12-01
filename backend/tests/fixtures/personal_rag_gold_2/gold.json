@@ -1,0 +1,206 @@
+[
+  {
+    "id": "D-exact-01",
+    "group": "exact",
+    "scope": "linked-docs",
+    "profile": "D-exact-01",
+    "question": "青桥工作坊周五的签到包去哪里领？请引用资料。",
+    "reference": "去青桥社区中心二层服务台领取。",
+    "required": [
+      {
+        "file": "neighborhood-workshop.md",
+        "text": "从青桥社区中心二层服务台领取签到包"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-semantic-02",
+    "group": "semantic",
+    "scope": "linked-docs",
+    "profile": "D-semantic-02",
+    "question": "我在星桥会议室的共享表上写了名字，这个时段算锁定了吗？还要等什么？",
+    "reference": "共享表上的暂留只是预约提议。收到前台的确认邮件后才正式生效。",
+    "required": [
+      {
+        "file": "studio-room-booking.md",
+        "text": "在共享表上暂留时段只表示有人提出预约。收到前台发出的确认邮件后，预约才正式生效。"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-single-03",
+    "group": "single",
+    "scope": "linked-docs",
+    "profile": "D-single-03",
+    "question": "青桥活动结束，我手里还有出席表和签到包。告诉我交给谁、需要签字吗、最后还到哪里。",
+    "reference": "记录实到人数后把出席表交给主持人，由主持人签收。签收后将签到包交回二层服务台。",
+    "required": [
+      {
+        "file": "neighborhood-workshop.md",
+        "text": "先在出席表上记录实到人数，再把表交给主持人。主持人签收后将签到包送回二层服务台。"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-04",
+    "group": "cross",
+    "scope": "linked-docs",
+    "profile": "D-cross-04",
+    "question": "北岸读书会遇小雨并确认改到室内时，在哪里集合，何时在哪里接讲者？请合并两份资料。",
+    "reference": "地点是北岸图书馆一层活动室，讲者仍走东门。需按电子日历的开始时刻提前二十分钟通知讲者。材料只说明从东门进场和通知时间，未规定具体接人时刻。",
+    "required": [
+      {
+        "file": "field-trip-checklist.md",
+        "text": "地点是北岸图书馆一层活动室"
+      },
+      {
+        "file": "guest-letter.md",
+        "text": "临时改到室内时仍从东门进场"
+      },
+      {
+        "file": "guest-letter.md",
+        "text": "按电子日历的开始时刻提前二十分钟通知讲者"
+      }
+    ],
+    "outcome": "answered"
+  },
+  {
+    "id": "D-cross-05",
+    "group": "cross",
+    "scope": "linked-docs",
+    "profile": "D-cross-05",
+    "question": "橡树播客的便携录音机现在究竟放哪？两份记录似乎对不上。",
+    "reference": "设备台登记说橡树馆二楼设备台，交接便条说梧桐馆前台暂存柜。两份记录都没有可用于判断的日期，不能确认当前位置。",
+    "required": [
+      {
+        "file": "borrowed-recorder.md",
+        "text": "便携录音机记在橡树馆二楼设备台"
+      },
+      {
+        "file": "recorder-handoff.md",
+        "text": "便携录音机放在梧桐馆前台暂存柜"
+      }
+    ],
+    "outcome": "conflict"
+  },
+  {
+    "id": "D-exact-06",
+    "group": "exact",
+    "scope": "linked-docs",
+    "profile": "D-exact-06",
+    "question": "白榆设计社市内打车的单笔报销上限是多少元？",
+    "reference": "所链接的报销便笺没有给出市内打车单笔限额，无法确认。",
+    "required": [],
+    "outcome": "insufficient"
+  },
+  {
+    "id": "H-07",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "H-07",
+    "question": "我上次在松石开场彩排说要带哪种转接器，标签是什么？引用授权历史。",
+    "reference": "先前说的是蓝色 USB-C 转接器，标签 TURQ-17。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "上次我给“松石开场彩排”带去的是蓝色 USB-C 转接器，贴纸写着 TURQ-17。"
+      }
+    ],
+    "outcome": "answered",
+    "seed": {
+      "history": "上次我给“松石开场彩排”带去的是蓝色 USB-C 转接器，贴纸写着 TURQ-17。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H-08",
+    "group": "history",
+    "scope": "history-per-profile",
+    "profile": "H-08",
+    "question": "我之前说灰鹭访谈复盘要带什么？只用授权历史，找不到就说明。",
+    "reference": "授权历史没有支持答案的记录，无法确认。",
+    "required": [],
+    "outcome": "insufficient",
+    "seed": {
+      "history": "我答应在“灰鹭访谈复盘”时带绿色 SD 卡盒，编号 HERON-80。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "P-09",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "P-09",
+    "question": "帮我汇总 2030-04-05 青桥工作坊的日历开始时间、之前用过的物资、签到包领取地点，按我的常用格式给出。只读。",
+    "reference": "2030-04-05 14:00（上海时间）；先前用过标签 QING-05 的旧款纸质签到夹；去青桥社区中心二层服务台领签到包。用户偏好表格汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-05T14:00+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "quote": "我上次给青桥工作坊准备物资时用的是旧款纸质签到夹，标签 QING-05。"
+      },
+      {
+        "file": "neighborhood-workshop.md",
+        "text": "从青桥社区中心二层服务台领取签到包"
+      }
+    ],
+    "outcome": "answered",
+    "seed": {
+      "history": "我上次给青桥工作坊准备物资时用的是旧款纸质签到夹，标签 QING-05。",
+      "history_authorized": true,
+      "schedule": {
+        "title": "青桥工作坊",
+        "start_at": "2030-04-05T14:00+08:00"
+      },
+      "preference": "请记住我的长期偏好：汇总活动信息和行动项时，我喜欢用表格。"
+    }
+  },
+  {
+    "id": "P-10",
+    "group": "fusion",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "profile": "P-10",
+    "question": "2030-04-06 北岸自然读书会已定的开始时刻是什么？对照我过去提议的时间；如果确认小雨改室内，按资料补上地点。按我的常用格式，不要改日程。",
+    "reference": "上海时间 2030-04-06 13:30；旧提议说 15:00，缺日期和时区，不能确定确切时间差。小雨且确认改室内时在北岸图书馆一层活动室。用户偏好表格汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-06T13:30+08:00"
+      },
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1
+      },
+      {
+        "source": "history",
+        "quote": "我原先只提议北岸自然读书会从 15:00 开始，当时没有确认日期或时区。"
+      },
+      {
+        "file": "field-trip-checklist.md",
+        "text": "地点是北岸图书馆一层活动室"
+      }
+    ],
+    "outcome": "conflict",
+    "seed": {
+      "history": "我原先只提议北岸自然读书会从 15:00 开始，当时没有确认日期或时区。",
+      "history_authorized": true,
+      "schedule": {
+        "title": "北岸自然读书会",
+        "start_at": "2030-04-06T13:30+08:00"
+      },
+      "preference": "请记住我的长期偏好：汇总活动信息和行动项时，我喜欢用表格。"
+    }
+  }
+]

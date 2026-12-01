@@ -47,3 +47,35 @@ def test_actual_context_shapes_and_time_offset(monkeypatch):
     assert runner.schedule_present(
         [json.dumps(sample)], {"title": "fixture", "start_at": "2030-04-05T16:00+08:00"}
     )
+
+
+def test_personal_workspace_corpus_is_independently_frozen(monkeypatch):
+    runner = evaluator(monkeypatch)
+    dataset = runner.DATASETS["personal-rag-gold-2"]
+    manifest, rows = runner.frozen_dataset(dataset)
+    assert manifest["version"] == "personal-rag-gold-2"
+    assert Counter(row["group"] for row in rows) == {
+        "exact": 2,
+        "semantic": 1,
+        "single": 1,
+        "cross": 2,
+        "history": 2,
+        "fusion": 2,
+    }
+    assert Counter(row["outcome"] for row in rows) == {
+        "answered": 6,
+        "conflict": 2,
+        "insufficient": 2,
+    }
+    assert set(manifest["smoke_case_ids"]) == {row["id"] for row in rows}
+    for row in rows:
+        for required in row["required"]:
+            if "file" in required:
+                assert required["text"] in (dataset / required["file"]).read_text()
+            elif required["source"] == "history":
+                assert row["seed"]["history_authorized"]
+                assert row["seed"]["history"] == required["quote"]
+            elif required["source"] == "memory":
+                assert required["content"] in row["seed"]["preference"]
+            elif required["source"] == "schedule":
+                assert required["start_at"] == row["seed"]["schedule"]["start_at"]
