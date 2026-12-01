@@ -5,15 +5,32 @@ import json
 
 from jsonschema import ValidationError as JSONSchemaError
 from langchain.agents.middleware import AgentMiddleware
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphBubbleUp
 from pydantic import ValidationError
 
 from minideerflow.agents.context import AgentRunContext, ChildContext
+from minideerflow.personal.service import PERSONAL_TOOLS
 from minideerflow.runtime.approval import ApprovalError
 from minideerflow.runtime.budget import BudgetError
 from minideerflow.tools.registry import ToolPolicy, ToolPolicyError, ToolRegistry
 from minideerflow.workspace.service import WorkspaceService
+
+
+def _personal_context_in_turn(state):
+    """检查当前轮及并行工具提议，阻止已读取个人来源的同轮外发。"""
+    if not isinstance(state, dict):
+        return False
+    for message in reversed(state.get("messages", [])):
+        if isinstance(message, HumanMessage):
+            break
+        if isinstance(message, ToolMessage) and message.name in PERSONAL_TOOLS:
+            return True
+        if isinstance(message, AIMessage) and any(
+            item["name"] in PERSONAL_TOOLS for item in message.tool_calls
+        ):
+            return True
+    return False
 
 
 class ToolGuardMiddleware(AgentMiddleware):
@@ -71,6 +88,14 @@ class ToolGuardMiddleware(AgentMiddleware):
             if policy.run_id != context.run_id or policy.thread_id != context.thread_id:
                 raise ToolPolicyError("TOOL_NOT_ALLOWED")
             definition = self.registry.get(name)
+            if (
+                isinstance(context, AgentRunContext)
+                and context.personal_service
+                and context.personal_service.settings.personal_enabled
+                and (definition.source == "mcp" or definition.origin == "tavily" or name == "task")
+                and _personal_context_in_turn(getattr(request, "state", None))
+            ):
+                raise ToolPolicyError("PERSONAL_EXTERNAL_TOOL_DENIED")
             # Child即便带伪造write Policy也不能获得写/编排/Skill/MCP权限。
             if isinstance(context, ChildContext) and (
                 definition.permission != "read"

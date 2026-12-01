@@ -24,6 +24,7 @@ from minideerflow.memory.lesson import (
 from minideerflow.memory.lesson_repository import LessonRepository
 from minideerflow.memory.models import MemoryError, MemoryOperation, digest
 from minideerflow.memory.service import MERGE
+from minideerflow.personal.service import PERSONAL_TOOLS
 from minideerflow.skills.learned import render_skill
 from minideerflow.skills.models import SkillError
 
@@ -59,11 +60,12 @@ class LearningService:
         """只有服务端实际终态可接受反馈，启用后唤醒学习 worker。"""
         if run.status not in {"SUCCEEDED", "FAILED", "CANCELLED"}:
             raise MemoryError("RUN_NOT_TERMINAL", "Run is still active", 409)
+        personal = any(trace.name in PERSONAL_TOOLS for trace in run.tool_calls)
         async with self._lock:
             # 与 recall 使用同一把锁，撤回和 SQL 快照不能交错读取旧来源。
             async with self.memory._writes:
                 result, revoked = await self.repository.put_feedback(
-                    run, entry, self.enabled, self.lessons_enabled
+                    run, entry, self.enabled and not personal, self.lessons_enabled and not personal
                 )
                 for memory_id in revoked:
                     await self.memory.purge_vector(memory_id)
@@ -75,7 +77,7 @@ class LearningService:
         if (
             run.status != "SUCCEEDED"
             or run.error_code
-            or any(not trace.ok for trace in run.tool_calls)
+            or any(not trace.ok or trace.name in PERSONAL_TOOLS for trace in run.tool_calls)
         ):
             return [], []
         tools = list(
@@ -231,6 +233,8 @@ class LearningService:
             or feedback["rating"] != "NEGATIVE"
             or not eligible_feedback(run, feedback["comment"])
         ):
+            return False
+        if any(trace.name in PERSONAL_TOOLS for trace in run.tool_calls):
             return False
         task_type, scope, evidence, order = lesson_evidence(run)
         result = await self.memory.extractor.request(

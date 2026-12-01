@@ -6,6 +6,7 @@ from minideerflow.personal.models import PersonalError, date_window, parse_time,
 from minideerflow.personal.repository import uuid_text
 
 PERSONAL_WRITES = frozenset({"create_schedule", "update_schedule", "cancel_schedule"})
+PERSONAL_TOOLS = PERSONAL_WRITES | {"list_schedules", "search_history"}
 FIELDS = ("title", "description", "start_at", "end_at", "timezone")
 
 

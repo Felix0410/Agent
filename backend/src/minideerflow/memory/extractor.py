@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import ValidationError
@@ -23,13 +24,22 @@ projects/scopes distinct. When an existing slot matches the corrected scope and 
 its exact labels. Do not reuse labels across project scopes. Include the explicit correction wording
 in source_quote and only the new preference in content. Use CORRECTION only for an explicit correction to an existing kind of
 fact. source_quote is a literal excerpt of this input, content is a literal substring of that quote.
-Do not translate or paraphrase quoted text. Return only JSON."""
+Do not translate or paraphrase quoted text. Exclude one-off events, appointments, cancelled
+schedules and historical quotes even when they contain a date or precise time. Return only JSON."""
+
+
+_TEMPORARY_SCHEDULE = re.compile(
+    r"(?:\b(?:today|tomorrow|yesterday|next (?:week|month))\b|今天|明天|昨天|下周|上次|以前提过|当时|虚构约定"
+    r"|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}\b)",
+    re.IGNORECASE,
+)
 
 
 class MemoryExtractor:
-    def __init__(self, model_factory, timeout: float) -> None:
+    def __init__(self, model_factory, timeout: float, *, personal_enabled=False) -> None:
         self.model_factory = model_factory
         self.timeout = timeout
+        self.personal_enabled = personal_enabled
 
     async def request(self, instruction: str, payload: dict) -> dict:
         """使用严格 JSON 适配兼容 API，不绑定工具或执行 JSON 内容。"""
@@ -74,6 +84,9 @@ class MemoryExtractor:
             try:
                 candidate = MemoryCandidate.model_validate(row)
             except ValidationError:
+                continue
+            # 只过滤候选的字面来源，混合输入中的独立稳定偏好仍可保留。
+            if self.personal_enabled and _TEMPORARY_SCHEDULE.search(candidate.source_quote):
                 continue
             if candidate.source_quote in statement and (
                 candidate.kind != "CORRECTION" or explicit_correction(candidate.source_quote)

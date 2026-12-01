@@ -209,7 +209,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             MemoryRepository(database),
             repository,
             MemoryExtractor(
-                lambda: runner.model_factory(settings), settings.memory_extract_timeout_seconds
+                lambda: runner.model_factory(settings),
+                settings.memory_extract_timeout_seconds,
+                personal_enabled=settings.personal_enabled,
             ),
             settings,
             memory_index,

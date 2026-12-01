@@ -5,6 +5,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass
+from datetime import date
 
 from pydantic import ValidationError
 
@@ -16,6 +17,7 @@ from minideerflow.memory.models import (
     normalized,
     suppressed_statement,
 )
+from minideerflow.personal.service import PERSONAL_WRITES
 
 logger = logging.getLogger("minideerflow")
 MERGE = """Decide whether two durable declarations for the same validated slot are semantically
@@ -64,6 +66,19 @@ def _terms(value: str) -> set[str]:
     return terms - _STOP
 
 
+def _personal_recall_query(message):
+    """只在召回副本中移除合法 ISO 日期，余下文本仍接受原有隐私检查。"""
+
+    def replace(match):
+        try:
+            date.fromisoformat(match[0])
+        except ValueError:
+            return match[0]
+        return " "
+
+    return re.sub(r"(?<![\w-])\d{4}-\d{2}-\d{2}(?![\w-])", replace, message)
+
+
 def _relevant(query, entry) -> bool:
     global_pin = entry["pinned"] and normalized(entry["scope_key"]) in {"global", "all", "全局"}
     tags = _terms(f"{entry['scope_key']} {entry['attribute']} {entry['content']}")
@@ -91,6 +106,8 @@ class MemoryService:
         """只提取已成功 Run 中用户本轮的原话。"""
         run = await self.runs.get_run(run_id)
         if run.status != "SUCCEEDED" or suppressed_statement(run.input_message):
+            return False
+        if any(trace.name in PERSONAL_WRITES for trace in run.tool_calls):
             return False
         slots = []
         if explicit_correction(run.input_message):
@@ -223,11 +240,16 @@ class MemoryService:
 
     async def recall(self, run) -> MemorySnapshot:
         """只在 Lead 入口处理一次，索引错误时使用明确匹配的 SQL 记忆。"""
-        if not self.settings.memory_enabled or suppressed_statement(run.input_message):
+        query = (
+            _personal_recall_query(run.input_message)
+            if self.settings.personal_enabled
+            else run.input_message
+        )
+        if not self.settings.memory_enabled or suppressed_statement(query):
             return MemorySnapshot("disabled")
         try:
             async with asyncio.timeout(self.settings.memory_recall_timeout_seconds):
-                return await self._recall(run)
+                return await self._recall(run, query)
         except Exception:  # noqa: BLE001 - 学习超时不得成为 Run 失败。
             logger.warning("Memory recall unavailable")
             try:
@@ -237,19 +259,19 @@ class MemoryService:
                 logger.debug("Memory recall diagnostic unavailable")
             return MemorySnapshot("degraded")
 
-    async def _recall(self, run):
+    async def _recall(self, run, query):
         # 1. 只查本轮；跨库向量返回后，重新读取 SQL 当前值。
         profile = None
         neighbors = []
         degraded = self.index is None
         try:
-            profile, neighbors = await self._neighbors(run.input_message)
+            profile, neighbors = await self._neighbors(query)
         except Exception:  # noqa: BLE001 - 可降级到本地的确定性相关匹配。
             degraded = True
         async with self._writes:
             rows = await self.repository.active_entries()
             current = {f"{row['id']}:{row['revision']}": row for row in rows}
-            pinned = [row for row in rows if row["pinned"] and _relevant(run.input_message, row)]
+            pinned = [row for row in rows if row["pinned"] and _relevant(query, row)]
             semantic = []
             for key, distance in neighbors:
                 row = current.get(key)
@@ -257,17 +279,14 @@ class MemoryService:
                     row
                     and row["index_profile"] == profile
                     and row["index_status"] == "READY"
-                    and (
-                        _relevant(run.input_message, row)
-                        or (row["kind"] != "LESSON" and distance <= 0.36)
-                    )
+                    and (_relevant(query, row) or (row["kind"] != "LESSON" and distance <= 0.36))
                 ):
                     semantic.append(row)
             if profile and any(
                 row["index_profile"] != profile or row["index_status"] != "READY" for row in rows
             ):
                 degraded = True
-            fallback = [row for row in rows if degraded and _relevant(run.input_message, row)]
+            fallback = [row for row in rows if degraded and _relevant(query, row)]
             unique = {row["id"]: row for row in pinned + semantic + fallback}
             selected = list(unique.values())[:3]
             status = "degraded" if degraded else "available"

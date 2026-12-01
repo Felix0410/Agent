@@ -373,13 +373,22 @@ class RunService:
         clock = self.personal_service.status()
         return (
             f" The user's schedule timezone is {clock['timezone']}; local date/time is {clock['now']}. "
-            "For personal schedules use list_schedules. Propose changes only on clear requests with "
-            "unambiguous times and obtain the exact event ID and revision before updates or cancellations. "
-            "An approved action must return its actual receipt before claiming it was saved."
+            "Use no personal tools for ordinary questions. For the user's current schedule first use "
+            "list_schedules and use the returned local_start/local_end values; start_at/end_at are UTC. "
+            "Search only the currently authorized knowledge scope if the question needs document evidence. "
+            "Use the existing related memory notice for durable preferences. Current explicit intent "
+            "comes first, then current structured schedule, current confirmed memory, and historical "
+            "statements. Keep document facts independent. Distinguish what was said before from what is "
+            "current. Check only sources needed for the goal and stop when evidence suffices. "
+            "If access is missing, say what could not be verified. "
+            "A proposed plan is not a saved event. Propose only explicitly requested changes with "
+            "unambiguous times; obtain the exact ID and revision before updating or cancelling. "
+            "Never restore a cancelled date from history. After rejection do not propose the same action again. "
+            "Use receipt IDs, actual dates and revisions to describe saved changes. "
+            "Keep personal data in the current task. Do not send it through web, MCP or delegated tasks."
             + (
-                " For a question about what the user previously mentioned, use authorized search_history "
-                "and cite only actual [H:UUID] hits. A past statement is not an assertion of current facts. "
-                "Do not send personal history or schedules to web or MCP tools."
+                " When the question actually needs an earlier statement use search_history with "
+                "literal terms and cite only this run's actual [H:UUID] hits."
                 if self.settings.personal_history_enabled
                 else ""
             )
@@ -426,7 +435,7 @@ class RunService:
                 **(
                     {
                         "personal": [
-                            "p13-v1",
+                            "p13-v2",
                             self.settings.personal_timezone,
                             self.settings.personal_history_enabled,
                         ]

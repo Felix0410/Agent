@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { listArtifacts, type ArtifactRecord } from "../api/files";
 import { isTerminal, type RunDto, type RunEvent } from "../api/runtime";
+import PersonalEvidencePanel from "./PersonalEvidencePanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
 import ResearchPanel from "./ResearchPanel";
 import RetrievalTracePanel from "./RetrievalTracePanel";
@@ -134,6 +135,7 @@ export default function RunTimeline({
                 </p>
               ))}
             </section>
+            <PersonalEvidencePanel run={run} />
             <UsagePanel runId={run.id} status={run.status} revision={revision} />
             {isTerminal(run) && <RunMemoryPanel runId={run.id} />}
           </>
