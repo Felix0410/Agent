@@ -76,6 +76,7 @@ curl --fail http://127.0.0.1:8080/health
 
 - [五条业务演示](docs/release/DEMO.md) 包含可重复输入、实际 Run、引用、下载校验及失败记录。
 - [真实评测](docs/release/EVALUATION.md) 包含冻结金标、检索/问答对照与限制。
+- [Personal Agent RAGAS 评测](docs/release/PERSONAL_RAGAS.md) 记录 8 题固定样本的消融、评判失败及复跑命令。
 - [联网与摘要效率对照](docs/release/RUNTIME_EFFICIENCY.md) 包含实际生效配置、原题复测及证据限制。
 - [架构](docs/ARCHITECTURE.md)、[最终验收表](docs/release/RELEASE_CHECKLIST.md)、[阶段记录](docs/progress/) 提供源码路径和审查依据。
 
