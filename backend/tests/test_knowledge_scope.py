@@ -97,3 +97,49 @@ def test_assessment_rechecks_scope_after_model_returns(fake_embeddings):
         assert result["status"] == "SUCCEEDED"
         assert "INVALID_KNOWLEDGE_EVIDENCE" in result["answer"]
         assert len(client.get(f"/api/runs/{rid}/knowledge/evidence").json()["evidence"]) == 1
+
+
+def test_cached_receipt_cannot_be_served_after_scope_is_revoked(fake_embeddings, monkeypatch):
+    import json
+
+    from langchain_core.messages import AIMessage, ToolMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
+    from test_knowledge_tools import ask, call_tool
+    from test_lead import ScriptedModel
+
+    class Model(ScriptedModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            last = messages[-1]
+            if not isinstance(last, ToolMessage):
+                reply = call_tool("search_knowledge", {"query": "compass"}, "first")
+            elif last.tool_call_id == "first":
+                reply = call_tool("search_knowledge", {"query": "compass"}, "second")
+            else:
+                assert not json.loads(last.content)["hits"]
+                reply = AIMessage(content="当前无授权来源。")
+            return ChatResult(generations=[ChatGeneration(message=reply)])
+
+    app = create_app()
+    with TestClient(app) as client:
+        source, consumer = thread(client), thread(client)
+        external = index_document(client, source, b"private fixture compass location")
+        library = base(client, "Equipment")
+        join(client, library, external, source).raise_for_status()
+        attach(client, consumer, library).raise_for_status()
+        original = app.state.knowledge.search
+        invocations = 0
+
+        async def revoke_before_repeat(*args, **kwargs):
+            nonlocal invocations
+            invocations += 1
+            if invocations == 2:
+                await app.state.knowledge_bases.replace_attachments(consumer, [])
+            return await original(*args, **kwargs)
+
+        monkeypatch.setattr(app.state.knowledge, "search", revoke_before_repeat)
+        app.state.runner.model_factory = lambda _: Model(responses=[])
+        run = ask(client, app, consumer)
+        first, second = [json.loads(call["result"]) for call in run["tool_calls"]]
+        assert first["hits"] and not second["hits"]
+        assert not second["retrieval_feedback"]["cache_hit"]
+        assert len(client.get(f"/api/runs/{run['id']}/knowledge/evidence").json()["evidence"]) == 1

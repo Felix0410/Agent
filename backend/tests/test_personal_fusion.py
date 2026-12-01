@@ -80,5 +80,41 @@ def test_iso_date_only_removed_from_recall_preflight():
 
     dated = "My algorithm preference for 2030-04-05"
     assert not suppressed_statement(_personal_recall_query(dated))
+    assert not suppressed_statement(_personal_recall_query("整理2030-04-05的安排"))
     assert suppressed_statement(_personal_recall_query(dated + " 415-555-0142"))
     assert suppressed_statement(_personal_recall_query("invalid 2030-13-50"))
+
+
+def test_typed_preference_stays_within_scope_and_ranks_active_values():
+    from minideerflow.memory.recall_policy import select_typed_preference
+
+    shared = {
+        "kind": "PREFERENCE",
+        "status": "ACTIVE",
+        "content": "汇总活动信息和行动项时，我喜欢用表格",
+        "updated_at": "2030-04-01",
+    }
+    matching = shared | {
+        "id": "schedule",
+        "scope_key": "activity and action item summaries",
+        "attribute": "summary format",
+    }
+    pinned = shared | {
+        "id": "pinned",
+        "scope_key": "global",
+        "attribute": "format",
+        "updated_at": "2030-04-02",
+    }
+    coding = shared | {"id": "coding", "scope_key": "coding format", "attribute": "format"}
+    stale = matching | {"id": "stale", "status": "SUPERSEDED", "updated_at": "2030-04-03"}
+    lesson = matching | {"id": "lesson", "kind": "LESSON"}
+    query = "整理我的日程和行程，按常用格式"
+    assert (
+        select_typed_preference(query, [matching, pinned, stale, coding, lesson], {"pinned"})
+        == matching
+    )
+    assert select_typed_preference("Describe a sunrise", [matching], set()) is None
+    extracted = matching | {"scope_key": "activity information and action items"}
+    assert select_typed_preference(query, [extracted], set()) == extracted
+    assert select_typed_preference("整理代码输出格式", [extracted], set()) is None
+    assert select_typed_preference(query, [coding], set()) is None

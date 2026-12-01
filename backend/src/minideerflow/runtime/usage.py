@@ -59,6 +59,49 @@ class RunUsage(BaseModel):
     model_usage: dict[str, ModelUsageGroup] | None = None
     research_attempts: dict[str, dict[str, int]] = Field(default_factory=dict)
     research_cache_hits: int | None = None
+    retrieval_diagnostics: dict | None = None
+
+
+def retrieval_observations(traces):
+    """从持久 ToolMessage 回执还原计数；旧 Run 或失败次数以未知呈现。"""
+    searches = [trace for trace in traces if trace.name == "search_knowledge"]
+    assessments = sum(trace.name == "assess_knowledge_evidence" for trace in traces)
+    history = [trace for trace in traces if trace.name == "search_history"]
+    if not searches and not assessments and not history:
+        return None
+    observations = []
+    for trace in searches:
+        if not trace.ok:
+            continue
+        try:
+            result = json.loads(trace.result)
+            if "retrieval_feedback" in result:
+                observations.append((result["retrieval_feedback"], not result["hits"]))
+        except (ValueError, TypeError, KeyError):
+            continue
+    feedback, empty = observations[-1] if observations else ({}, False)
+    return {
+        "search_tool_calls": len(searches),
+        "recorded_retrievals": sum(not item["cache_hit"] for item, _ in observations),
+        "cache_hits": sum(item["cache_hit"] for item, _ in observations),
+        "unclassified_search_calls": len(searches) - len(observations),
+        "assessment_tool_calls": assessments,
+        "history_tool_calls": len(history),
+        "history_repeated_calls": len(history)
+        - len({json.dumps(t.args, sort_keys=True) for t in history}),
+        "new_chunks_last": feedback.get("new_chunks"),
+        "unique_chunks_in_context": feedback.get("total_unique_chunks"),
+        "last_observation": (
+            "empty"
+            if empty
+            else "cache_hit"
+            if feedback.get("cache_hit")
+            else "no_gain"
+            if feedback.get("consecutive_no_gain")
+            else "unknown"
+        ),
+        "stop_reason": "unknown",
+    }
 
 
 class UsageRepository:
@@ -208,6 +251,7 @@ class UsageRepository:
             if waiting:
                 data["approval_wait_ms"] = waiting[0]
             data["recorded"] = True
+            data["retrieval_diagnostics"] = retrieval_observations(run.tool_calls)
             data["budget"] = json.loads(data.pop("budget_json"))
             data["context_breakdown"] = data["budget"].get("context_breakdown")
             data["summary_diagnostic"] = data["budget"].get("summary_diagnostic")
@@ -225,7 +269,8 @@ class UsageRepository:
                 data["summary_diagnostics_truncated"] = False
             # 源记录按 invocation ID 去重；未上报用量的调用保留未知。
             async with conn.execute(
-                """SELECT CASE WHEN source='summary' THEN 'summary' ELSE 'other' END AS category,
+                """SELECT CASE WHEN source IN ('summary','knowledge_assessment')
+                   THEN source ELSE 'other' END AS category,
                    COUNT(*) AS calls,SUM(provider_input_tokens) AS provider_input_tokens,
                    SUM(provider_output_tokens) AS provider_output_tokens,
                    SUM(provider_input_tokens IS NULL OR provider_output_tokens IS NULL) AS unknown_calls,

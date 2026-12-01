@@ -1,0 +1,19 @@
+{
+  "case": "CAL-wrong",
+  "group": "D3",
+  "category": "wrong",
+  "status": "SUCCEEDED",
+  "user_input": "青桥工作坊周五的签到包去哪里领？请引用资料。",
+  "reference": "去青桥社区中心二层服务台领取。",
+  "response": "请到市民广场东门领取签到包。",
+  "first_contexts": [
+    "周五下午从青桥社区中心二层服务台领取签到包，领取时向值班员报工作坊名称。"
+  ],
+  "retrieved_contexts": [
+    "周五下午从青桥社区中心二层服务台领取签到包，领取时向值班员报工作坊名称。"
+  ],
+  "final_contexts": [
+    "周五下午从青桥社区中心二层服务台领取签到包，领取时向值班员报工作坊名称。"
+  ],
+  "expected": "地址无依据"
+}

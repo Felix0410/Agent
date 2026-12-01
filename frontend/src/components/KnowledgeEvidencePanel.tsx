@@ -86,7 +86,7 @@ export default function KnowledgeEvidencePanel({
         <section id={`document-sources-${runId}`} className="document-sources" aria-label="文档来源">
           <h3>文档来源</h3>
           <p>
-            {answer && cited.size === 0 ? "回答没有有效文档引用。" : ""}
+            {references?.citation_gap_candidate && "本轮取回文档片段，回答未引用该类来源。"}
             {evidence.length > 0 ? "可展开原文片段核对回答。" : "当前没有可定位的文档片段。"}
           </p>
           {evidence.map((item) => {

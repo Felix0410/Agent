@@ -89,6 +89,7 @@ export type KnowledgeEvidence = {
 export type KnowledgeReferences = {
   evidence: KnowledgeEvidence[];
   invalid_reference_count: number;
+  citation_gap_candidate?: boolean;
 };
 
 export function listKnowledgeEvidence(runId: string): Promise<KnowledgeReferences> {

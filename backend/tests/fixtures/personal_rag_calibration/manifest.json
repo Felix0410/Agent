@@ -1,0 +1,12 @@
+{
+  "dataset": "personal-rag-calibration-1",
+  "gold_sha256": "3fa7c75d05176f101bf841a1a922069389d5757b3f9a9ce3d0863c161897c9e4",
+  "assets": {
+    "CAL-correct-D3.json": "c49d666278d0928bc99b0a6aa0af8164149610712d091f0b83ba4726603f5955",
+    "CAL-wrong-D3.json": "3ca00931c738af05a52a417f02e7eb07cf4038d94fd6b174e1321d0c144d9734",
+    "CAL-partial-D3.json": "50f657aedfa0a04cab976c790ae88eb9869446c2638a526fadf8ea2f426a40a0",
+    "CAL-contradiction-D3.json": "c3439f60e517d82dfa2b714abd415ca39cc55e0044c10817e388e30ccb083f0c",
+    "CAL-abstention-D3.json": "ed6829e2383d31db0f14cae13690d4fa9934d7c34430497b11ef5dd4a17722e2"
+  },
+  "model": "deepseek-flash"
+}

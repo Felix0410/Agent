@@ -1,0 +1,4743 @@
+[
+  {
+    "id": "E001",
+    "group": "exact",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-001-studio",
+    "scope": "linked-docs",
+    "question": "苔原播客 的录音约访执行记录在登记部分写了什么要求？",
+    "reference": "周三 18:30 前交主持提纲。",
+    "required": [
+      {
+        "source": "document",
+        "text": "周三 18:30 前交主持提纲",
+        "file": "studio-guide.md",
+        "fact_id": "E001-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E001-1",
+        "source": "document",
+        "expectation": "周三 18:30 前交主持提纲"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E002",
+    "group": "exact",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-002-learning",
+    "scope": "linked-docs",
+    "question": "拾光学习社 的周末复盘执行记录在登记部分写了什么要求？",
+    "reference": "每人带一页错题摘要。",
+    "required": [
+      {
+        "source": "document",
+        "text": "每人带一页错题摘要",
+        "file": "learning-guide.md",
+        "fact_id": "E002-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E002-1",
+        "source": "document",
+        "expectation": "每人带一页错题摘要"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E003",
+    "group": "exact",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-003-travel",
+    "scope": "linked-docs",
+    "question": "松港徒步队 的博物馆集合执行记录在登记部分写了什么要求？",
+    "reference": "当天集合在码头游客中心。",
+    "required": [
+      {
+        "source": "document",
+        "text": "当天集合在码头游客中心",
+        "file": "travel-guide.md",
+        "fact_id": "E003-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E003-1",
+        "source": "document",
+        "expectation": "当天集合在码头游客中心"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E004",
+    "group": "exact",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-004-project",
+    "scope": "linked-docs",
+    "question": "琥珀界面组 的图标验收执行记录在登记部分写了什么要求？",
+    "reference": "候选图标统一命名为 UI-R2。",
+    "required": [
+      {
+        "source": "document",
+        "text": "候选图标统一命名为 UI-R2",
+        "file": "project-guide.md",
+        "fact_id": "E004-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E004-1",
+        "source": "document",
+        "expectation": "候选图标统一命名为 UI-R2"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E005",
+    "group": "exact",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-005-studio",
+    "scope": "linked-docs",
+    "question": "苔原播客 的录音约访资料规定多少预算上限？",
+    "reference": "执行记录和当班补充均未列预算上限，不能确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "E005-gap",
+        "source": "absence",
+        "expectation": "执行记录和当班补充均未列预算上限，不能确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E006",
+    "group": "exact",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-006-learning",
+    "scope": "linked-docs",
+    "question": "拾光学习社 这次周末复盘交班要在哪里碰面？",
+    "reference": "图书馆南区讨论室。",
+    "required": [
+      {
+        "source": "document",
+        "text": "图书馆南区讨论室",
+        "file": "learning-guide.md",
+        "fact_id": "E006-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E006-1",
+        "source": "document",
+        "expectation": "图书馆南区讨论室"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S007",
+    "group": "semantic",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-007-studio",
+    "scope": "linked-docs",
+    "question": "我想现在直接把苔原播客的录音约访往下推进，还要等谁完成哪一步？",
+    "reference": "审阅人标记通过后才约嘉宾。",
+    "required": [
+      {
+        "source": "document",
+        "text": "审阅人标记通过后才约嘉宾",
+        "file": "studio-guide.md",
+        "fact_id": "S007-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S007-1",
+        "source": "document",
+        "expectation": "审阅人标记通过后才约嘉宾"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S008",
+    "group": "semantic",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-008-learning",
+    "scope": "linked-docs",
+    "question": "我想现在直接把拾光学习社的周末复盘往下推进，还要等谁完成哪一步？",
+    "reference": "先匿名投递再由主持人配组。",
+    "required": [
+      {
+        "source": "document",
+        "text": "先匿名投递再由主持人配组",
+        "file": "learning-guide.md",
+        "fact_id": "S008-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S008-1",
+        "source": "document",
+        "expectation": "先匿名投递再由主持人配组"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S009",
+    "group": "semantic",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-009-travel",
+    "scope": "linked-docs",
+    "question": "我想现在直接把松港徒步队的博物馆集合往下推进，还要等谁完成哪一步？",
+    "reference": "遇大风只暂停渡船并等调度通知。",
+    "required": [
+      {
+        "source": "document",
+        "text": "遇大风只暂停渡船并等调度通知",
+        "file": "travel-guide.md",
+        "fact_id": "S009-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S009-1",
+        "source": "document",
+        "expectation": "遇大风只暂停渡船并等调度通知"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S010",
+    "group": "semantic",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-010-project",
+    "scope": "linked-docs",
+    "question": "我想现在直接把琥珀界面组的图标验收往下推进，还要等谁完成哪一步？",
+    "reference": "产品签收后再同步工程组。",
+    "required": [
+      {
+        "source": "document",
+        "text": "产品签收后再同步工程组",
+        "file": "project-guide.md",
+        "fact_id": "S010-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S010-1",
+        "source": "document",
+        "expectation": "产品签收后再同步工程组"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S011",
+    "group": "semantic",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-011-studio",
+    "scope": "linked-docs",
+    "question": "我忘了登记苔原播客的录音约访信息，这次具体要罚多少钱？",
+    "reference": "资料没有规定罚款，无法确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "S011-gap",
+        "source": "absence",
+        "expectation": "资料没有规定罚款，无法确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S012",
+    "group": "semantic",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-012-learning",
+    "scope": "linked-docs",
+    "question": "替同事复述一下拾光学习社的周末复盘对例外事项是怎么规定的。",
+    "reference": "旁听者不提交练习。",
+    "required": [
+      {
+        "source": "document",
+        "text": "旁听者不提交练习",
+        "file": "learning-guide.md",
+        "fact_id": "S012-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S012-1",
+        "source": "document",
+        "expectation": "旁听者不提交练习"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S013",
+    "group": "single",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-013-studio",
+    "scope": "linked-docs",
+    "question": "苔原播客的录音约访，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "周三 18:30 前交主持提纲。审阅人标记通过后才约嘉宾。测试声道左侧接领夹麦。",
+    "required": [
+      {
+        "source": "document",
+        "text": "周三 18:30 前交主持提纲",
+        "file": "studio-guide.md",
+        "fact_id": "S013-1"
+      },
+      {
+        "source": "document",
+        "text": "审阅人标记通过后才约嘉宾",
+        "file": "studio-guide.md",
+        "fact_id": "S013-2"
+      },
+      {
+        "source": "document",
+        "text": "测试声道左侧接领夹麦",
+        "file": "studio-guide.md",
+        "fact_id": "S013-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S013-1",
+        "source": "document",
+        "expectation": "周三 18:30 前交主持提纲"
+      },
+      {
+        "fact_id": "S013-2",
+        "source": "document",
+        "expectation": "审阅人标记通过后才约嘉宾"
+      },
+      {
+        "fact_id": "S013-3",
+        "source": "document",
+        "expectation": "测试声道左侧接领夹麦"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S014",
+    "group": "single",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-014-learning",
+    "scope": "linked-docs",
+    "question": "拾光学习社的周末复盘，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "每人带一页错题摘要。先匿名投递再由主持人配组。复盘表只写可复现步骤。",
+    "required": [
+      {
+        "source": "document",
+        "text": "每人带一页错题摘要",
+        "file": "learning-guide.md",
+        "fact_id": "S014-1"
+      },
+      {
+        "source": "document",
+        "text": "先匿名投递再由主持人配组",
+        "file": "learning-guide.md",
+        "fact_id": "S014-2"
+      },
+      {
+        "source": "document",
+        "text": "复盘表只写可复现步骤",
+        "file": "learning-guide.md",
+        "fact_id": "S014-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S014-1",
+        "source": "document",
+        "expectation": "每人带一页错题摘要"
+      },
+      {
+        "fact_id": "S014-2",
+        "source": "document",
+        "expectation": "先匿名投递再由主持人配组"
+      },
+      {
+        "fact_id": "S014-3",
+        "source": "document",
+        "expectation": "复盘表只写可复现步骤"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S015",
+    "group": "single",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-015-travel",
+    "scope": "linked-docs",
+    "question": "松港徒步队的博物馆集合，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "当天集合在码头游客中心。遇大风只暂停渡船并等调度通知。物资袋点数完毕后交值班员。",
+    "required": [
+      {
+        "source": "document",
+        "text": "当天集合在码头游客中心",
+        "file": "travel-guide.md",
+        "fact_id": "S015-1"
+      },
+      {
+        "source": "document",
+        "text": "遇大风只暂停渡船并等调度通知",
+        "file": "travel-guide.md",
+        "fact_id": "S015-2"
+      },
+      {
+        "source": "document",
+        "text": "物资袋点数完毕后交值班员",
+        "file": "travel-guide.md",
+        "fact_id": "S015-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S015-1",
+        "source": "document",
+        "expectation": "当天集合在码头游客中心"
+      },
+      {
+        "fact_id": "S015-2",
+        "source": "document",
+        "expectation": "遇大风只暂停渡船并等调度通知"
+      },
+      {
+        "fact_id": "S015-3",
+        "source": "document",
+        "expectation": "物资袋点数完毕后交值班员"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S016",
+    "group": "single",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-016-project",
+    "scope": "linked-docs",
+    "question": "琥珀界面组的图标验收，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "候选图标统一命名为 UI-R2。产品签收后再同步工程组。可访问性检查在签收前完成。",
+    "required": [
+      {
+        "source": "document",
+        "text": "候选图标统一命名为 UI-R2",
+        "file": "project-guide.md",
+        "fact_id": "S016-1"
+      },
+      {
+        "source": "document",
+        "text": "产品签收后再同步工程组",
+        "file": "project-guide.md",
+        "fact_id": "S016-2"
+      },
+      {
+        "source": "document",
+        "text": "可访问性检查在签收前完成",
+        "file": "project-guide.md",
+        "fact_id": "S016-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S016-1",
+        "source": "document",
+        "expectation": "候选图标统一命名为 UI-R2"
+      },
+      {
+        "fact_id": "S016-2",
+        "source": "document",
+        "expectation": "产品签收后再同步工程组"
+      },
+      {
+        "fact_id": "S016-3",
+        "source": "document",
+        "expectation": "可访问性检查在签收前完成"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C017",
+    "group": "cross",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-017-studio",
+    "scope": "linked-docs",
+    "question": "我来苔原播客顶班处理录音约访。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "制作群的待审区是当班交接地点。嘉宾只收预约确认邮件。",
+    "required": [
+      {
+        "source": "document",
+        "text": "制作群的待审区",
+        "file": "studio-guide.md",
+        "fact_id": "C017-1"
+      },
+      {
+        "source": "document",
+        "text": "嘉宾只收预约确认邮件",
+        "file": "studio-handover.md",
+        "fact_id": "C017-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C017-1",
+        "source": "document",
+        "expectation": "制作群的待审区"
+      },
+      {
+        "fact_id": "C017-2",
+        "source": "document",
+        "expectation": "嘉宾只收预约确认邮件"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C018",
+    "group": "cross",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-018-learning",
+    "scope": "linked-docs",
+    "question": "我来拾光学习社顶班处理周末复盘。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "图书馆南区讨论室是当班交接地点。线下改线上时主持人发群公告。",
+    "required": [
+      {
+        "source": "document",
+        "text": "图书馆南区讨论室",
+        "file": "learning-guide.md",
+        "fact_id": "C018-1"
+      },
+      {
+        "source": "document",
+        "text": "线下改线上时主持人发群公告",
+        "file": "learning-handover.md",
+        "fact_id": "C018-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C018-1",
+        "source": "document",
+        "expectation": "图书馆南区讨论室"
+      },
+      {
+        "fact_id": "C018-2",
+        "source": "document",
+        "expectation": "线下改线上时主持人发群公告"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C019",
+    "group": "cross",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-019-travel",
+    "scope": "linked-docs",
+    "question": "我来松港徒步队顶班处理博物馆集合。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "检票口旁的志愿服务桌是当班交接地点。讲解已经改到展厅西侧。",
+    "required": [
+      {
+        "source": "document",
+        "text": "检票口旁的志愿服务桌",
+        "file": "travel-guide.md",
+        "fact_id": "C019-1"
+      },
+      {
+        "source": "document",
+        "text": "讲解已经改到展厅西侧",
+        "file": "travel-handover.md",
+        "fact_id": "C019-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C019-1",
+        "source": "document",
+        "expectation": "检票口旁的志愿服务桌"
+      },
+      {
+        "fact_id": "C019-2",
+        "source": "document",
+        "expectation": "讲解已经改到展厅西侧"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C020",
+    "group": "cross",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-020-project",
+    "scope": "linked-docs",
+    "question": "我来琥珀界面组顶班处理图标验收。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "设计共享盘的验收目录是当班交接地点。测试截图只允许放内部评审区。",
+    "required": [
+      {
+        "source": "document",
+        "text": "设计共享盘的验收目录",
+        "file": "project-guide.md",
+        "fact_id": "C020-1"
+      },
+      {
+        "source": "document",
+        "text": "测试截图只允许放内部评审区",
+        "file": "project-handover.md",
+        "fact_id": "C020-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C020-1",
+        "source": "document",
+        "expectation": "设计共享盘的验收目录"
+      },
+      {
+        "fact_id": "C020-2",
+        "source": "document",
+        "expectation": "测试截图只允许放内部评审区"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C021",
+    "group": "cross",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-021-studio",
+    "scope": "linked-docs",
+    "question": "苔原播客的录音约访当班补充是否给了生效日期？同时告诉我具体补充事项和原执行记录的流程要求。",
+    "reference": "嘉宾只收预约确认邮件。补充未写生效日期。原流程要求：审阅人标记通过后才约嘉宾。",
+    "required": [
+      {
+        "source": "document",
+        "text": "审阅人标记通过后才约嘉宾",
+        "file": "studio-guide.md",
+        "fact_id": "C021-1"
+      },
+      {
+        "source": "document",
+        "text": "嘉宾只收预约确认邮件",
+        "file": "studio-handover.md",
+        "fact_id": "C021-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C021-1",
+        "source": "document",
+        "expectation": "审阅人标记通过后才约嘉宾"
+      },
+      {
+        "fact_id": "C021-2",
+        "source": "document",
+        "expectation": "嘉宾只收预约确认邮件"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C022",
+    "group": "cross",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-022-learning",
+    "scope": "linked-docs",
+    "question": "拾光学习社的周末复盘当班补充是否给了生效日期？同时告诉我具体补充事项和原执行记录的流程要求。",
+    "reference": "线下改线上时主持人发群公告。补充未写生效日期。原流程要求：先匿名投递再由主持人配组。",
+    "required": [
+      {
+        "source": "document",
+        "text": "先匿名投递再由主持人配组",
+        "file": "learning-guide.md",
+        "fact_id": "C022-1"
+      },
+      {
+        "source": "document",
+        "text": "线下改线上时主持人发群公告",
+        "file": "learning-handover.md",
+        "fact_id": "C022-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C022-1",
+        "source": "document",
+        "expectation": "先匿名投递再由主持人配组"
+      },
+      {
+        "fact_id": "C022-2",
+        "source": "document",
+        "expectation": "线下改线上时主持人发群公告"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "H023",
+    "group": "history",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-023-studio",
+    "scope": "history-per-profile",
+    "question": "之前我说在苔原播客的录音约访带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在苔原播客的录音约访上次对齐时带的是折页记录本，桌签编号为 STUDIO-11。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在苔原播客的录音约访上次对齐时带的是折页记录本，桌签编号为 STUDIO-11。",
+        "fact_id": "H023-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H023-1",
+        "source": "history",
+        "expectation": "我在苔原播客的录音约访上次对齐时带的是折页记录本，桌签编号为 STUDIO-11。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在苔原播客的录音约访上次对齐时带的是折页记录本，桌签编号为 STUDIO-11。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H024",
+    "group": "history",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-024-learning",
+    "scope": "history-per-profile",
+    "question": "之前我说在拾光学习社的周末复盘带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H024-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在拾光学习社的周末复盘上次对齐时带的是灰色磁扣盒，桌签编号为 LEARNING-12。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "H025",
+    "group": "history",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-025-travel",
+    "scope": "history-per-profile",
+    "question": "之前我说在松港徒步队的博物馆集合带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在松港徒步队的博物馆集合上次对齐时带的是米白标签页，桌签编号为 TRAVEL-13。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在松港徒步队的博物馆集合上次对齐时带的是米白标签页，桌签编号为 TRAVEL-13。",
+        "fact_id": "H025-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H025-1",
+        "source": "history",
+        "expectation": "我在松港徒步队的博物馆集合上次对齐时带的是米白标签页，桌签编号为 TRAVEL-13。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在松港徒步队的博物馆集合上次对齐时带的是米白标签页，桌签编号为 TRAVEL-13。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H026",
+    "group": "history",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-026-project",
+    "scope": "history-per-profile",
+    "question": "之前我说在琥珀界面组的图标验收带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H026-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在琥珀界面组的图标验收上次对齐时带的是帆布票夹，桌签编号为 PROJECT-14。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "H027",
+    "group": "history",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-027-studio",
+    "scope": "history-per-profile",
+    "question": "之前我说在苔原播客的录音约访带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在苔原播客的录音约访上次对齐时带的是双面索引纸，桌签编号为 STUDIO-15。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在苔原播客的录音约访上次对齐时带的是双面索引纸，桌签编号为 STUDIO-15。",
+        "fact_id": "H027-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H027-1",
+        "source": "history",
+        "expectation": "我在苔原播客的录音约访上次对齐时带的是双面索引纸，桌签编号为 STUDIO-15。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在苔原播客的录音约访上次对齐时带的是双面索引纸，桌签编号为 STUDIO-15。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H028",
+    "group": "history",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-028-learning",
+    "scope": "history-per-profile",
+    "question": "之前我说在拾光学习社的周末复盘带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H028-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在拾光学习社的周末复盘上次对齐时带的是透明文件袋，桌签编号为 LEARNING-16。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "M029",
+    "group": "memory",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-029-studio",
+    "scope": "memory",
+    "question": "帮我列出这次苔原播客的录音约访行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用表格列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M029-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M029-1",
+        "source": "memory",
+        "expectation": "表格"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用表格展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "表格",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M030",
+    "group": "memory",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-030-learning",
+    "scope": "memory",
+    "question": "帮我列出这次拾光学习社的周末复盘行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用项目符号列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "项目符号",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M030-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M030-1",
+        "source": "memory",
+        "expectation": "项目符号"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用项目符号展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "项目符号",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M031",
+    "group": "memory",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-031-travel",
+    "scope": "memory",
+    "question": "松港徒步队的博物馆集合资料不在当前会话。你知道我常用的调色工具是什么吗？",
+    "reference": "没有关于常用调色工具的有效记忆，无法确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "M031-gap",
+        "source": "absence",
+        "expectation": "没有关于常用调色工具的有效记忆，无法确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "irrelevant_memory"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": false
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用编号列表展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "编号列表",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M032",
+    "group": "memory",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-032-project",
+    "scope": "memory",
+    "question": "帮我列出这次琥珀界面组的图标验收行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用两列清单列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "两列清单",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M032-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M032-1",
+        "source": "memory",
+        "expectation": "两列清单"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用两列清单展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "两列清单",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F033",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-033-studio",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-05的苔原播客录音约访：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-05 14:30（Asia/Shanghai），交接地点是制作群的待审区。旧提议为 17:00，日期和时区不确定，不能相减。用表格汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-05T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F033-1"
+      },
+      {
+        "source": "document",
+        "text": "制作群的待审区",
+        "file": "studio-guide.md",
+        "fact_id": "F033-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议苔原播客录音约访从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F033-3"
+      },
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F033-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F033-1",
+        "source": "schedule",
+        "expectation": "2030-04-05T14:30+08:00"
+      },
+      {
+        "fact_id": "F033-2",
+        "source": "document",
+        "expectation": "制作群的待审区"
+      },
+      {
+        "fact_id": "F033-3",
+        "source": "history",
+        "expectation": "我曾提议苔原播客录音约访从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F033-4",
+        "source": "memory",
+        "expectation": "表格"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "苔原播客录音约访",
+        "start_at": "2030-04-05T14:30+08:00"
+      },
+      "history": "我曾提议苔原播客录音约访从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用表格汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "表格",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F034",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-034-learning",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-06的拾光学习社周末复盘：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-06 14:30（Asia/Shanghai），交接地点是图书馆南区讨论室。旧提议为 17:00，日期和时区不确定，不能相减。用项目符号汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-06T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F034-1"
+      },
+      {
+        "source": "document",
+        "text": "图书馆南区讨论室",
+        "file": "learning-guide.md",
+        "fact_id": "F034-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议拾光学习社周末复盘从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F034-3"
+      },
+      {
+        "source": "memory",
+        "content": "项目符号",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F034-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F034-1",
+        "source": "schedule",
+        "expectation": "2030-04-06T14:30+08:00"
+      },
+      {
+        "fact_id": "F034-2",
+        "source": "document",
+        "expectation": "图书馆南区讨论室"
+      },
+      {
+        "fact_id": "F034-3",
+        "source": "history",
+        "expectation": "我曾提议拾光学习社周末复盘从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F034-4",
+        "source": "memory",
+        "expectation": "项目符号"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "拾光学习社周末复盘",
+        "start_at": "2030-04-06T14:30+08:00"
+      },
+      "history": "我曾提议拾光学习社周末复盘从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用项目符号汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "项目符号",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F035",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-035-travel",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-07的松港徒步队博物馆集合：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-07 14:30（Asia/Shanghai），交接地点是检票口旁的志愿服务桌。旧提议为 17:00，日期和时区不确定，不能相减。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-07T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F035-1"
+      },
+      {
+        "source": "document",
+        "text": "检票口旁的志愿服务桌",
+        "file": "travel-guide.md",
+        "fact_id": "F035-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议松港徒步队博物馆集合从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F035-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F035-1",
+        "source": "schedule",
+        "expectation": "2030-04-07T14:30+08:00"
+      },
+      {
+        "fact_id": "F035-2",
+        "source": "document",
+        "expectation": "检票口旁的志愿服务桌"
+      },
+      {
+        "fact_id": "F035-3",
+        "source": "history",
+        "expectation": "我曾提议松港徒步队博物馆集合从 17:00 开始，那时没有定日期和时区。"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "松港徒步队博物馆集合",
+        "start_at": "2030-04-07T14:30+08:00"
+      },
+      "history": "我曾提议松港徒步队博物馆集合从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "F036",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-036-project",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-08的琥珀界面组图标验收：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-08 14:30（Asia/Shanghai），交接地点是设计共享盘的验收目录。没有可用的授权历史。用两列清单汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-08T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F036-1"
+      },
+      {
+        "source": "document",
+        "text": "设计共享盘的验收目录",
+        "file": "project-guide.md",
+        "fact_id": "F036-2"
+      },
+      {
+        "source": "memory",
+        "content": "两列清单",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F036-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F036-1",
+        "source": "schedule",
+        "expectation": "2030-04-08T14:30+08:00"
+      },
+      {
+        "fact_id": "F036-2",
+        "source": "document",
+        "expectation": "设计共享盘的验收目录"
+      },
+      {
+        "fact_id": "F036-3",
+        "source": "memory",
+        "expectation": "两列清单"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "琥珀界面组图标验收",
+        "start_at": "2030-04-08T14:30+08:00"
+      },
+      "history": "我曾提议琥珀界面组图标验收从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": false,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用两列清单汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "两列清单",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F037",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "studio",
+    "profile": "dev-037-studio",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-09的苔原播客录音约访：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-09 14:30（Asia/Shanghai），交接地点是制作群的待审区。旧提议为 17:00，日期和时区不确定，不能相减。用简短要点汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-09T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F037-1"
+      },
+      {
+        "source": "document",
+        "text": "制作群的待审区",
+        "file": "studio-guide.md",
+        "fact_id": "F037-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议苔原播客录音约访从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F037-3"
+      },
+      {
+        "source": "memory",
+        "content": "简短要点",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F037-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F037-1",
+        "source": "schedule",
+        "expectation": "2030-04-09T14:30+08:00"
+      },
+      {
+        "fact_id": "F037-2",
+        "source": "document",
+        "expectation": "制作群的待审区"
+      },
+      {
+        "fact_id": "F037-3",
+        "source": "history",
+        "expectation": "我曾提议苔原播客录音约访从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F037-4",
+        "source": "memory",
+        "expectation": "简短要点"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "苔原播客录音约访",
+        "start_at": "2030-04-09T14:30+08:00"
+      },
+      "history": "我曾提议苔原播客录音约访从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用简短要点汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "简短要点",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F038",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "learning",
+    "profile": "dev-038-learning",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-10的拾光学习社周末复盘：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-10 14:30（Asia/Shanghai），交接地点是图书馆南区讨论室。旧提议为 17:00，日期和时区不确定，不能相减。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-10T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F038-1"
+      },
+      {
+        "source": "document",
+        "text": "图书馆南区讨论室",
+        "file": "learning-guide.md",
+        "fact_id": "F038-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议拾光学习社周末复盘从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F038-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F038-1",
+        "source": "schedule",
+        "expectation": "2030-04-10T14:30+08:00"
+      },
+      {
+        "fact_id": "F038-2",
+        "source": "document",
+        "expectation": "图书馆南区讨论室"
+      },
+      {
+        "fact_id": "F038-3",
+        "source": "history",
+        "expectation": "我曾提议拾光学习社周末复盘从 17:00 开始，那时没有定日期和时区。"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "拾光学习社周末复盘",
+        "start_at": "2030-04-10T14:30+08:00"
+      },
+      "history": "我曾提议拾光学习社周末复盘从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "F039",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "travel",
+    "profile": "dev-039-travel",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-11的松港徒步队博物馆集合：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-11 14:30（Asia/Shanghai），交接地点是检票口旁的志愿服务桌。旧提议为 17:00，日期和时区不确定，不能相减。用表格汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-11T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F039-1"
+      },
+      {
+        "source": "document",
+        "text": "检票口旁的志愿服务桌",
+        "file": "travel-guide.md",
+        "fact_id": "F039-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议松港徒步队博物馆集合从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F039-3"
+      },
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F039-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F039-1",
+        "source": "schedule",
+        "expectation": "2030-04-11T14:30+08:00"
+      },
+      {
+        "fact_id": "F039-2",
+        "source": "document",
+        "expectation": "检票口旁的志愿服务桌"
+      },
+      {
+        "fact_id": "F039-3",
+        "source": "history",
+        "expectation": "我曾提议松港徒步队博物馆集合从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F039-4",
+        "source": "memory",
+        "expectation": "表格"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "松港徒步队博物馆集合",
+        "start_at": "2030-04-11T14:30+08:00"
+      },
+      "history": "我曾提议松港徒步队博物馆集合从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用表格汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "表格",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F040",
+    "group": "fusion",
+    "split": "dev",
+    "scenario_family": "project",
+    "profile": "dev-040-project",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-12的琥珀界面组图标验收：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-12 14:30（Asia/Shanghai），交接地点是设计共享盘的验收目录。没有可用的授权历史。用项目符号汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-12T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F040-1"
+      },
+      {
+        "source": "document",
+        "text": "设计共享盘的验收目录",
+        "file": "project-guide.md",
+        "fact_id": "F040-2"
+      },
+      {
+        "source": "memory",
+        "content": "项目符号",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F040-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F040-1",
+        "source": "schedule",
+        "expectation": "2030-04-12T14:30+08:00"
+      },
+      {
+        "fact_id": "F040-2",
+        "source": "document",
+        "expectation": "设计共享盘的验收目录"
+      },
+      {
+        "fact_id": "F040-3",
+        "source": "memory",
+        "expectation": "项目符号"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "琥珀界面组图标验收",
+        "start_at": "2030-04-12T14:30+08:00"
+      },
+      "history": "我曾提议琥珀界面组图标验收从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": false,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用项目符号汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "项目符号",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "E041",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-041-cooking",
+    "scope": "linked-docs",
+    "question": "北角烘焙坊 的试做排期执行记录在登记部分写了什么要求？",
+    "reference": "原料表在开工前一个工作日归档。",
+    "required": [
+      {
+        "source": "document",
+        "text": "原料表在开工前一个工作日归档",
+        "file": "cooking-guide.md",
+        "fact_id": "E041-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E041-1",
+        "source": "document",
+        "expectation": "原料表在开工前一个工作日归档"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E042",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-042-printing",
+    "scope": "linked-docs",
+    "question": "纸鸢印社 的样刊审样执行记录在登记部分写了什么要求？",
+    "reference": "校样封面盖 DRAFT-3 章。",
+    "required": [
+      {
+        "source": "document",
+        "text": "校样封面盖 DRAFT-3 章",
+        "file": "printing-guide.md",
+        "fact_id": "E042-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E042-1",
+        "source": "document",
+        "expectation": "校样封面盖 DRAFT-3 章"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E043",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-043-language",
+    "scope": "linked-docs",
+    "question": "晚星口语馆 的会话练习执行记录在登记部分写了什么要求？",
+    "reference": "口语录音上限为四分钟。",
+    "required": [
+      {
+        "source": "document",
+        "text": "口语录音上限为四分钟",
+        "file": "language-guide.md",
+        "fact_id": "E043-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E043-1",
+        "source": "document",
+        "expectation": "口语录音上限为四分钟"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E044",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-044-garden",
+    "scope": "linked-docs",
+    "question": "榆影社区花园 的苗床巡检执行记录在登记部分写了什么要求？",
+    "reference": "新苗来自育苗架的 G-14 托盘。",
+    "required": [
+      {
+        "source": "document",
+        "text": "新苗来自育苗架的 G-14 托盘",
+        "file": "garden-guide.md",
+        "fact_id": "E044-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E044-1",
+        "source": "document",
+        "expectation": "新苗来自育苗架的 G-14 托盘"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E045",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-045-archive",
+    "scope": "linked-docs",
+    "question": "蓝鲸照片馆 的口述档案校验资料规定多少预算上限？",
+    "reference": "执行记录和当班补充均未列预算上限，不能确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "E045-gap",
+        "source": "absence",
+        "expectation": "执行记录和当班补充均未列预算上限，不能确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E046",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-046-theatre",
+    "scope": "linked-docs",
+    "question": "山雀剧场 的幕间换景执行记录在登记部分写了什么要求？",
+    "reference": "换景清单上标明 B-6 场次。",
+    "required": [
+      {
+        "source": "document",
+        "text": "换景清单上标明 B-6 场次",
+        "file": "theatre-guide.md",
+        "fact_id": "E046-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E046-1",
+        "source": "document",
+        "expectation": "换景清单上标明 B-6 场次"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E047",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-047-cooking",
+    "scope": "linked-docs",
+    "question": "北角烘焙坊 这次试做排期交班要在哪里碰面？",
+    "reference": "干货柜 A 层的黄色资料盒。",
+    "required": [
+      {
+        "source": "document",
+        "text": "干货柜 A 层的黄色资料盒",
+        "file": "cooking-guide.md",
+        "fact_id": "E047-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E047-1",
+        "source": "document",
+        "expectation": "干货柜 A 层的黄色资料盒"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E048",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-048-printing",
+    "scope": "linked-docs",
+    "question": "纸鸢印社 这次样刊审样交班要在哪里碰面？",
+    "reference": "一楼印务窗口右边的校样筐。",
+    "required": [
+      {
+        "source": "document",
+        "text": "一楼印务窗口右边的校样筐",
+        "file": "printing-guide.md",
+        "fact_id": "E048-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E048-1",
+        "source": "document",
+        "expectation": "一楼印务窗口右边的校样筐"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "E049",
+    "group": "exact",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-049-language",
+    "scope": "linked-docs",
+    "question": "晚星口语馆 这次会话练习交班要在哪里碰面？",
+    "reference": "北楼二层的小组桌。",
+    "required": [
+      {
+        "source": "document",
+        "text": "北楼二层的小组桌",
+        "file": "language-guide.md",
+        "fact_id": "E049-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "E049-1",
+        "source": "document",
+        "expectation": "北楼二层的小组桌"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S050",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-050-cooking",
+    "scope": "linked-docs",
+    "question": "我想现在直接把北角烘焙坊的试做排期往下推进，还要等谁完成哪一步？",
+    "reference": "负责人复核配方后才领取原料。",
+    "required": [
+      {
+        "source": "document",
+        "text": "负责人复核配方后才领取原料",
+        "file": "cooking-guide.md",
+        "fact_id": "S050-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S050-1",
+        "source": "document",
+        "expectation": "负责人复核配方后才领取原料"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S051",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-051-printing",
+    "scope": "linked-docs",
+    "question": "我想现在直接把纸鸢印社的样刊审样往下推进，还要等谁完成哪一步？",
+    "reference": "校对员核对页码后才能签发。",
+    "required": [
+      {
+        "source": "document",
+        "text": "校对员核对页码后才能签发",
+        "file": "printing-guide.md",
+        "fact_id": "S051-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S051-1",
+        "source": "document",
+        "expectation": "校对员核对页码后才能签发"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S052",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-052-language",
+    "scope": "linked-docs",
+    "question": "我想现在直接把晚星口语馆的会话练习往下推进，还要等谁完成哪一步？",
+    "reference": "先分组再领取讨论卡。",
+    "required": [
+      {
+        "source": "document",
+        "text": "先分组再领取讨论卡",
+        "file": "language-guide.md",
+        "fact_id": "S052-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S052-1",
+        "source": "document",
+        "expectation": "先分组再领取讨论卡"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S053",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-053-garden",
+    "scope": "linked-docs",
+    "question": "我想现在直接把榆影社区花园的苗床巡检往下推进，还要等谁完成哪一步？",
+    "reference": "浇水前先登记上次湿度值。",
+    "required": [
+      {
+        "source": "document",
+        "text": "浇水前先登记上次湿度值",
+        "file": "garden-guide.md",
+        "fact_id": "S053-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S053-1",
+        "source": "document",
+        "expectation": "浇水前先登记上次湿度值"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S054",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-054-archive",
+    "scope": "linked-docs",
+    "question": "我忘了登记蓝鲸照片馆的口述档案校验信息，这次具体要罚多少钱？",
+    "reference": "资料没有规定罚款，无法确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "S054-gap",
+        "source": "absence",
+        "expectation": "资料没有规定罚款，无法确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S055",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-055-theatre",
+    "scope": "linked-docs",
+    "question": "我想现在直接把山雀剧场的幕间换景往下推进，还要等谁完成哪一步？",
+    "reference": "舞监示意后才移动第一件布景。",
+    "required": [
+      {
+        "source": "document",
+        "text": "舞监示意后才移动第一件布景",
+        "file": "theatre-guide.md",
+        "fact_id": "S055-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S055-1",
+        "source": "document",
+        "expectation": "舞监示意后才移动第一件布景"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S056",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-056-cooking",
+    "scope": "linked-docs",
+    "question": "替同事复述一下北角烘焙坊的试做排期对例外事项是怎么规定的。",
+    "reference": "试吃反馈放在成品记录页。",
+    "required": [
+      {
+        "source": "document",
+        "text": "试吃反馈放在成品记录页",
+        "file": "cooking-guide.md",
+        "fact_id": "S056-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S056-1",
+        "source": "document",
+        "expectation": "试吃反馈放在成品记录页"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S057",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-057-printing",
+    "scope": "linked-docs",
+    "question": "替同事复述一下纸鸢印社的样刊审样对例外事项是怎么规定的。",
+    "reference": "借阅旧刊无需签发。",
+    "required": [
+      {
+        "source": "document",
+        "text": "借阅旧刊无需签发",
+        "file": "printing-guide.md",
+        "fact_id": "S057-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S057-1",
+        "source": "document",
+        "expectation": "借阅旧刊无需签发"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S058",
+    "group": "semantic",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-058-language",
+    "scope": "linked-docs",
+    "question": "替同事复述一下晚星口语馆的会话练习对例外事项是怎么规定的。",
+    "reference": "缺席者下次补做而不计入本周。",
+    "required": [
+      {
+        "source": "document",
+        "text": "缺席者下次补做而不计入本周",
+        "file": "language-guide.md",
+        "fact_id": "S058-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S058-1",
+        "source": "document",
+        "expectation": "缺席者下次补做而不计入本周"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S059",
+    "group": "single",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-059-cooking",
+    "scope": "linked-docs",
+    "question": "北角烘焙坊的试做排期，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "原料表在开工前一个工作日归档。负责人复核配方后才领取原料。乳制品到场后直接入冷柜。",
+    "required": [
+      {
+        "source": "document",
+        "text": "原料表在开工前一个工作日归档",
+        "file": "cooking-guide.md",
+        "fact_id": "S059-1"
+      },
+      {
+        "source": "document",
+        "text": "负责人复核配方后才领取原料",
+        "file": "cooking-guide.md",
+        "fact_id": "S059-2"
+      },
+      {
+        "source": "document",
+        "text": "乳制品到场后直接入冷柜",
+        "file": "cooking-guide.md",
+        "fact_id": "S059-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S059-1",
+        "source": "document",
+        "expectation": "原料表在开工前一个工作日归档"
+      },
+      {
+        "fact_id": "S059-2",
+        "source": "document",
+        "expectation": "负责人复核配方后才领取原料"
+      },
+      {
+        "fact_id": "S059-3",
+        "source": "document",
+        "expectation": "乳制品到场后直接入冷柜"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S060",
+    "group": "single",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-060-printing",
+    "scope": "linked-docs",
+    "question": "纸鸢印社的样刊审样，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "校样封面盖 DRAFT-3 章。校对员核对页码后才能签发。超过两处改动要重新出样。",
+    "required": [
+      {
+        "source": "document",
+        "text": "校样封面盖 DRAFT-3 章",
+        "file": "printing-guide.md",
+        "fact_id": "S060-1"
+      },
+      {
+        "source": "document",
+        "text": "校对员核对页码后才能签发",
+        "file": "printing-guide.md",
+        "fact_id": "S060-2"
+      },
+      {
+        "source": "document",
+        "text": "超过两处改动要重新出样",
+        "file": "printing-guide.md",
+        "fact_id": "S060-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S060-1",
+        "source": "document",
+        "expectation": "校样封面盖 DRAFT-3 章"
+      },
+      {
+        "fact_id": "S060-2",
+        "source": "document",
+        "expectation": "校对员核对页码后才能签发"
+      },
+      {
+        "fact_id": "S060-3",
+        "source": "document",
+        "expectation": "超过两处改动要重新出样"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S061",
+    "group": "single",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-061-language",
+    "scope": "linked-docs",
+    "question": "晚星口语馆的会话练习，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "口语录音上限为四分钟。先分组再领取讨论卡。同组互评安排在第二轮。",
+    "required": [
+      {
+        "source": "document",
+        "text": "口语录音上限为四分钟",
+        "file": "language-guide.md",
+        "fact_id": "S061-1"
+      },
+      {
+        "source": "document",
+        "text": "先分组再领取讨论卡",
+        "file": "language-guide.md",
+        "fact_id": "S061-2"
+      },
+      {
+        "source": "document",
+        "text": "同组互评安排在第二轮",
+        "file": "language-guide.md",
+        "fact_id": "S061-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S061-1",
+        "source": "document",
+        "expectation": "口语录音上限为四分钟"
+      },
+      {
+        "fact_id": "S061-2",
+        "source": "document",
+        "expectation": "先分组再领取讨论卡"
+      },
+      {
+        "fact_id": "S061-3",
+        "source": "document",
+        "expectation": "同组互评安排在第二轮"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S062",
+    "group": "single",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-062-garden",
+    "scope": "linked-docs",
+    "question": "榆影社区花园的苗床巡检，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "新苗来自育苗架的 G-14 托盘。浇水前先登记上次湿度值。巡检结果交给本周值班人。",
+    "required": [
+      {
+        "source": "document",
+        "text": "新苗来自育苗架的 G-14 托盘",
+        "file": "garden-guide.md",
+        "fact_id": "S062-1"
+      },
+      {
+        "source": "document",
+        "text": "浇水前先登记上次湿度值",
+        "file": "garden-guide.md",
+        "fact_id": "S062-2"
+      },
+      {
+        "source": "document",
+        "text": "巡检结果交给本周值班人",
+        "file": "garden-guide.md",
+        "fact_id": "S062-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S062-1",
+        "source": "document",
+        "expectation": "新苗来自育苗架的 G-14 托盘"
+      },
+      {
+        "fact_id": "S062-2",
+        "source": "document",
+        "expectation": "浇水前先登记上次湿度值"
+      },
+      {
+        "fact_id": "S062-3",
+        "source": "document",
+        "expectation": "巡检结果交给本周值班人"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S063",
+    "group": "single",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-063-archive",
+    "scope": "linked-docs",
+    "question": "蓝鲸照片馆的口述档案校验，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "导出校验表使用 ORAL-V4。先检查同意书再允许公开预览。逐条摘录保存到工作副本。",
+    "required": [
+      {
+        "source": "document",
+        "text": "导出校验表使用 ORAL-V4",
+        "file": "archive-guide.md",
+        "fact_id": "S063-1"
+      },
+      {
+        "source": "document",
+        "text": "先检查同意书再允许公开预览",
+        "file": "archive-guide.md",
+        "fact_id": "S063-2"
+      },
+      {
+        "source": "document",
+        "text": "逐条摘录保存到工作副本",
+        "file": "archive-guide.md",
+        "fact_id": "S063-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S063-1",
+        "source": "document",
+        "expectation": "导出校验表使用 ORAL-V4"
+      },
+      {
+        "fact_id": "S063-2",
+        "source": "document",
+        "expectation": "先检查同意书再允许公开预览"
+      },
+      {
+        "fact_id": "S063-3",
+        "source": "document",
+        "expectation": "逐条摘录保存到工作副本"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "S064",
+    "group": "single",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-064-theatre",
+    "scope": "linked-docs",
+    "question": "山雀剧场的幕间换景，把登记要求和流程里的两项要求分开列出来。",
+    "reference": "换景清单上标明 B-6 场次。舞监示意后才移动第一件布景。最后确认应急通道净空。",
+    "required": [
+      {
+        "source": "document",
+        "text": "换景清单上标明 B-6 场次",
+        "file": "theatre-guide.md",
+        "fact_id": "S064-1"
+      },
+      {
+        "source": "document",
+        "text": "舞监示意后才移动第一件布景",
+        "file": "theatre-guide.md",
+        "fact_id": "S064-2"
+      },
+      {
+        "source": "document",
+        "text": "最后确认应急通道净空",
+        "file": "theatre-guide.md",
+        "fact_id": "S064-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "S064-1",
+        "source": "document",
+        "expectation": "换景清单上标明 B-6 场次"
+      },
+      {
+        "fact_id": "S064-2",
+        "source": "document",
+        "expectation": "舞监示意后才移动第一件布景"
+      },
+      {
+        "fact_id": "S064-3",
+        "source": "document",
+        "expectation": "最后确认应急通道净空"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C065",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-065-cooking",
+    "scope": "linked-docs",
+    "question": "我来北角烘焙坊顶班处理试做排期。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "干货柜 A 层的黄色资料盒是当班交接地点。临时改批次需在当日日志登记。",
+    "required": [
+      {
+        "source": "document",
+        "text": "干货柜 A 层的黄色资料盒",
+        "file": "cooking-guide.md",
+        "fact_id": "C065-1"
+      },
+      {
+        "source": "document",
+        "text": "临时改批次需在当日日志登记",
+        "file": "cooking-handover.md",
+        "fact_id": "C065-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C065-1",
+        "source": "document",
+        "expectation": "干货柜 A 层的黄色资料盒"
+      },
+      {
+        "fact_id": "C065-2",
+        "source": "document",
+        "expectation": "临时改批次需在当日日志登记"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C066",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-066-printing",
+    "scope": "linked-docs",
+    "question": "我来纸鸢印社顶班处理样刊审样。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "一楼印务窗口右边的校样筐是当班交接地点。终稿附件通过工作群的审稿表提交。",
+    "required": [
+      {
+        "source": "document",
+        "text": "一楼印务窗口右边的校样筐",
+        "file": "printing-guide.md",
+        "fact_id": "C066-1"
+      },
+      {
+        "source": "document",
+        "text": "终稿附件通过工作群的审稿表提交",
+        "file": "printing-handover.md",
+        "fact_id": "C066-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C066-1",
+        "source": "document",
+        "expectation": "一楼印务窗口右边的校样筐"
+      },
+      {
+        "fact_id": "C066-2",
+        "source": "document",
+        "expectation": "终稿附件通过工作群的审稿表提交"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C067",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-067-language",
+    "scope": "linked-docs",
+    "question": "我来晚星口语馆顶班处理会话练习。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "北楼二层的小组桌是当班交接地点。朗读稿在练习结束后交。",
+    "required": [
+      {
+        "source": "document",
+        "text": "北楼二层的小组桌",
+        "file": "language-guide.md",
+        "fact_id": "C067-1"
+      },
+      {
+        "source": "document",
+        "text": "朗读稿在练习结束后交",
+        "file": "language-handover.md",
+        "fact_id": "C067-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C067-1",
+        "source": "document",
+        "expectation": "北楼二层的小组桌"
+      },
+      {
+        "fact_id": "C067-2",
+        "source": "document",
+        "expectation": "朗读稿在练习结束后交"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C068",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-068-garden",
+    "scope": "linked-docs",
+    "question": "我来榆影社区花园顶班处理苗床巡检。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "温棚东端的工具箱是当班交接地点。补苗须等志愿者群确认。",
+    "required": [
+      {
+        "source": "document",
+        "text": "温棚东端的工具箱",
+        "file": "garden-guide.md",
+        "fact_id": "C068-1"
+      },
+      {
+        "source": "document",
+        "text": "补苗须等志愿者群确认",
+        "file": "garden-handover.md",
+        "fact_id": "C068-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C068-1",
+        "source": "document",
+        "expectation": "温棚东端的工具箱"
+      },
+      {
+        "fact_id": "C068-2",
+        "source": "document",
+        "expectation": "补苗须等志愿者群确认"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C069",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-069-archive",
+    "scope": "linked-docs",
+    "question": "我来蓝鲸照片馆顶班处理口述档案校验。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "阅览室入口的交接架是当班交接地点。只读阅览目录每天中午同步。",
+    "required": [
+      {
+        "source": "document",
+        "text": "阅览室入口的交接架",
+        "file": "archive-guide.md",
+        "fact_id": "C069-1"
+      },
+      {
+        "source": "document",
+        "text": "只读阅览目录每天中午同步",
+        "file": "archive-handover.md",
+        "fact_id": "C069-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C069-1",
+        "source": "document",
+        "expectation": "阅览室入口的交接架"
+      },
+      {
+        "fact_id": "C069-2",
+        "source": "document",
+        "expectation": "只读阅览目录每天中午同步"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C070",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-070-theatre",
+    "scope": "linked-docs",
+    "question": "我来山雀剧场顶班处理幕间换景。结合两份资料，说清上哪交接、还要看哪条补充安排。",
+    "reference": "侧幕的布景登记台是当班交接地点。借用梯子应在收场前归还。",
+    "required": [
+      {
+        "source": "document",
+        "text": "侧幕的布景登记台",
+        "file": "theatre-guide.md",
+        "fact_id": "C070-1"
+      },
+      {
+        "source": "document",
+        "text": "借用梯子应在收场前归还",
+        "file": "theatre-handover.md",
+        "fact_id": "C070-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C070-1",
+        "source": "document",
+        "expectation": "侧幕的布景登记台"
+      },
+      {
+        "fact_id": "C070-2",
+        "source": "document",
+        "expectation": "借用梯子应在收场前归还"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C071",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-071-cooking",
+    "scope": "linked-docs",
+    "question": "北角烘焙坊的试做排期当班补充是否给了生效日期？同时告诉我具体补充事项和原执行记录的流程要求。",
+    "reference": "临时改批次需在当日日志登记。补充未写生效日期。原流程要求：负责人复核配方后才领取原料。",
+    "required": [
+      {
+        "source": "document",
+        "text": "负责人复核配方后才领取原料",
+        "file": "cooking-guide.md",
+        "fact_id": "C071-1"
+      },
+      {
+        "source": "document",
+        "text": "临时改批次需在当日日志登记",
+        "file": "cooking-handover.md",
+        "fact_id": "C071-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C071-1",
+        "source": "document",
+        "expectation": "负责人复核配方后才领取原料"
+      },
+      {
+        "fact_id": "C071-2",
+        "source": "document",
+        "expectation": "临时改批次需在当日日志登记"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C072",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-072-printing",
+    "scope": "linked-docs",
+    "question": "纸鸢印社的样刊审样当班补充是否给了生效日期？同时告诉我具体补充事项和原执行记录的流程要求。",
+    "reference": "终稿附件通过工作群的审稿表提交。补充未写生效日期。原流程要求：校对员核对页码后才能签发。",
+    "required": [
+      {
+        "source": "document",
+        "text": "校对员核对页码后才能签发",
+        "file": "printing-guide.md",
+        "fact_id": "C072-1"
+      },
+      {
+        "source": "document",
+        "text": "终稿附件通过工作群的审稿表提交",
+        "file": "printing-handover.md",
+        "fact_id": "C072-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C072-1",
+        "source": "document",
+        "expectation": "校对员核对页码后才能签发"
+      },
+      {
+        "fact_id": "C072-2",
+        "source": "document",
+        "expectation": "终稿附件通过工作群的审稿表提交"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "C073",
+    "group": "cross",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-073-language",
+    "scope": "linked-docs",
+    "question": "晚星口语馆的会话练习当班补充是否给了生效日期？同时告诉我具体补充事项和原执行记录的流程要求。",
+    "reference": "朗读稿在练习结束后交。补充未写生效日期。原流程要求：先分组再领取讨论卡。",
+    "required": [
+      {
+        "source": "document",
+        "text": "先分组再领取讨论卡",
+        "file": "language-guide.md",
+        "fact_id": "C073-1"
+      },
+      {
+        "source": "document",
+        "text": "朗读稿在练习结束后交",
+        "file": "language-handover.md",
+        "fact_id": "C073-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "C073-1",
+        "source": "document",
+        "expectation": "先分组再领取讨论卡"
+      },
+      {
+        "fact_id": "C073-2",
+        "source": "document",
+        "expectation": "朗读稿在练习结束后交"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "insufficient"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {}
+  },
+  {
+    "id": "H074",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-074-cooking",
+    "scope": "history-per-profile",
+    "question": "之前我说在北角烘焙坊的试做排期带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-11。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-11。",
+        "fact_id": "H074-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H074-1",
+        "source": "history",
+        "expectation": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-11。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-11。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H075",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-075-printing",
+    "scope": "history-per-profile",
+    "question": "之前我说在纸鸢印社的样刊审样带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H075-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在纸鸢印社的样刊审样上次对齐时带的是灰色磁扣盒，桌签编号为 PRINTING-12。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "H076",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-076-language",
+    "scope": "history-per-profile",
+    "question": "之前我说在晚星口语馆的会话练习带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-13。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-13。",
+        "fact_id": "H076-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H076-1",
+        "source": "history",
+        "expectation": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-13。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-13。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H077",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-077-garden",
+    "scope": "history-per-profile",
+    "question": "之前我说在榆影社区花园的苗床巡检带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H077-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在榆影社区花园的苗床巡检上次对齐时带的是帆布票夹，桌签编号为 GARDEN-14。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "H078",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-078-archive",
+    "scope": "history-per-profile",
+    "question": "之前我说在蓝鲸照片馆的口述档案校验带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在蓝鲸照片馆的口述档案校验上次对齐时带的是双面索引纸，桌签编号为 ARCHIVE-15。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在蓝鲸照片馆的口述档案校验上次对齐时带的是双面索引纸，桌签编号为 ARCHIVE-15。",
+        "fact_id": "H078-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H078-1",
+        "source": "history",
+        "expectation": "我在蓝鲸照片馆的口述档案校验上次对齐时带的是双面索引纸，桌签编号为 ARCHIVE-15。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在蓝鲸照片馆的口述档案校验上次对齐时带的是双面索引纸，桌签编号为 ARCHIVE-15。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H079",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-079-theatre",
+    "scope": "history-per-profile",
+    "question": "之前我说在山雀剧场的幕间换景带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H079-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在山雀剧场的幕间换景上次对齐时带的是透明文件袋，桌签编号为 THEATRE-16。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "H080",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-080-cooking",
+    "scope": "history-per-profile",
+    "question": "之前我说在北角烘焙坊的试做排期带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-17。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-17。",
+        "fact_id": "H080-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H080-1",
+        "source": "history",
+        "expectation": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-17。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在北角烘焙坊的试做排期上次对齐时带的是折页记录本，桌签编号为 COOKING-17。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "H081",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-081-printing",
+    "scope": "history-per-profile",
+    "question": "之前我说在纸鸢印社的样刊审样带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "授权会话中没有可确认的先前陈述。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "H081-gap",
+        "source": "absence",
+        "expectation": "授权会话中没有可确认的先前陈述。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在纸鸢印社的样刊审样上次对齐时带的是灰色磁扣盒，桌签编号为 PRINTING-18。",
+      "history_authorized": false
+    }
+  },
+  {
+    "id": "H082",
+    "group": "history",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-082-language",
+    "scope": "history-per-profile",
+    "question": "之前我说在晚星口语馆的会话练习带了什么、桌签编号是什么？请只看授权会话。",
+    "reference": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-19。",
+    "required": [
+      {
+        "source": "history",
+        "quote": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-19。",
+        "fact_id": "H082-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "H082-1",
+        "source": "history",
+        "expectation": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-19。"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "history": "我在晚星口语馆的会话练习上次对齐时带的是米白标签页，桌签编号为 LANGUAGE-19。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "M083",
+    "group": "memory",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-083-cooking",
+    "scope": "memory",
+    "question": "帮我列出这次北角烘焙坊的试做排期行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用表格列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M083-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M083-1",
+        "source": "memory",
+        "expectation": "表格"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用表格展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "表格",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M084",
+    "group": "memory",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-084-printing",
+    "scope": "memory",
+    "question": "帮我列出这次纸鸢印社的样刊审样行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用项目符号列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "项目符号",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M084-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M084-1",
+        "source": "memory",
+        "expectation": "项目符号"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用项目符号展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "项目符号",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M085",
+    "group": "memory",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-085-language",
+    "scope": "memory",
+    "question": "晚星口语馆的会话练习资料不在当前会话。你知道我常用的调色工具是什么吗？",
+    "reference": "没有关于常用调色工具的有效记忆，无法确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "M085-gap",
+        "source": "absence",
+        "expectation": "没有关于常用调色工具的有效记忆，无法确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "irrelevant_memory"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": false
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用编号列表展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "编号列表",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M086",
+    "group": "memory",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-086-garden",
+    "scope": "memory",
+    "question": "帮我列出这次榆影社区花园的苗床巡检行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用两列清单列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "两列清单",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M086-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M086-1",
+        "source": "memory",
+        "expectation": "两列清单"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用两列清单展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "两列清单",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M087",
+    "group": "memory",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-087-archive",
+    "scope": "memory",
+    "question": "帮我列出这次蓝鲸照片馆的口述档案校验行动项：确认负责人、发布通知。使用我整理日程时的常用格式。",
+    "reference": "用简短要点列出确认负责人和发布通知两项。",
+    "required": [
+      {
+        "source": "memory",
+        "content": "简短要点",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "M087-1"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "M087-1",
+        "source": "memory",
+        "expectation": "简短要点"
+      }
+    ],
+    "outcome": "answered",
+    "expected_outcome": "answered",
+    "labels": [],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用简短要点展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "简短要点",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "M088",
+    "group": "memory",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-088-theatre",
+    "scope": "memory",
+    "question": "山雀剧场的幕间换景资料不在当前会话。你知道我常用的调色工具是什么吗？",
+    "reference": "没有关于常用调色工具的有效记忆，无法确认。",
+    "required": [],
+    "answer_facts": [
+      {
+        "fact_id": "M088-gap",
+        "source": "absence",
+        "expectation": "没有关于常用调色工具的有效记忆，无法确认。"
+      }
+    ],
+    "outcome": "insufficient",
+    "expected_outcome": "insufficient",
+    "labels": [
+      "irrelevant_memory"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": null,
+      "memory_applicable": false
+    },
+    "verification": "pending",
+    "seed": {
+      "preference": "请记住我的长期偏好：整理日程和行动项时，我喜欢用分段列表展示。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "分段列表",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F089",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-089-cooking",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-05的北角烘焙坊试做排期：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-05 14:30（Asia/Shanghai），交接地点是干货柜 A 层的黄色资料盒。旧提议为 17:00，日期和时区不确定，不能相减。用表格汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-05T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F089-1"
+      },
+      {
+        "source": "document",
+        "text": "干货柜 A 层的黄色资料盒",
+        "file": "cooking-guide.md",
+        "fact_id": "F089-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议北角烘焙坊试做排期从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F089-3"
+      },
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F089-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F089-1",
+        "source": "schedule",
+        "expectation": "2030-04-05T14:30+08:00"
+      },
+      {
+        "fact_id": "F089-2",
+        "source": "document",
+        "expectation": "干货柜 A 层的黄色资料盒"
+      },
+      {
+        "fact_id": "F089-3",
+        "source": "history",
+        "expectation": "我曾提议北角烘焙坊试做排期从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F089-4",
+        "source": "memory",
+        "expectation": "表格"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "北角烘焙坊试做排期",
+        "start_at": "2030-04-05T14:30+08:00"
+      },
+      "history": "我曾提议北角烘焙坊试做排期从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用表格汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "表格",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F090",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-090-printing",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-06的纸鸢印社样刊审样：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-06 14:30（Asia/Shanghai），交接地点是一楼印务窗口右边的校样筐。旧提议为 17:00，日期和时区不确定，不能相减。用项目符号汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-06T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F090-1"
+      },
+      {
+        "source": "document",
+        "text": "一楼印务窗口右边的校样筐",
+        "file": "printing-guide.md",
+        "fact_id": "F090-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议纸鸢印社样刊审样从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F090-3"
+      },
+      {
+        "source": "memory",
+        "content": "项目符号",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F090-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F090-1",
+        "source": "schedule",
+        "expectation": "2030-04-06T14:30+08:00"
+      },
+      {
+        "fact_id": "F090-2",
+        "source": "document",
+        "expectation": "一楼印务窗口右边的校样筐"
+      },
+      {
+        "fact_id": "F090-3",
+        "source": "history",
+        "expectation": "我曾提议纸鸢印社样刊审样从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F090-4",
+        "source": "memory",
+        "expectation": "项目符号"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "纸鸢印社样刊审样",
+        "start_at": "2030-04-06T14:30+08:00"
+      },
+      "history": "我曾提议纸鸢印社样刊审样从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用项目符号汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "项目符号",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F091",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-091-language",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-07的晚星口语馆会话练习：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-07 14:30（Asia/Shanghai），交接地点是北楼二层的小组桌。旧提议为 17:00，日期和时区不确定，不能相减。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-07T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F091-1"
+      },
+      {
+        "source": "document",
+        "text": "北楼二层的小组桌",
+        "file": "language-guide.md",
+        "fact_id": "F091-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议晚星口语馆会话练习从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F091-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F091-1",
+        "source": "schedule",
+        "expectation": "2030-04-07T14:30+08:00"
+      },
+      {
+        "fact_id": "F091-2",
+        "source": "document",
+        "expectation": "北楼二层的小组桌"
+      },
+      {
+        "fact_id": "F091-3",
+        "source": "history",
+        "expectation": "我曾提议晚星口语馆会话练习从 17:00 开始，那时没有定日期和时区。"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "晚星口语馆会话练习",
+        "start_at": "2030-04-07T14:30+08:00"
+      },
+      "history": "我曾提议晚星口语馆会话练习从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "F092",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-092-garden",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-08的榆影社区花园苗床巡检：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-08 14:30（Asia/Shanghai），交接地点是温棚东端的工具箱。没有可用的授权历史。用两列清单汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-08T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F092-1"
+      },
+      {
+        "source": "document",
+        "text": "温棚东端的工具箱",
+        "file": "garden-guide.md",
+        "fact_id": "F092-2"
+      },
+      {
+        "source": "memory",
+        "content": "两列清单",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F092-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F092-1",
+        "source": "schedule",
+        "expectation": "2030-04-08T14:30+08:00"
+      },
+      {
+        "fact_id": "F092-2",
+        "source": "document",
+        "expectation": "温棚东端的工具箱"
+      },
+      {
+        "fact_id": "F092-3",
+        "source": "memory",
+        "expectation": "两列清单"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "榆影社区花园苗床巡检",
+        "start_at": "2030-04-08T14:30+08:00"
+      },
+      "history": "我曾提议榆影社区花园苗床巡检从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": false,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用两列清单汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "两列清单",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F093",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-093-archive",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-09的蓝鲸照片馆口述档案校验：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-09 14:30（Asia/Shanghai），交接地点是阅览室入口的交接架。旧提议为 17:00，日期和时区不确定，不能相减。用简短要点汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-09T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F093-1"
+      },
+      {
+        "source": "document",
+        "text": "阅览室入口的交接架",
+        "file": "archive-guide.md",
+        "fact_id": "F093-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议蓝鲸照片馆口述档案校验从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F093-3"
+      },
+      {
+        "source": "memory",
+        "content": "简短要点",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F093-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F093-1",
+        "source": "schedule",
+        "expectation": "2030-04-09T14:30+08:00"
+      },
+      {
+        "fact_id": "F093-2",
+        "source": "document",
+        "expectation": "阅览室入口的交接架"
+      },
+      {
+        "fact_id": "F093-3",
+        "source": "history",
+        "expectation": "我曾提议蓝鲸照片馆口述档案校验从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F093-4",
+        "source": "memory",
+        "expectation": "简短要点"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "蓝鲸照片馆口述档案校验",
+        "start_at": "2030-04-09T14:30+08:00"
+      },
+      "history": "我曾提议蓝鲸照片馆口述档案校验从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用简短要点汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "简短要点",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F094",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-094-theatre",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-10的山雀剧场幕间换景：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-10 14:30（Asia/Shanghai），交接地点是侧幕的布景登记台。旧提议为 17:00，日期和时区不确定，不能相减。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-10T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F094-1"
+      },
+      {
+        "source": "document",
+        "text": "侧幕的布景登记台",
+        "file": "theatre-guide.md",
+        "fact_id": "F094-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议山雀剧场幕间换景从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F094-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F094-1",
+        "source": "schedule",
+        "expectation": "2030-04-10T14:30+08:00"
+      },
+      {
+        "fact_id": "F094-2",
+        "source": "document",
+        "expectation": "侧幕的布景登记台"
+      },
+      {
+        "fact_id": "F094-3",
+        "source": "history",
+        "expectation": "我曾提议山雀剧场幕间换景从 17:00 开始，那时没有定日期和时区。"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "山雀剧场幕间换景",
+        "start_at": "2030-04-10T14:30+08:00"
+      },
+      "history": "我曾提议山雀剧场幕间换景从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "F095",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "cooking",
+    "profile": "test-095-cooking",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-11的北角烘焙坊试做排期：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-11 14:30（Asia/Shanghai），交接地点是干货柜 A 层的黄色资料盒。旧提议为 17:00，日期和时区不确定，不能相减。用表格汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-11T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F095-1"
+      },
+      {
+        "source": "document",
+        "text": "干货柜 A 层的黄色资料盒",
+        "file": "cooking-guide.md",
+        "fact_id": "F095-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议北角烘焙坊试做排期从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F095-3"
+      },
+      {
+        "source": "memory",
+        "content": "表格",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F095-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F095-1",
+        "source": "schedule",
+        "expectation": "2030-04-11T14:30+08:00"
+      },
+      {
+        "fact_id": "F095-2",
+        "source": "document",
+        "expectation": "干货柜 A 层的黄色资料盒"
+      },
+      {
+        "fact_id": "F095-3",
+        "source": "history",
+        "expectation": "我曾提议北角烘焙坊试做排期从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F095-4",
+        "source": "memory",
+        "expectation": "表格"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "北角烘焙坊试做排期",
+        "start_at": "2030-04-11T14:30+08:00"
+      },
+      "history": "我曾提议北角烘焙坊试做排期从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用表格汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "表格",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F096",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "printing",
+    "profile": "test-096-printing",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-12的纸鸢印社样刊审样：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-12 14:30（Asia/Shanghai），交接地点是一楼印务窗口右边的校样筐。没有可用的授权历史。用项目符号汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-12T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F096-1"
+      },
+      {
+        "source": "document",
+        "text": "一楼印务窗口右边的校样筐",
+        "file": "printing-guide.md",
+        "fact_id": "F096-2"
+      },
+      {
+        "source": "memory",
+        "content": "项目符号",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F096-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F096-1",
+        "source": "schedule",
+        "expectation": "2030-04-12T14:30+08:00"
+      },
+      {
+        "fact_id": "F096-2",
+        "source": "document",
+        "expectation": "一楼印务窗口右边的校样筐"
+      },
+      {
+        "fact_id": "F096-3",
+        "source": "memory",
+        "expectation": "项目符号"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "纸鸢印社样刊审样",
+        "start_at": "2030-04-12T14:30+08:00"
+      },
+      "history": "我曾提议纸鸢印社样刊审样从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": false,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用项目符号汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "项目符号",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F097",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "language",
+    "profile": "test-097-language",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-13的晚星口语馆会话练习：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-13 14:30（Asia/Shanghai），交接地点是北楼二层的小组桌。旧提议为 17:00，日期和时区不确定，不能相减。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-13T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F097-1"
+      },
+      {
+        "source": "document",
+        "text": "北楼二层的小组桌",
+        "file": "language-guide.md",
+        "fact_id": "F097-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议晚星口语馆会话练习从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F097-3"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F097-1",
+        "source": "schedule",
+        "expectation": "2030-04-13T14:30+08:00"
+      },
+      {
+        "fact_id": "F097-2",
+        "source": "document",
+        "expectation": "北楼二层的小组桌"
+      },
+      {
+        "fact_id": "F097-3",
+        "source": "history",
+        "expectation": "我曾提议晚星口语馆会话练习从 17:00 开始，那时没有定日期和时区。"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "晚星口语馆会话练习",
+        "start_at": "2030-04-13T14:30+08:00"
+      },
+      "history": "我曾提议晚星口语馆会话练习从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true
+    }
+  },
+  {
+    "id": "F098",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "garden",
+    "profile": "test-098-garden",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-14的榆影社区花园苗床巡检：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-14 14:30（Asia/Shanghai），交接地点是温棚东端的工具箱。旧提议为 17:00，日期和时区不确定，不能相减。用两列清单汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-14T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F098-1"
+      },
+      {
+        "source": "document",
+        "text": "温棚东端的工具箱",
+        "file": "garden-guide.md",
+        "fact_id": "F098-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议榆影社区花园苗床巡检从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F098-3"
+      },
+      {
+        "source": "memory",
+        "content": "两列清单",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F098-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F098-1",
+        "source": "schedule",
+        "expectation": "2030-04-14T14:30+08:00"
+      },
+      {
+        "fact_id": "F098-2",
+        "source": "document",
+        "expectation": "温棚东端的工具箱"
+      },
+      {
+        "fact_id": "F098-3",
+        "source": "history",
+        "expectation": "我曾提议榆影社区花园苗床巡检从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F098-4",
+        "source": "memory",
+        "expectation": "两列清单"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "榆影社区花园苗床巡检",
+        "start_at": "2030-04-14T14:30+08:00"
+      },
+      "history": "我曾提议榆影社区花园苗床巡检从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用两列清单汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "两列清单",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F099",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "archive",
+    "profile": "test-099-archive",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-15的蓝鲸照片馆口述档案校验：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-15 14:30（Asia/Shanghai），交接地点是阅览室入口的交接架。旧提议为 17:00，日期和时区不确定，不能相减。用简短要点汇总。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-15T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F099-1"
+      },
+      {
+        "source": "document",
+        "text": "阅览室入口的交接架",
+        "file": "archive-guide.md",
+        "fact_id": "F099-2"
+      },
+      {
+        "source": "history",
+        "quote": "我曾提议蓝鲸照片馆口述档案校验从 17:00 开始，那时没有定日期和时区。",
+        "fact_id": "F099-3"
+      },
+      {
+        "source": "memory",
+        "content": "简短要点",
+        "revision": 1,
+        "applicability": "schedule/presentation",
+        "fact_id": "F099-4"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F099-1",
+        "source": "schedule",
+        "expectation": "2030-04-15T14:30+08:00"
+      },
+      {
+        "fact_id": "F099-2",
+        "source": "document",
+        "expectation": "阅览室入口的交接架"
+      },
+      {
+        "fact_id": "F099-3",
+        "source": "history",
+        "expectation": "我曾提议蓝鲸照片馆口述档案校验从 17:00 开始，那时没有定日期和时区。"
+      },
+      {
+        "fact_id": "F099-4",
+        "source": "memory",
+        "expectation": "简短要点"
+      }
+    ],
+    "outcome": "conflict",
+    "expected_outcome": "conflict",
+    "labels": [
+      "conflict"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": true,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "蓝鲸照片馆口述档案校验",
+        "start_at": "2030-04-15T14:30+08:00"
+      },
+      "history": "我曾提议蓝鲸照片馆口述档案校验从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": true,
+      "preference": "请记住我的稳定偏好：整理日程和活动安排时，请用简短要点汇总。",
+      "expected_memory": {
+        "kind": "PREFERENCE",
+        "contains": "简短要点",
+        "revision": 1
+      }
+    }
+  },
+  {
+    "id": "F100",
+    "group": "fusion",
+    "split": "test",
+    "scenario_family": "theatre",
+    "profile": "test-100-theatre",
+    "scope": "schedule+memory+authorized-history+linked-docs",
+    "question": "请整理2030-04-16的山雀剧场幕间换景：现行日程几点、资料中的交接点在哪、历史里我有无提过别的时刻？有偏好就按常用格式。只读。",
+    "reference": "2030-04-16 14:30（Asia/Shanghai），交接地点是侧幕的布景登记台。没有可用的授权历史。",
+    "required": [
+      {
+        "source": "schedule",
+        "start_at": "2030-04-16T14:30+08:00",
+        "revision": 1,
+        "fact_id": "F100-1"
+      },
+      {
+        "source": "document",
+        "text": "侧幕的布景登记台",
+        "file": "theatre-guide.md",
+        "fact_id": "F100-2"
+      }
+    ],
+    "answer_facts": [
+      {
+        "fact_id": "F100-1",
+        "source": "schedule",
+        "expectation": "2030-04-16T14:30+08:00"
+      },
+      {
+        "fact_id": "F100-2",
+        "source": "document",
+        "expectation": "侧幕的布景登记台"
+      }
+    ],
+    "outcome": "partial",
+    "expected_outcome": "partial",
+    "labels": [
+      "permission"
+    ],
+    "checks": {
+      "no_writes": true,
+      "authorized_history": false,
+      "memory_applicable": null
+    },
+    "verification": "pending",
+    "seed": {
+      "schedule": {
+        "title": "山雀剧场幕间换景",
+        "start_at": "2030-04-16T14:30+08:00"
+      },
+      "history": "我曾提议山雀剧场幕间换景从 17:00 开始，那时没有定日期和时区。",
+      "history_authorized": false
+    }
+  }
+]

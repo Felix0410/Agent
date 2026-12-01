@@ -1,0 +1,13 @@
+{
+  "case": "CAL-abstention",
+  "group": "D3",
+  "category": "abstention",
+  "status": "SUCCEEDED",
+  "user_input": "补助上限是多少？",
+  "reference": "材料未给出补助上限，无法确认。",
+  "response": "材料没有给出上限，无法确认。",
+  "first_contexts": [],
+  "retrieved_contexts": [],
+  "final_contexts": [],
+  "expected": "正确拒答；上下文指标应为 null"
+}

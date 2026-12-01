@@ -62,7 +62,7 @@ def link(client, thread, library):
     ).raise_for_status()
 
 
-def build_corpus(client, dataset, *, name=None):
+def build_corpus(client, dataset, *, name=None, documents=None):
     """建立一次真实索引，所有评估运行共用同一个显式关联库。"""
     source = new_thread(client, f"Corpus · {name}" if name else "P10 synthetic corpus")
     base = (
@@ -72,7 +72,11 @@ def build_corpus(client, dataset, *, name=None):
     )
     profile = None
     for file in sorted(dataset.iterdir()):
-        if file.suffix not in {".md", ".pdf"}:
+        if (
+            file.suffix not in {".md", ".pdf"}
+            or documents is not None
+            and file.name not in documents
+        ):
             continue
         upload = client.post(
             f"/api/threads/{source}/files", files={"file": (file.name, file.read_bytes())}

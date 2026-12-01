@@ -89,7 +89,11 @@ export type HistoryReference = {
   truncated: boolean;
   cited: boolean;
 };
-export type HistoryReferences = { evidence: HistoryReference[]; invalid_reference_count: number };
+export type HistoryReferences = {
+  evidence: HistoryReference[];
+  invalid_reference_count: number;
+  citation_gap_candidate?: boolean;
+};
 
 const historyPath = (threadId: string) => `/api/personal/history/threads/${encodeURIComponent(threadId)}`;
 export const historyPermission = (threadId: string) => request<HistoryPermission>(historyPath(threadId));

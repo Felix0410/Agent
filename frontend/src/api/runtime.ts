@@ -249,6 +249,19 @@ export type RunUsage = {
   model_usage?: Record<string, ModelUsageGroup> | null;
   research_attempts?: Record<string, Record<string, number>>;
   research_cache_hits?: number | null;
+  retrieval_diagnostics?: {
+    search_tool_calls: number;
+    recorded_retrievals: number;
+    cache_hits: number;
+    unclassified_search_calls: number;
+    assessment_tool_calls: number;
+    history_tool_calls: number;
+    history_repeated_calls: number;
+    new_chunks_last: number | null;
+    unique_chunks_in_context: number | null;
+    last_observation: string;
+    stop_reason: string;
+  } | null;
   summary_settings: {
     enabled?: boolean;
     trigger_tokens?: number;

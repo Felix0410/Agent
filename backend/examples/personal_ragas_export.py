@@ -4,13 +4,19 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from functools import partial
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlsplit
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
+import httpx
 from fastapi.testclient import TestClient
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import ToolMessage
@@ -19,19 +25,28 @@ from release_workflows import get, run_message
 from retrieval_eval import build_corpus, link, locate_gold, new_thread, retrieval_scores
 
 import minideerflow.main as application
+from minideerflow.agents.summarization import summary_configuration
+from minideerflow.core import model as chat_models
 from minideerflow.runtime import repository, runner
 
 FIXTURES = Path(__file__).resolve().parents[1] / "tests/fixtures"
 DATASETS = {
     "personal-rag-gold-1": FIXTURES / "personal_rag_gold_1",
     "personal-rag-gold-2": FIXTURES / "personal_rag_gold_2",
+    "personal-rag-gold-3": FIXTURES / "personal_rag_gold_3",
 }
 DATASET = DATASETS["personal-rag-gold-1"]
 DOCS = {"search_knowledge", "list_knowledge_documents", "assess_knowledge_evidence"}
 SOURCES = {"search_knowledge", "search_history", "list_schedules"}
 STRATEGIES = {"D0": (False, False), "D1": (True, False), "D2": (True, True)}
-DOCUMENT_GROUPS = (*STRATEGIES, "D3")
-PERSONAL_GROUPS = ("P0", "P1")
+DOCUMENT_GROUPS = (*STRATEGIES, "D3", "D4")
+PERSONAL_GROUPS = ("P0", "P1", "P2")
+DOCUMENT_CATEGORIES = {"exact", "semantic", "single", "cross"}
+
+
+def groups_for(case):
+    """按评测业务类型分组，题号不承载调度语义。"""
+    return DOCUMENT_GROUPS if case["group"] in DOCUMENT_CATEGORIES else PERSONAL_GROUPS
 
 
 def write_json(path, value):
@@ -166,7 +181,7 @@ def run_eval(client, library, item, group, expected):
             {"search_knowledge"}
             if group in STRATEGIES
             else DOCS
-            if group == "D3"
+            if group in {"D3", "D4"}
             else DOCS | SOURCES
         )
         kwargs["middleware"] = [observation, *kwargs["middleware"]]
@@ -185,7 +200,9 @@ def run_eval(client, library, item, group, expected):
         )
 
     ranked = None
+    ranking_elapsed_ms = None
     if group in STRATEGIES:
+        ranking_start = time.monotonic()
         initial = client.portal.call(
             partial(
                 actual_retrieve,
@@ -199,6 +216,7 @@ def run_eval(client, library, item, group, expected):
         ranked = retrieval_scores(
             expected, [hit.chunk.id for hit in initial.hits], initial.candidate_ids
         )
+        ranking_elapsed_ms = round((time.monotonic() - ranking_start) * 1000)
     start = time.monotonic()
     with (
         patch.object(runner, "build_lead_agent", arm),
@@ -214,6 +232,7 @@ def run_eval(client, library, item, group, expected):
     usage = get(client, path + "/usage")
     document = get(client, path + "/knowledge/evidence")
     historical = get(client, path + "/history-evidence")
+    recalled = get(client, path + "/memory")
     cumulative = {key[2:] for key, _ in observation.observed if key.startswith("K:")}
     answer = run["answer"] or ""
     context_unknown = not observation.capture_count or (
@@ -224,6 +243,20 @@ def run_eval(client, library, item, group, expected):
         fact["content"].casefold() for fact in item["required"] if fact.get("source") == "memory"
     ]
     memories = [text.casefold() for key, text in observation.observed if key.startswith("M:")]
+    source_identity = {
+        "K:" + row["chunk"]["id"]: {
+            "file": row["filename"],
+            "version_id": row["chunk"]["version_id"],
+        }
+        for row in document["evidence"]
+    } | {
+        "H:" + row["source_run_id"]: {"thread_id": row["source_thread_id"]}
+        for row in historical["evidence"]
+    }
+
+    def visible(items):
+        return [{"key": key, "text": text, **source_identity.get(key, {})} for key, text in items]
+
     return {
         "case": item["id"],
         "group": group,
@@ -238,10 +271,36 @@ def run_eval(client, library, item, group, expected):
         "first_contexts": [text for _, text in observation.first],
         "retrieved_contexts": [text for _, text in observation.observed],
         "final_contexts": None if context_unknown else [text for _, text in observation.final],
+        "evidence": {
+            "first": visible(observation.first),
+            "cumulative": visible(observation.observed),
+            "final": None if context_unknown else visible(observation.final),
+            "final_state": (
+                "UNKNOWN"
+                if not observation.capture_count
+                else "SUMMARY_LOSS"
+                if context_unknown
+                else "VISIBLE"
+                if observation.final
+                else "EMPTY"
+            ),
+            "registered": {
+                "K": [row["id"] for row in document["evidence"]],
+                "H": [row["id"] for row in historical["evidence"]],
+            },
+            "citations": [
+                {"type": tag, "id": key}
+                for tag, key in sorted(set(re.findall(r"\[([KH]):([^\]\r\n]*)\]", answer)))
+            ],
+            "memory": recalled,
+        },
         "visible_summary": observation.saw_summary,
         "capture_count": observation.capture_count,
         "blocked_repeats": observation.limited,
         "retrieval": ranked,
+        "ranking_elapsed_ms": ranking_elapsed_ms,
+        "retrieval_diagnostics": usage.get("retrieval_diagnostics"),
+        "model_usage": usage.get("model_usage"),
         "coverage": sum(bool(target & cumulative) for target in expected) if expected else None,
         "required_document_sources": len(expected),
         "elapsed_ms": elapsed_ms,
@@ -288,6 +347,23 @@ def seed_profile(client, item):
     seed = item.get("seed")
     if not seed:
         return None, None
+    permission = None
+    if seed.get("history"):
+        permission = seed_history(client, item, seed)
+    event = None
+    if "schedule" in seed:
+        event = (
+            client.post(
+                "/api/personal/schedules",
+                json={**seed["schedule"], "idempotency_key": str(uuid4())},
+            )
+            .raise_for_status()
+            .json()["event"]
+        )
+    return permission, event
+
+
+def seed_history(client, item, seed):
     origin = new_thread(client, f"Fixture {item['profile']}")
     build_lead = runner.build_lead_agent
 
@@ -305,17 +381,7 @@ def seed_profile(client, item):
     permission = f"/api/personal/history/threads/{origin}"
     if seed.get("history_authorized"):
         client.patch(permission, json={"expected_revision": 0, "enabled": True}).raise_for_status()
-    event = None
-    if "schedule" in seed:
-        event = (
-            client.post(
-                "/api/personal/schedules",
-                json={**seed["schedule"], "idempotency_key": str(uuid4())},
-            )
-            .raise_for_status()
-            .json()["event"]
-        )
-    return permission if seed.get("history_authorized") else None, event
+    return permission if seed.get("history_authorized") else None
 
 
 def remove_profile(client, permission, event):
@@ -331,6 +397,257 @@ def remove_profile(client, permission, event):
         ).raise_for_status()
 
 
+def file_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def runtime_identity(ref):
+    """用 Git tree blob 核对实际导入目录，避免把工作树候选误报为基线。"""
+    commit = subprocess.check_output(["git", "rev-parse", f"{ref}^{{commit}}"], text=True).strip()
+    source = Path(application.__file__).resolve().parent.parent
+    tree = subprocess.check_output(["git", "ls-tree", "-r", commit, "--", "backend/src"], text=True)
+    paths = {}
+    for line in tree.splitlines():
+        metadata, name = line.split("\t", 1)
+        relative = name.removeprefix("backend/src/")
+        content = (source / relative).read_bytes()
+        blob = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        if blob != metadata.split()[2]:
+            raise ValueError(f"Imported runtime differs from Git: {relative}")
+        paths[relative] = hashlib.sha256(content).hexdigest()
+    if {str(path.relative_to(source)) for path in source.rglob("*.py")} != {
+        path for path in paths if path.endswith(".py")
+    }:
+        raise ValueError("Imported runtime contains unexpected Python files")
+    return {
+        "commit": commit,
+        "source_sha256": hashlib.sha256(json.dumps(paths, sort_keys=True).encode()).hexdigest(),
+    }
+
+
+def endpoint(url):
+    """只记录主机和端口，端点用户名、路径及查询可能含认证信息。"""
+    parsed = urlsplit(url or "https://api.openai.com")
+    return {"host": parsed.hostname, "port": parsed.port}
+
+
+def frozen_clock(frozen):
+    clock = datetime.fromisoformat(frozen["clock"])
+    zone = ZoneInfo(frozen.get("timezone", "Asia/Shanghai"))
+    if clock.tzinfo is None or clock.utcoffset() != clock.astimezone(zone).utcoffset():
+        raise ValueError("Frozen clock must match its business timezone")
+    return clock.astimezone(zone)
+
+
+def select_v3(args, cases, frozen):
+    split = args.split or "dev"
+    if args.smoke and split != "dev":
+        raise ValueError("Smoke uses only preselected dev cases")
+    choices = args.case_ids or (frozen["smoke_case_ids"] if args.smoke else None)
+    selected = [
+        row for row in cases if row["split"] == split and (not choices or row["id"] in choices)
+    ]
+    if not selected or choices and set(choices) != {row["id"] for row in selected}:
+        raise ValueError("Case IDs do not match split")
+    return split, selected
+
+
+def v3_group(client, item, group, library, gold, clock):
+    """每个样本独占副本，只有明确偏好种子可以进入真实学习 Worker。"""
+    client.app.state.personal.clock = lambda: clock
+    worker = client.app.state.memory_worker
+    enqueue = worker.enqueue_run
+    seed = item.get("seed") or {}
+    declaration = seed.get("preference")
+
+    async def seed_only(run_id):
+        if declaration:
+            run = await client.app.state.runner.repository.get_run(run_id)
+            if run.input_message == declaration:
+                await enqueue(run_id)
+
+    worker.enqueue_run = seed_only
+    # 1. 先建立并核验该样本的初始逻辑状态。
+    seed_start = time.monotonic()
+    try:
+        if declaration and preference(client, declaration) != "DONE":
+            raise ValueError("MEMORY_SEED_NOT_DONE")
+        memory = client.portal.call(client.app.state.memory.repository.active_entries)
+        expected = seed.get("expected_memory")
+        if (
+            expected
+            and (
+                len(memory) != 1
+                or memory[0]["kind"] != expected["kind"]
+                or memory[0]["revision"] != expected["revision"]
+                or expected["contains"] not in memory[0]["content"]
+            )
+            or not expected
+            and memory
+        ):
+            raise ValueError("MEMORY_SEED_MISMATCH")
+        permission, event = seed_profile(client, item)
+    except Exception as exc:  # noqa: BLE001 - 不记录提供商错误正文。
+        error = (
+            str(exc)
+            if isinstance(exc, ValueError) and str(exc).startswith("MEMORY_SEED_")
+            else type(exc).__name__
+        )
+        return {"status": "SEED_FAILED", "error_code": error}
+    seed_wall_ms = round((time.monotonic() - seed_start) * 1000)
+    initial = {
+        "memory": [
+            {key: row[key] for key in ("kind", "content", "revision", "scope_key", "attribute")}
+            for row in memory
+        ],
+        "schedule": {key: event[key] for key in ("title", "start_at", "revision")}
+        if event
+        else None,
+        "history_authorized": bool(permission),
+        "history_seeded": bool(seed.get("history")),
+        "clock": clock.isoformat(),
+    }
+    # 2. 正式 Run 使用真实工具；清理异常随样本落盘，不吞掉结果。
+    try:
+        result = run_eval(client, library, item, group, gold)
+    except Exception as exc:  # noqa: BLE001 - 样本失败必须继续落盘。
+        result = {"status": "EXPORT_FAILED", "error_code": type(exc).__name__}
+    try:
+        remove_profile(client, permission, event)
+    except Exception as exc:  # noqa: BLE001 - 已隔离的副本不会进入下一题。
+        result["cleanup_error"] = type(exc).__name__
+    return result | {"initial_state": initial, "seed_wall_ms": seed_wall_ms}
+
+
+@contextmanager
+def isolated_application(settings):
+    """TestClient 每个样本有独立事件循环，模型 HTTP 池也在同一循环关闭。"""
+    application.get_settings = lambda: settings
+    original = chat_models.ChatOpenAI
+    with TestClient(application.create_app()) as client:
+        transport = httpx.AsyncClient(timeout=settings.model_timeout_seconds)
+        with patch.object(
+            chat_models,
+            "ChatOpenAI",
+            lambda **kwargs: original(**kwargs, http_async_client=transport),
+        ):
+            try:
+                yield client
+            finally:
+                client.portal.call(transport.aclose)
+
+
+def run_v3(args, root, dataset, frozen, cases):
+    split, selected = select_v3(args, cases, frozen)
+    plan = json.loads((dataset / "split.json").read_text())
+    if plan[split]["case_ids"] != [row["id"] for row in cases if row["split"] == split]:
+        raise ValueError("Frozen split manifest mismatch")
+    clock = frozen_clock(frozen)
+    runtime = runtime_identity(args.runtime_ref)
+    baseline = runtime["commit"] == "12e55f77aaa815b00c7c0906679d562b379b8fd9"
+    supported = {"D0", "D1", "D2", "D3", "P0", "P1"} if baseline else {"D4", "P2"}
+    groups = args.groups or sorted(supported)
+    if not set(groups) <= supported:
+        raise ValueError("Experiment groups do not match the verified runtime")
+    attempt = "attempt-" + str(uuid4())
+    template = root / attempt / "corpus"
+    template.mkdir(parents=True)
+    settings = setup_settings(template, args.env_file)
+    metadata = {
+        "schema_version": 3,
+        "runtime": runtime,
+        "dataset": frozen["version"],
+        "asset_sha256": frozen["asset_sha256"],
+        "gold_sha256": frozen["asset_sha256"]["gold.json"],
+        "split": split,
+        "cases": [row["id"] for row in selected],
+        "groups": groups,
+        "smoke": args.smoke,
+        "diagnostic": bool(args.case_ids),
+        "clock": clock.isoformat(),
+        "timezone": frozen["timezone"],
+        "model": settings.model_name,
+        "embedding": settings.embedding_model,
+        "reranker": settings.rerank_model,
+        "model_endpoint": endpoint(settings.model_base_url),
+        "embedding_endpoint": endpoint(settings.embedding_base_url),
+        "generation_sampling": "provider_default",
+        "production_lock_sha256": file_hash(FIXTURES.parents[1] / "uv.lock"),
+        "retrieval": {
+            key: getattr(settings, key)
+            for key in (
+                "knowledge_hybrid_enabled",
+                "knowledge_retrieval_candidates",
+                "knowledge_max_chunks",
+                "knowledge_max_pages",
+                "embedding_batch_size",
+                "model_timeout_seconds",
+            )
+        },
+        "summary": summary_configuration(settings),
+    }
+    manifest_path = root / "manifest.json"
+    previous = (
+        json.loads(manifest_path.read_text()) if args.resume and manifest_path.exists() else {}
+    )
+    if previous and any(previous.get(key) != value for key, value in metadata.items()):
+        raise ValueError("Resume manifest mismatch")
+    application.get_settings = lambda: settings
+    start = time.monotonic()
+    with TestClient(application.create_app()) as client:
+        if not settings.model_api_key or not get(client, "/api/knowledge/status")["available"]:
+            if not previous:
+                write_json(manifest_path, metadata | {"status": "NOT_RUN_EXTERNAL_DEPENDENCY"})
+            return
+        library, profile = build_corpus(
+            client, dataset, name=frozen["version"], documents=set(plan[split]["documents"])
+        )
+        gold = locate_gold(
+            client,
+            [
+                row | {"required": [fact for fact in row["required"] if "file" in fact]}
+                for row in selected
+            ],
+        )
+    if previous.get("embedding_profile", profile) != profile:
+        raise ValueError("Resume embedding profile mismatch")
+    write_json(manifest_path, metadata | {"embedding_profile": profile, "status": "MEASURED"})
+    write_json(
+        template.parent / "attempt.json",
+        {
+            "attempt": attempt,
+            "index_wall_ms": round((time.monotonic() - start) * 1000),
+            "runtime": runtime,
+            "embedding_profile": profile,
+        },
+    )
+    # 3. 复制已关闭的索引模板，每题每组的个人状态和证据都独立。
+    for item in selected:
+        for group in groups_for(item):
+            filename = root / f"{item['id']}-{group}.json"
+            if group not in groups or filename.exists():
+                continue
+            isolated = template.parent / filename.stem
+            try:
+                shutil.copytree(template, isolated)
+                sample_settings = setup_settings(isolated, args.env_file)
+                with isolated_application(sample_settings) as client:
+                    row = v3_group(client, item, group, library, gold[item["id"]], clock)
+            except Exception as exc:  # noqa: BLE001 - 保留初始化失败，继续其余场景。
+                row = {"status": "EXPORT_FAILED", "error_code": type(exc).__name__}
+            write_json(
+                filename,
+                {
+                    "case": item["id"],
+                    "group": group,
+                    "category": item["group"],
+                    "attempt": attempt,
+                    **row,
+                },
+            )
+            print(item["id"], group, row["status"], row.get("error_code", ""), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-file", type=Path, required=True)
@@ -339,14 +656,24 @@ def main():
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--groups", choices=DOCUMENT_GROUPS + PERSONAL_GROUPS, nargs="+")
+    parser.add_argument("--split", choices=("dev", "test"))
+    parser.add_argument("--case-ids", nargs="+")
+    parser.add_argument("--runtime-ref", default="HEAD")
     args = parser.parse_args()
     # 1. 核验冻结资产和断点范围，再创建隔离的运行目录。
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=args.resume)
     dataset = DATASETS[args.dataset]
     frozen, cases = frozen_dataset(dataset)
+    if args.dataset == "personal-rag-gold-3":
+        run_v3(args, root, dataset, frozen, cases)
+        return
     if args.smoke:
         cases = [item for item in cases if item["id"] in frozen["smoke_case_ids"]]
+    if args.case_ids:
+        cases = [item for item in cases if item["id"] in args.case_ids]
+        if {item["id"] for item in cases} != set(args.case_ids):
+            raise ValueError("Unknown case ID in selected fixture")
     metadata = {
         "dataset": frozen["version"],
         "gold_sha256": frozen["asset_sha256"]["gold.json"],
@@ -418,7 +745,7 @@ def main():
         worker.enqueue_run = enqueue_fixture_preference
         # 3. 每题独立登记授权和日程，退出时撤权和取消，避免污染下一题。
         for item in cases:
-            groups = DOCUMENT_GROUPS if item["id"].startswith("D") else PERSONAL_GROUPS
+            groups = tuple(group for group in groups_for(item) if group not in {"D4", "P2"})
             pending = [
                 group
                 for group in groups

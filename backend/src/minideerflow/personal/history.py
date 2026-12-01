@@ -290,4 +290,10 @@ class HistoryIndex:
                 for hit in rows
             ]
             invalid = ids - {item["id"] for item in evidence}
-            return {"evidence": evidence, "invalid_reference_count": len(invalid)}
+            return {
+                "evidence": evidence,
+                "invalid_reference_count": len(invalid),
+                "citation_gap_candidate": bool(
+                    row["answer"] and evidence and not any(hit["cited"] for hit in evidence)
+                ),
+            }

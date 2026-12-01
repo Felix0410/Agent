@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import hashlib
 import json
 import math
 import os
@@ -26,7 +27,7 @@ from ragas.metrics.collections import (
 )
 
 METRICS = ("ContextPrecision", "ContextRecall", "Faithfulness", "FactualCorrectness")
-FILES = ("D0", "D1", "D2", "D3", "P0", "P1")
+FILES = ("D0", "D1", "D2", "D3", "D4", "P0", "P1", "P2")
 CURRENT = ContextVar("judge_calls", default=None)
 
 
@@ -67,6 +68,7 @@ async def score_one(row, llm):
         return {
             "case": row["case"],
             "group": row["group"],
+            "category": row["category"],
             "run_status": row["status"],
             "metrics": {name: {"score": None, "state": "GENERATION_FAILED"} for name in METRICS},
             "judge_calls": 0,
@@ -175,6 +177,8 @@ async def main():
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--max-judge-tokens", type=int, default=4096)
     parser.add_argument("--deepseek-nonthinking", action="store_true")
+    parser.add_argument("--independent", action="store_true")
+    parser.add_argument("--case-ids", nargs="+")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=args.resume)
     env = dotenv_values(args.env_file)
@@ -192,11 +196,29 @@ async def main():
         parser.error(
             "Only the documented DeepSeek models on the official endpoint support this option"
         )
-    source = json.loads((args.input / "manifest.json").read_text())
-    if source["dataset"] not in {"personal-rag-gold-1", "personal-rag-gold-2"}:
+    source_bytes = (args.input / "manifest.json").read_bytes()
+    source = json.loads(source_bytes)
+    if source["dataset"] not in {
+        "personal-rag-gold-1",
+        "personal-rag-gold-2",
+        "personal-rag-gold-3",
+        "personal-rag-calibration-1",
+    }:
         raise ValueError("Unrecognized synthetic fixture manifest")
+    if args.independent:
+        model = os.getenv("RAGAS_JUDGE_MODEL") or env.get("RAGAS_JUDGE_MODEL")
+        api_key = os.getenv("RAGAS_JUDGE_API_KEY") or env.get("RAGAS_JUDGE_API_KEY")
+        base_url = os.getenv("RAGAS_JUDGE_BASE_URL") or env.get("RAGAS_JUDGE_BASE_URL")
     manifest = {
+        "schema_version": 2,
         "judge_model": model,
+        "judge_endpoint": urlsplit(base_url or "https://api.openai.com").hostname,
+        "input_manifest_sha256": hashlib.sha256(source_bytes).hexdigest(),
+        "dependency_lock_sha256": hashlib.sha256(
+            Path(__file__).with_name("uv.lock").read_bytes()
+        ).hexdigest(),
+        "case_ids": args.case_ids,
+        "independent": args.independent,
         "ragas": ragas.__version__,
         "requested_temperature": 0,
         "max_judge_tokens": args.max_judge_tokens,
@@ -207,7 +229,7 @@ async def main():
         "dataset": source["dataset"],
         "gold_sha256": source["gold_sha256"],
     }
-    if not (model and api_key):
+    if not (model and api_key) or args.independent and manifest["same_model_as_generator"]:
         save(args.output / "manifest.json", manifest | {"status": "NOT_RUN_EXTERNAL_DEPENDENCY"})
         return
     if args.resume and (args.output / "manifest.json").exists():
@@ -216,7 +238,10 @@ async def main():
             raise ValueError("Judge manifest mismatch")
     save(args.output / "manifest.json", manifest | {"status": "MEASURED"})
     files = sorted(
-        path for path in args.input.glob("*.json") if path.stem.rsplit("-", 1)[-1] in FILES
+        path
+        for path in args.input.glob("*.json")
+        if path.stem.rsplit("-", 1)[-1] in FILES
+        and (not args.case_ids or path.stem.rsplit("-", 1)[0] in args.case_ids)
     )
     # 2. 评分只发送已导出的评测数据。每条落盘后可单独续跑其余样本。
     async with (
@@ -243,10 +268,15 @@ async def main():
 
         async def run(path):
             target = args.output / path.name
+            raw = path.read_bytes()
+            fingerprint = hashlib.sha256(raw).hexdigest()
             if target.exists():
+                if json.loads(target.read_text()).get("input_sha256") != fingerprint:
+                    raise ValueError(f"Judge input changed: {path.name}")
                 return
             async with slots:
-                result = await score_one(json.loads(path.read_text()), llm)
+                result = await score_one(json.loads(raw), llm)
+                result["input_sha256"] = fingerprint
                 save(target, result)
                 print(
                     path.stem,

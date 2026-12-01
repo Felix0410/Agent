@@ -17,6 +17,7 @@ from minideerflow.memory.models import (
     normalized,
     suppressed_statement,
 )
+from minideerflow.memory.recall_policy import select_typed_preference
 from minideerflow.personal.service import PERSONAL_WRITES
 
 logger = logging.getLogger("minideerflow")
@@ -76,7 +77,10 @@ def _personal_recall_query(message):
             return match[0]
         return " "
 
-    return re.sub(r"(?<![\w-])\d{4}-\d{2}-\d{2}(?![\w-])", replace, message)
+    # 中文可直接贴在日期两侧；仅拦截嵌在 ASCII 标识或数字串中的候选。
+    return re.sub(
+        r"(?<![A-Za-z0-9-])\d{4}-\d{2}-\d{2}(?![A-Za-z0-9-])", replace, message
+    )
 
 
 def _relevant(query, entry) -> bool:
@@ -287,16 +291,34 @@ class MemoryService:
             ):
                 degraded = True
             fallback = [row for row in rows if degraded and _relevant(query, row)]
-            unique = {row["id"]: row for row in pinned + semantic + fallback}
-            selected = list(unique.values())[:3]
+            typed = (
+                select_typed_preference(query, rows, {row["id"] for row in pinned})
+                if self.settings.personal_enabled
+                else None
+            )
+            selected = {}
+            for channel, candidates in (
+                ("pinned", pinned),
+                ("typed_preference", [typed] if typed else []),
+                ("semantic", semantic),
+                ("fallback", fallback),
+            ):
+                for row in candidates:
+                    selected.setdefault(row["id"], (row, channel))
+            chosen = list(selected.values())[:3]
             status = "degraded" if degraded else "available"
             # 2. 快照只注入字面数据，引用元数据由 SQLite 保存，不写 Graph history。
             refs = [
-                {"id": row["id"], "revision": row["revision"], "source_type": row["kind"]}
-                for row in selected
+                {
+                    "id": row["id"],
+                    "revision": row["revision"],
+                    "source_type": row["kind"],
+                    **({"channel": channel} if self.settings.personal_enabled else {}),
+                }
+                for row, channel in chosen
             ]
             await self.repository.save_recall(run.id, status, refs)
-            payload = [self._recall_item(row) for row in selected]
+            payload = [self._recall_item(row) for row, _ in chosen]
         references = tuple((ref["id"], ref["revision"], ref["source_type"]) for ref in refs)
         return MemorySnapshot(status, self._recall_prompt(payload) if payload else "", references)
 

@@ -30,6 +30,7 @@ from minideerflow.agents.summarization import (
 from minideerflow.config import Settings
 from minideerflow.core.logging import log_event, log_run
 from minideerflow.core.model import ModelNotConfigured, build_chat_model
+from minideerflow.knowledge.session import RunRetrievalState
 from minideerflow.personal.service import PERSONAL_WRITES
 from minideerflow.runtime.approval import (
     GRAPH_VERSION,
@@ -266,6 +267,9 @@ class RunService:
                     research_service=self.research_service,
                     knowledge_service=self.knowledge_service,
                     personal_service=self.personal_service,
+                    retrieval_state=RunRetrievalState()
+                    if any(tool.name == "search_knowledge" for tool in tools)
+                    else None,
                     budget_tracker=tracker,
                     usage_recorder=self.usage,
                 )
@@ -311,10 +315,14 @@ class RunService:
                 + (
                     " For indexed document questions use search_knowledge and optionally document-analysis. "
                     "List document IDs if needed. Rewrite referential questions into specific standalone searches. "
-                    "First check whether the returned excerpts cover the requested facts. "
-                    "Use assess_knowledge_evidence when coverage is unclear. "
-                    "For a material gap, search for the missing fact with a targeted query. "
-                    "Once the facts and any material conflict are supported, stop retrieving. "
+                    "For a simple lookup, search with the named entity and requested fact, then answer "
+                    "directly if supported. After retrieval, make one evidence decision: if the requested "
+                    "facts are covered, answer now; if a necessary fact is missing and another authorized "
+                    "source could supply it, search specifically for that fact; if there is no distinct "
+                    "gap or legal search path, report what could not be verified. "
+                    "Reuse excerpts from a cache hit; never send the same request again. No gain can "
+                    "still leave useful evidence. Use assess_knowledge_evidence only for a consequential "
+                    "unresolved coverage or conflict decision after reading the excerpts. "
                     "If sources conflict and neither establishes precedence, report both claims and leave the "
                     "conflict unresolved. If evidence is missing, state which fact cannot be verified. "
                     "Honor explicit document scope, and only use web sources if requested or explicitly authorized. "
@@ -378,10 +386,13 @@ class RunService:
             "Use no personal tools for ordinary questions. For the user's current schedule first use "
             "list_schedules and use the returned local_start/local_end values; start_at/end_at are UTC. "
             "Search only the currently authorized knowledge scope if the question needs document evidence. "
-            "Use the existing related memory notice for durable preferences. Current explicit intent "
-            "comes first, then current structured schedule, current confirmed memory, and historical "
-            "statements. Keep document facts independent. Distinguish what was said before from what is "
-            "current. Check only sources needed for the goal and stop when evidence suffices. "
+            "For each requested fact use its appropriate authority: live schedule records for current "
+            "arrangements, authorized quotes for what the user said before, current active memory for "
+            "durable preferences, and document excerpts for documented rules. Explicit current "
+            "requirements override preferences. Check only the sources needed for the goal. "
+            "A change of activity venue does not establish a change of meeting point without evidence. "
+            "Before answering, place an actual current-run K or H citation beside each factual claim "
+            "drawn from that source. Describe schedules and memory without invented citation markers. "
             "Compare recorded and historical times as given. If an earlier proposal lacks a date or timezone, "
             "do not assume either or compute a time difference. "
             "For read-only answers, report the requested facts and omit record IDs, revisions and internal "

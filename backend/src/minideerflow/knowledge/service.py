@@ -6,6 +6,7 @@ import re
 import sqlite3
 from time import perf_counter
 
+from minideerflow.agents.context import AgentRunContext
 from minideerflow.config import Settings
 from minideerflow.knowledge.assessment import assess
 from minideerflow.knowledge.chunker import chunk_document
@@ -54,6 +55,7 @@ class KnowledgeService:
         self._lock = asyncio.Lock()
         self._task: asyncio.Task[None] | None = None
         self._closing = False
+        self._generation = 0
 
     def status(self) -> KnowledgeStatus:
         """返回配置和本地初始化状态，启动阶段不探测外部网络。"""
@@ -102,6 +104,7 @@ class KnowledgeService:
             self._check_idle()
             # 2. SQL 登记成功后才启动受生命周期跟踪的任务。
             document_id, version_id = await self.repository.start_version(record)
+            self._generation += 1
             self._task = asyncio.create_task(
                 self._process(thread_id, file_id, document_id, version_id, embedding, index)
             )
@@ -199,6 +202,7 @@ class KnowledgeService:
                 )
             self._check_idle()
             await self.repository.unpublish(thread_id, document_id)
+            self._generation += 1
             if self.index is not None:
                 await self._clean_obsolete(self.index, thread_id, document_id)
 
@@ -244,6 +248,7 @@ class KnowledgeService:
                     ]
             if versions:
                 self.lexical.state = "rebuilding"
+                self._generation += 1
                 self._task = asyncio.create_task(self._backfill(versions))
 
     async def _backfill(self, versions):
@@ -425,16 +430,97 @@ class KnowledgeService:
     async def search(
         self, context, query, document_ids=None, top_k=5, keywords=None
     ) -> SearchResult:
-        """只允许已获准的活动 Run 使用一次检索结果。"""
+        """Lead 的精确重复仅复用当前活动 Run 的合法回执。"""
         await self._check_run(context)
-        return await self.retrieve(
-            context.thread_id,
-            document_ids,
-            query.strip(),
-            top_k,
-            keywords=keywords,
-            context=context,
-        )
+        query = query.strip()
+
+        async def execute():
+            return await self.retrieve(
+                context.thread_id, document_ids, query, top_k, keywords=keywords, context=context
+            )
+
+        state = context.retrieval_state if isinstance(context, AgentRunContext) else None
+        if state is None:
+            return await execute()
+        async with state.lock:
+            # 1. 在不持有索引锁的情况下拍下授权与索引代际，冻结整个检索键。
+            await self._check_run(context)
+            before = await self._reuse_snapshot(context.thread_id, document_ids)
+            if before is None:
+                return await execute()
+            key = (
+                context.run_id,
+                context.thread_id,
+                query,
+                tuple(document_ids) if document_ids is not None else None,
+                tuple(keywords) if keywords is not None else None,
+                top_k,
+                before,
+            )
+            # 2. 命中仍核验真实回执、当前授权和取消状态。失效则交回原始检索链。
+            cached = state.cache.get(key)
+            if cached:
+                try:
+                    await self._assessment_sources(
+                        context, [hit.evidence_id for hit in cached.hits]
+                    )
+                except KnowledgeError as exc:
+                    if exc.code != "INVALID_KNOWLEDGE_EVIDENCE":
+                        raise
+                else:
+                    if await self._reuse_snapshot(context.thread_id, document_ids) == before:
+                        await self._check_run(context)
+                        result = cached.model_copy(deep=True)
+                        result.cache_hit = True
+                        result.diagnostics.elapsed_ms = {}
+                        return result
+                state.cache.pop(key, None)
+            # 3. 降级、空结果和跨越代际的请求从不进入缓存。
+            result = await execute()
+            if (
+                result.hits
+                and not result.diagnostics.degraded_reasons
+                and all(hit.evidence_id for hit in result.hits)
+                and await self._reuse_snapshot(context.thread_id, document_ids) == before
+            ):
+                await self._check_run(context)
+                state.cache[key] = result.model_copy(deep=True)
+            return result
+
+    async def _reuse_snapshot(self, thread_id, document_ids):
+        """只为连续两次可核验的 READY 状态建立缓存键。"""
+        async with self._lock:
+            if (
+                self._closing
+                or not self.settings.knowledge_enabled
+                or self._task is not None
+                and not self._task.done()
+                or self.settings.knowledge_hybrid_enabled
+                and (not self.lexical or self.lexical.state != "ready")
+            ):
+                return None
+            documents = await self.repository.authorize_scope(thread_id, document_ids)
+            return (
+                self._generation,
+                self.settings.knowledge_hybrid_enabled,
+                self.settings.knowledge_retrieval_candidates,
+                self.lexical.schema_key if self.lexical else None,
+                self.embedding.profile_key if self.embedding else None,
+                getattr(self.reranker, "model", None),
+                tuple(
+                    sorted(
+                        (
+                            doc.document_id,
+                            doc.active_version_id,
+                            doc.source_thread_id,
+                            doc.embedding_profile,
+                            doc.base_id,
+                            doc.base_name,
+                        )
+                        for doc in documents
+                    )
+                ),
+            )
 
     async def list_scope(self, context, offset, limit):
         """只列可用于当前 Run 的文档标识与状态。"""
@@ -511,6 +597,7 @@ class KnowledgeService:
         return KnowledgeReferences(
             evidence=[item.model_copy(update={"cited": item.id in cited}) for item in evidence],
             invalid_reference_count=sum(marker not in ids for marker in markers),
+            citation_gap_candidate=bool(answer and evidence and not cited),
         )
 
     async def shutdown(self) -> None:

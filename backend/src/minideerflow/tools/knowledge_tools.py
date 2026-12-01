@@ -35,10 +35,18 @@ def _prefix(text: str, allowance: int) -> str:
     return text[:lower]
 
 
-def _reply(hits: list[KnowledgeHit], diagnostics: RetrievalDiagnostics | None = None) -> str:
+def _reply(
+    hits: list[KnowledgeHit],
+    diagnostics: RetrievalDiagnostics | None = None,
+    *,
+    state=None,
+    cache_hit=False,
+) -> str:
     """让实际引用回执留在 ToolMessage 内；完整原文保存在证据 API。"""
     telemetry = {"retrieval": diagnostics.model_dump()} if diagnostics else {}
     if not hits:
+        if state is not None:
+            telemetry["retrieval_feedback"] = state.feedback([], cache_hit)
         return _json(
             {"hits": [], **telemetry, "reason": "No matching indexed documents or evidence."}
         )
@@ -67,6 +75,14 @@ def _reply(hits: list[KnowledgeHit], diagnostics: RetrievalDiagnostics | None = 
         item["source_text"] = excerpt
         item["preview_only"] = excerpt != chunk.source_text
         entries.append(item)
+    if state is not None:
+        telemetry["retrieval_feedback"] = state.feedback(
+            [
+                (hit.chunk.document_id, hit.chunk.version_id, hit.chunk.id, item["source_text"])
+                for hit, item in zip(hits, entries, strict=True)
+            ],
+            cache_hit,
+        )
     return _json(
         {
             "hits": entries,
@@ -96,7 +112,12 @@ async def search_knowledge(
         result = await context.knowledge_service.search(
             context, query, document_ids, top_k, keywords
         )
-        return _reply(result.hits, result.diagnostics)
+        return _reply(
+            result.hits,
+            result.diagnostics,
+            state=context.retrieval_state if isinstance(context, AgentRunContext) else None,
+            cache_hit=result.cache_hit,
+        )
     except WorkspaceError as exc:
         return f"ERROR[{exc.code}]: {exc.safe_message}"
 

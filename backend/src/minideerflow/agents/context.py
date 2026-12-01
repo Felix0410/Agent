@@ -21,6 +21,7 @@ class AgentRunContext(WorkspaceContext):
     usage_recorder: Any = None
     knowledge_service: Any = None
     personal_service: Any = None
+    retrieval_state: Any = None
 
 
 @dataclass(frozen=True)

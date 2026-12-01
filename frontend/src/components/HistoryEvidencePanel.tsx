@@ -13,6 +13,7 @@ export default function HistoryEvidencePanel({ runId, references, error }: {
       <h3>历史来源</h3>
       {error && <p role="alert">{error}</p>}
       {!!references?.invalid_reference_count && <p role="alert">{references.invalid_reference_count} 个历史引用未在本轮登记。</p>}
+      {references?.citation_gap_candidate && <p>本轮取回历史片段，回答未引用该类来源。</p>}
       {references?.evidence.length === 0 && <p>本轮没有已登记的历史片段。</p>}
       {references?.evidence.map((hit) => (
         <details key={hit.id} id={historyTarget(runId, hit.id)}>

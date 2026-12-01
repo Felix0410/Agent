@@ -79,3 +79,43 @@ def test_personal_workspace_corpus_is_independently_frozen(monkeypatch):
                 assert required["content"] in row["seed"]["preference"]
             elif required["source"] == "schedule":
                 assert required["start_at"] == row["seed"]["schedule"]["start_at"]
+
+
+def test_v3_split_has_disjoint_document_families(monkeypatch):
+    runner = evaluator(monkeypatch)
+    dataset = runner.DATASETS["personal-rag-gold-3"]
+    manifest, rows = runner.frozen_dataset(dataset)
+    split = json.loads((dataset / "split.json").read_text())
+    expected = {
+        "dev": (6, 6, 4, 6, 6, 4, 8),
+        "test": (9, 9, 6, 9, 9, 6, 12),
+    }
+    assert len({row["profile"] for row in rows}) == len({row["id"] for row in rows}) == 100
+    assert sum(bool(row["labels"]) for row in rows) >= 20
+    assert set(split["dev"]["documents"]).isdisjoint(split["test"]["documents"])
+    families = {}
+    for name, counts in expected.items():
+        group = [row for row in rows if row["split"] == name]
+        assert Counter(row["group"] for row in group) == dict(
+            zip(
+                ("exact", "semantic", "single", "cross", "history", "memory", "fusion"),
+                counts,
+                strict=True,
+            )
+        )
+        assert [row["id"] for row in group] == split[name]["case_ids"]
+        families[name] = {row["scenario_family"] for row in group}
+        for row in group:
+            assert row["verification"] == "pending"
+            for source in row["required"]:
+                if "file" in source:
+                    assert source["file"] in split[name]["documents"]
+                    assert source["text"] in (dataset / source["file"]).read_text()
+                if source["source"] == "history":
+                    assert row["seed"]["history_authorized"]
+                    assert row["seed"]["history"] == source["quote"]
+    assert families["dev"].isdisjoint(families["test"])
+    assert set(manifest["smoke_case_ids"]) <= set(split["dev"]["case_ids"])
+    assert len(set(manifest["independent_judge_dev_ids"])) == 10
+    assert set(manifest["independent_judge_dev_ids"]) <= set(split["dev"]["case_ids"])
+    assert runner.frozen_clock(manifest).isoformat() == manifest["clock"]

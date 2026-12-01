@@ -201,3 +201,41 @@ def test_knowledge_followup_after_native_summary(monkeypatch, fake_embeddings):
             ids.add(ref["evidence"][0]["id"])
             compactions += client.get(f"/api/runs/{run['id']}/usage").json()["compaction_count"]
         assert len(ids) == 4 and compactions >= 1
+
+
+def test_concurrent_exact_retrieval_reuses_receipt_and_keeps_tool_counts(fake_embeddings):
+    class ParallelLookup(ScriptedModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            last = messages[-1]
+            if isinstance(last, ToolMessage):
+                hit = json.loads(last.content)["hits"][0]
+                reply = AIMessage(content=f"位置 [K:{hit['id']}]")
+            else:
+                reply = AIMessage(
+                    content="",
+                    tool_calls=[
+                        {"name": "search_knowledge", "args": {"query": query}, "id": f"query-{i}"}
+                        for i, query in enumerate(("compass", " compass "))
+                    ],
+                )
+            return ChatResult(generations=[ChatGeneration(message=reply)])
+
+    app = create_app()
+    with TestClient(app) as client:
+        thread = client.post("/api/threads", json={}).json()["id"]
+        index_document(client, thread, b"The compass is in the cabinet.")
+        app.state.runner.model_factory = lambda _: ParallelLookup(responses=[])
+        run = ask(client, app, thread)
+        replies = [json.loads(call["result"]) for call in run["tool_calls"]]
+        assert len(replies) == 2
+        assert {row["hits"][0]["id"] for row in replies} == {replies[0]["hits"][0]["id"]}
+        assert sorted(row["retrieval_feedback"]["cache_hit"] for row in replies) == [False, True]
+        diagnostic = client.get(f"/api/runs/{run['id']}/usage").json()["retrieval_diagnostics"]
+        assert diagnostic["search_tool_calls"] == 2
+        assert diagnostic["recorded_retrievals"] == diagnostic["cache_hits"] == 1
+        # 新 Run 仍产生自己的回执，不使用上轮状态。
+        later = ask(client, app, thread)
+        assert (
+            json.loads(later["tool_calls"][0]["result"])["hits"][0]["id"]
+            != replies[0]["hits"][0]["id"]
+        )

@@ -61,11 +61,33 @@ export default function UsagePanel({
           <p>未返回Provider统计的调用：{usage.usage_unknown_calls}</p>
           {usage.model_usage && Object.entries(usage.model_usage).map(([kind, data]) => (
             <p key={kind}>
-              {kind === "summary" ? "摘要模型" : "其它模型（含子任务及评估）"}：
+              {kind === "summary" ? "摘要模型" : kind === "knowledge_assessment" ? "证据评估模型" : "其它模型（含子任务）"}：
               {data.calls} 次，已报告输入/输出 {data.provider_input_tokens ?? "未知"} /{" "}
               {data.provider_output_tokens ?? "未知"}，未知 {data.unknown_calls} 次，调用累计 {data.elapsed_ms} ms。
             </p>
           ))}
+          {usage.retrieval_diagnostics && (
+            <details>
+              <summary>检索诊断</summary>
+              <p>
+                文档工具调用 {usage.retrieval_diagnostics.search_tool_calls} 次 · 已确认检索执行{" "}
+                {usage.retrieval_diagnostics.recorded_retrievals} 次 · 回执复用{" "}
+                {usage.retrieval_diagnostics.cache_hits} 次 · 未分类{" "}
+                {usage.retrieval_diagnostics.unclassified_search_calls} 次
+              </p>
+              <p>
+                最近新增片段 {usage.retrieval_diagnostics.new_chunks_last ?? "未知"} · 当前执行上下文累计{" "}
+                {usage.retrieval_diagnostics.unique_chunks_in_context ?? "未知"} · 评估工具{" "}
+                {usage.retrieval_diagnostics.assessment_tool_calls} 次
+              </p>
+              <p>
+                历史查询 {usage.retrieval_diagnostics.history_tool_calls} 次 · 相同参数{" "}
+                {usage.retrieval_diagnostics.history_repeated_calls} 次 · 最近检索观察{" "}
+                {({ empty: "空结果", cache_hit: "回执复用", no_gain: "无新增" } as Record<string, string>)[usage.retrieval_diagnostics.last_observation] ?? "未知"} ·
+                停止原因 {usage.retrieval_diagnostics.stop_reason === "unknown" ? "未知" : usage.retrieval_diagnostics.stop_reason}
+              </p>
+            </details>
+          )}
           {Object.entries(usage.research_attempts ?? {}).map(([kind, states]) => (
             <p key={kind}>
               {kind === "SEARCH" ? "联网搜索" : "外部正文提取"}尝试：

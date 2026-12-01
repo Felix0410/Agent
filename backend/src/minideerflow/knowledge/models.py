@@ -123,6 +123,7 @@ class SearchResult(BaseModel):
     hits: list[KnowledgeHit] = Field(default_factory=list)
     diagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
     candidate_ids: list[str] = Field(default_factory=list)
+    cache_hit: bool = False
 
 
 class KnowledgeEvidence(RetrievalScores):
@@ -142,6 +143,7 @@ class KnowledgeEvidence(RetrievalScores):
 class KnowledgeReferences(BaseModel):
     evidence: list[KnowledgeEvidence]
     invalid_reference_count: int = 0
+    citation_gap_candidate: bool = False
 
 
 @dataclass(frozen=True)

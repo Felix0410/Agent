@@ -1,0 +1,53 @@
+{
+  "version": "personal-rag-gold-3",
+  "timezone": "Asia/Shanghai",
+  "clock": "2030-04-03T08:00:00+08:00",
+  "asset_sha256": {
+    "archive-guide.md": "b7e180a2e128e34e2336a0309f8cd042af5392163192eab220ca38ff744b4aae",
+    "archive-handover.md": "fc6ec3f147b5a6092945c59afeef7121d92ffd6fae9c43d82f8289e5a722f934",
+    "cooking-guide.md": "96bf531f8f699ee673bd03a5a25dfe2beb8b6f710ab8c0ea674ccf5a8fe4c300",
+    "cooking-handover.md": "bb715c33258b14df2fc1f0347000e92f9905f037d3a4a57d27beaa2cd65cc043",
+    "garden-guide.md": "37ee20afbd2e8c9b22737b778b9278ce5840b34d0a10ab6915b75d9ac51b937f",
+    "garden-handover.md": "940d296e427a38a7a959cc91d14a0d5115a2c38f1055c4985a177083515ece74",
+    "gold.json": "f4772ad8d72994a09b704955de9c99db2053c5cd36f681bcd7be80aed67d250c",
+    "language-guide.md": "bd05b0c74f04b7ae040bb7ecde4d5e1585b10ea61bedcb6ffaaf02580ed27d62",
+    "language-handover.md": "9d22086464e15a3e5fe75926f1acc14e9466a12c1a43fa4d1fff5749c54f3cb0",
+    "learning-guide.md": "fc94d1ddfb3291b23428361450c6ca7218ad80b4f04bf03efe6a6483be8837c2",
+    "learning-handover.md": "7bc58d968417f7e787c1c62e52b38cd71d02abc72f10a7d6f51693ee76dc3fbf",
+    "printing-guide.md": "412a94168b3064ba412aa4000acce28368b63ed113843db63437dd4795274656",
+    "printing-handover.md": "193150c702a4fe91284aa9a251a5213d01a7f952c3e13b8304862f48ca85d343",
+    "project-guide.md": "081d22ebab0aaa10302bd550283b2951ad7c60f050277025b760a874df5cd85e",
+    "project-handover.md": "a1e7e3ba236e2d2cb15adc960e7d2ec0324cfe93325e03bf4725a3f3842ce6da",
+    "split.json": "73ba6394d4a2358d4a9c7b7b93de021fb703912f27440dd0f87fc8bbf7717efe",
+    "studio-guide.md": "569301c510795a645aded182da5c4bd2c0a2a3ee74f661e6321dbc100e2987d8",
+    "studio-handover.md": "2f34ccd92e9fcc009a99d846047344898bff217bf8d54c12a686a0226718c63e",
+    "theatre-guide.md": "d93ee1468c0d96eb890671498ae21e93811b5590227113cbdf555c9aadc4f4db",
+    "theatre-handover.md": "1915abb4bbe9b982e38a7bedd4d3bae33319da80a9017c30ea4ffdd2197be2a5",
+    "travel-guide.md": "2921a7dac1053e4a64f784da006af780484fd355bdde4fabab31aed60ad476d2",
+    "travel-handover.md": "e8900b26ad46fd400807eb93e488b9c25f13931ab5051c6a1bed6eda46925ab4"
+  },
+  "smoke_case_ids": [
+    "E001",
+    "S007",
+    "S013",
+    "C017",
+    "H023",
+    "M029",
+    "F033"
+  ],
+  "independent_judge_dev_ids": [
+    "E001",
+    "S007",
+    "S013",
+    "C017",
+    "H023",
+    "M029",
+    "F033",
+    "E005",
+    "H024",
+    "F036"
+  ],
+  "provenance": "原创合成中文资料与虚构个人场景。",
+  "license": "CC0-1.0 for synthetic fixture text",
+  "review": "PENDING_HUMAN_REVIEW"
+}

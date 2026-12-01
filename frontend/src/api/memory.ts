@@ -58,7 +58,13 @@ export function forgetMemory(id: string) {
 
 export type RunMemory = {
   status: string;
-  references: { id: string; revision: number; source_type: string; current: boolean }[];
+  references: {
+    id: string;
+    revision: number;
+    source_type: string;
+    current: boolean;
+    channel?: "pinned" | "typed_preference" | "semantic" | "fallback";
+  }[];
 };
 
 export function getRunMemory(runId: string) {
