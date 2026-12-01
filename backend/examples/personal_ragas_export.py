@@ -25,6 +25,8 @@ DATASET = Path(__file__).resolve().parents[1] / "tests/fixtures/personal_rag_gol
 DOCS = {"search_knowledge", "list_knowledge_documents", "assess_knowledge_evidence"}
 SOURCES = {"search_knowledge", "search_history", "list_schedules"}
 STRATEGIES = {"D0": (False, False), "D1": (True, False), "D2": (True, True)}
+DOCUMENT_GROUPS = (*STRATEGIES, "D3")
+PERSONAL_GROUPS = ("P0", "P1")
 
 
 def write_json(path, value):
@@ -133,7 +135,8 @@ class VisibleContexts(AgentMiddleware):
 
 def run_eval(client, library, item, group, expected):
     thread = new_thread(client, f"RAGAS {group} {item['id']}")
-    if item["id"].startswith("D") or any("file" in fact for fact in item["required"]):
+    # 链接范围来自冻结的场景授权；必要来源只用于评分。
+    if item["scope"] == "harbor-docs" or "linked-docs" in item["scope"].split("+"):
         link(client, thread, library)
     observation = VisibleContexts(group in STRATEGIES or group == "P0")
     app = client.app
@@ -315,6 +318,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--groups", choices=DOCUMENT_GROUPS + PERSONAL_GROUPS, nargs="+")
     args = parser.parse_args()
     # 1. 核验冻结资产和断点范围，再创建隔离的运行目录。
     root = args.output.resolve()
@@ -327,11 +331,16 @@ def main():
         "gold_sha256": frozen["asset_sha256"]["gold.json"],
         "smoke": args.smoke,
         "cases": [item["id"] for item in cases],
+        "memory_seed_only": True,
     }
+    if args.groups:
+        metadata["groups"] = args.groups
     previous = {}
     if args.resume and (root / "manifest.json").exists():
         previous = json.loads((root / "manifest.json").read_text())
-        if any(previous.get(key) != value for key, value in metadata.items()):
+        if any(previous.get(key) != value for key, value in metadata.items()) or previous.get(
+            "groups"
+        ) != metadata.get("groups"):
             raise ValueError("Manifest mismatch")
     attempt = root / ("runtime-" + str(uuid4()))
     attempt.mkdir()
@@ -373,16 +382,35 @@ def main():
             ],
         )
         memory_ready = False
+        allowed_preference = None
+        worker = client.app.state.memory_worker
+        enqueue_run = worker.enqueue_run
+
+        async def enqueue_fixture_preference(run_id):
+            # 历史原话和评测问题不能跨题进入长期记忆；指定偏好仍走真实学习 Worker。
+            if allowed_preference is not None:
+                run = await client.app.state.runner.repository.get_run(run_id)
+                if run.input_message == allowed_preference:
+                    await enqueue_run(run_id)
+
+        worker.enqueue_run = enqueue_fixture_preference
         # 3. 每题独立登记授权和日程，退出时撤权和取消，避免污染下一题。
         for item in cases:
-            groups = ["D0", "D1", "D2", "D3"] if item["id"].startswith("D") else ["P0", "P1"]
+            groups = DOCUMENT_GROUPS if item["id"].startswith("D") else PERSONAL_GROUPS
             pending = [
-                group for group in groups if not (root / f"{item['id']}-{group}.json").exists()
+                group
+                for group in groups
+                if (not args.groups or group in args.groups)
+                and not (root / f"{item['id']}-{group}.json").exists()
             ]
             if not pending:
                 continue
             if item["id"].startswith("P") and not memory_ready:
-                memory_ready = preference(client, item["seed"]["preference"]) == "DONE"
+                allowed_preference = item["seed"]["preference"]
+                try:
+                    memory_ready = preference(client, allowed_preference) == "DONE"
+                finally:
+                    allowed_preference = None
             permission, event = seed_profile(client, item)
             try:
                 for group in pending:
