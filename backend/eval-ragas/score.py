@@ -179,6 +179,7 @@ async def main():
     parser.add_argument("--deepseek-nonthinking", action="store_true")
     parser.add_argument("--independent", action="store_true")
     parser.add_argument("--case-ids", nargs="+")
+    parser.add_argument("--concurrency", type=int, choices=range(1, 17), default=4)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=args.resume)
     env = dotenv_values(args.env_file)
@@ -189,6 +190,10 @@ async def main():
     model = setting("RAGAS_JUDGE_MODEL", "MODEL_NAME")
     api_key = setting("RAGAS_JUDGE_API_KEY", "MODEL_API_KEY")
     base_url = setting("RAGAS_JUDGE_BASE_URL", "MODEL_BASE_URL")
+    if args.independent:
+        model = os.getenv("RAGAS_JUDGE_MODEL") or env.get("RAGAS_JUDGE_MODEL")
+        api_key = os.getenv("RAGAS_JUDGE_API_KEY") or env.get("RAGAS_JUDGE_API_KEY")
+        base_url = os.getenv("RAGAS_JUDGE_BASE_URL") or env.get("RAGAS_JUDGE_BASE_URL")
     if args.deepseek_nonthinking and (
         urlsplit(base_url or "").hostname != "api.deepseek.com"
         or model not in {"deepseek-flash", "deepseek-v4-flash", "deepseek-v4-pro"}
@@ -205,10 +210,6 @@ async def main():
         "personal-rag-calibration-1",
     }:
         raise ValueError("Unrecognized synthetic fixture manifest")
-    if args.independent:
-        model = os.getenv("RAGAS_JUDGE_MODEL") or env.get("RAGAS_JUDGE_MODEL")
-        api_key = os.getenv("RAGAS_JUDGE_API_KEY") or env.get("RAGAS_JUDGE_API_KEY")
-        base_url = os.getenv("RAGAS_JUDGE_BASE_URL") or env.get("RAGAS_JUDGE_BASE_URL")
     manifest = {
         "schema_version": 2,
         "judge_model": model,
@@ -264,7 +265,7 @@ async def main():
             max_tokens=args.max_judge_tokens,
             **options,
         )
-        slots = asyncio.Semaphore(4)
+        slots = asyncio.Semaphore(args.concurrency)
 
         async def run(path):
             target = args.output / path.name

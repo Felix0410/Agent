@@ -449,6 +449,11 @@ def select_v3(args, cases, frozen):
     ]
     if not selected or choices and set(choices) != {row["id"] for row in selected}:
         raise ValueError("Case IDs do not match split")
+    if args.case_ids:
+        by_id = {row["id"]: row for row in selected}
+        if len(args.case_ids) != len(by_id):
+            raise ValueError("Duplicate diagnostic case ID")
+        selected = [by_id[case_id] for case_id in args.case_ids]
     if args.shard:
         if choices:
             raise ValueError("Fixed shards cannot be combined with diagnostic or smoke selection")
@@ -677,6 +682,8 @@ def main():
     if args.dataset == "personal-rag-gold-3":
         run_v3(args, root, dataset, frozen, cases)
         return
+    if args.split or args.shard or set(args.groups or ()) & {"D4", "P2"}:
+        raise ValueError("Split, shards and candidate groups require v3")
     if args.smoke:
         cases = [item for item in cases if item["id"] in frozen["smoke_case_ids"]]
     if args.case_ids:

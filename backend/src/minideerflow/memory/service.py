@@ -78,9 +78,7 @@ def _personal_recall_query(message):
         return " "
 
     # 中文可直接贴在日期两侧；仅拦截嵌在 ASCII 标识或数字串中的候选。
-    return re.sub(
-        r"(?<![A-Za-z0-9-])\d{4}-\d{2}-\d{2}(?![A-Za-z0-9-])", replace, message
-    )
+    return re.sub(r"(?<![A-Za-z0-9-])\d{4}-\d{2}-\d{2}(?![A-Za-z0-9-])", replace, message)
 
 
 def _relevant(query, entry) -> bool:
