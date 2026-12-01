@@ -258,6 +258,7 @@ export type RunUsage = {
     estimate_unit?: string;
     confirmed_model_window?: number | null;
     summary_model?: string | null;
+    summary_mode?: "main_model" | "separate_model";
   };
   summary_diagnostic: SummaryDiagnostic | null;
   summary_diagnostics?: SummaryDiagnostic[] | null;

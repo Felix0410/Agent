@@ -50,6 +50,7 @@ PyCharm 选择 `backend/.venv/bin/python`，Run/Debug 的脚本为 `backend/src/
 | `MCP_CONFIG_PATH` | 可选本机可信 MCP 配置，端点及工具仍受现有策略校验 |
 | `MEMORY_ENABLED`、`EXPERIENCE_LEARNING_ENABLED` | 默认关闭，启用后按反馈产生待审结果。默认使用本机向量服务 |
 | `HITL_ENABLED=true` | 默认关闭；Lead 的 `write_text` 和已注册的 `save_research_report` 执行前需要审批 |
+| `SUMMARIZATION_*` | 默认 Token 阈值 32000、关闭消息数触发、保留 10 条、摘要裁剪 15564；已有 `.env` 的显式值优先。可选 `SUMMARIZATION_MODEL_NAME` 使用同一端点 |
 | `LOG_LEVEL` | 应用摘要日志级别，默认 INFO |
 
 上传支持 TXT、MD、CSV、JSON 和 PDF。文本写入支持 TXT、MD、CSV、JSON，可下载且不可覆盖同名产物。PDF 文本抽取首次可能需要准备 Docling 模型缓存。
@@ -70,6 +71,7 @@ curl --fail http://127.0.0.1:8080/health
 
 - [五条业务演示](docs/release/DEMO.md) 包含可重复输入、实际 Run、引用、下载校验及失败记录。
 - [真实评测](docs/release/EVALUATION.md) 包含冻结金标、检索/问答对照与限制。
+- [联网与摘要效率对照](docs/release/RUNTIME_EFFICIENCY.md) 包含实际生效配置、原题复测及证据限制。
 - [架构](docs/ARCHITECTURE.md)、[最终验收表](docs/release/RELEASE_CHECKLIST.md)、[阶段记录](docs/progress/) 提供源码路径和审查依据。
 
 浏览器中可以展开每个 Run 的执行轨迹核对已登记回执、用量和产物。SSE 断线或缓存过期时由 HTTP 快照恢复显示。若出现 `OUTCOME_UNKNOWN`，先核对产物或外部系统，再决定是否在新任务中写入。原检查点无法安全继续时，保留历史并新建 Thread。

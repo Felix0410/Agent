@@ -88,6 +88,14 @@ export default function UsagePanel({
                 {usage.summary_settings.keep_messages ?? "—"} 条（工具配对由框架保护）。
                 LangChain 比较近似上下文 Token 和上一同 Provider 调用上报的总 Token。
               </p>
+              {usage.summary_settings.enabled && usage.summary_settings.summary_mode && (
+                <p>
+                  {usage.summary_settings.summary_mode === "separate_model" ? "独立摘要模型" : "复用主模型"}{" "}
+                  {usage.summary_settings.summary_model ?? "未知"}，摘要输入裁剪目标{" "}
+                  {usage.summary_settings.trim_tokens ?? "未知"} 近似 Token；
+                  已确认输入窗口 {usage.summary_settings.confirmed_model_window ?? "未配置"}。
+                </p>
+              )}
               {usage.summary_diagnostic && (
                 <p>
                   最近摘要消息数：{usage.summary_diagnostic.old_message_count} →{" "}
