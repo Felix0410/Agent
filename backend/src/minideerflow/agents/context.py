@@ -20,6 +20,7 @@ class AgentRunContext(WorkspaceContext):
     budget_tracker: Any = None
     usage_recorder: Any = None
     knowledge_service: Any = None
+    personal_service: Any = None
 
 
 @dataclass(frozen=True)

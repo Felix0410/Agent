@@ -15,6 +15,7 @@ from minideerflow.knowledge.schema import (
     migrate_library_evidence,
 )
 from minideerflow.memory.schema import LEARNING_SCHEMA, LESSON_SCHEMA, MEMORY_SCHEMA
+from minideerflow.personal.schema import SCHEDULE_SCHEMA
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS threads (
@@ -194,6 +195,7 @@ class RuntimeDatabase:
                     + LEARNING_SCHEMA
                     + LESSON_SCHEMA
                     + APPROVAL_SCHEMA
+                    + SCHEDULE_SCHEMA
                     + "\nCOMMIT;"
                 )
                 await self.connection.execute("BEGIN IMMEDIATE")

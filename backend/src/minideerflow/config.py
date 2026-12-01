@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,9 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     minideerflow_port: int = Field(default=8000, ge=1, le=65535)
+    personal_enabled: bool = False
+    personal_history_enabled: bool = False
+    personal_timezone: str = "Asia/Shanghai"
     memory_enabled: bool = False
     experience_learning_enabled: bool = False
     memory_allow_remote_embedding: bool = False
@@ -72,6 +76,15 @@ class Settings(BaseSettings):
     max_subagent_concurrency: int = Field(default=3, ge=1, le=3)
     max_subagent_calls_per_run: int = Field(default=4, ge=1, le=4)
 
+    @field_validator("personal_timezone")
+    @classmethod
+    def validate_personal_timezone(cls, value):
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("PERSONAL_TIMEZONE must name an available IANA timezone") from None
+        return value
+
     @field_validator("model_context_window_tokens", mode="before")
     @classmethod
     def optional_window(cls, value):
@@ -105,6 +118,8 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def separate_database_files(self) -> "Settings":
         """业务库与 Graph 库必须分开，不能误认为两者有原子事务。"""
+        if self.personal_history_enabled and not self.personal_enabled:
+            raise ValueError("PERSONAL_HISTORY_ENABLED requires PERSONAL_ENABLED")
         if not self.loop_warn_threshold < self.loop_hard_threshold <= self.loop_window_size:
             raise ValueError("loop thresholds must satisfy warn < hard <= window")
         if (

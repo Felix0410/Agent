@@ -30,6 +30,7 @@ from minideerflow.agents.summarization import (
 from minideerflow.config import Settings
 from minideerflow.core.logging import log_event, log_run
 from minideerflow.core.model import ModelNotConfigured, build_chat_model
+from minideerflow.personal.service import PERSONAL_WRITES
 from minideerflow.runtime.approval import (
     GRAPH_VERSION,
     RULES,
@@ -86,6 +87,7 @@ class RunService:
         skill_service=None,
         research_service=None,
         knowledge_service=None,
+        personal_service=None,
     ) -> None:
         self.task_registry = task_registry or TaskRegistry(
             settings.max_subagent_concurrency, settings.max_subagent_calls_per_run
@@ -98,6 +100,7 @@ class RunService:
         self.cancellation = RunCancellationRegistry(repository)
         self.research_service = research_service
         self.knowledge_service = knowledge_service
+        self.personal_service = personal_service
         self.memory_worker = None
         self.memory_service = None
         self.skill_service = skill_service
@@ -262,6 +265,7 @@ class RunService:
                     skill_service=self.skill_service,
                     research_service=self.research_service,
                     knowledge_service=self.knowledge_service,
+                    personal_service=self.personal_service,
                     budget_tracker=tracker,
                     usage_recorder=self.usage,
                 )
@@ -319,6 +323,7 @@ class RunService:
                     if p04 and "search_knowledge" in context.allowed_tools
                     else ""
                 )
+                + (self._personal_notice() if self.settings.personal_enabled else "")
                 + memory_notice,
             )
         # 6.5 如果没有工作空间，使用最小模型与工具配置
@@ -348,18 +353,30 @@ class RunService:
 
     def _approval_tools(self):
         """只接受已注册的内置写入，启用但缺少受守卫的工作空间时直接拒绝启动。"""
-        if not self.settings.hitl_enabled:
-            return frozenset()
+        names = PERSONAL_WRITES if self.settings.personal_enabled else frozenset()
+        if self.settings.hitl_enabled:
+            names |= (frozenset(RULES) - PERSONAL_WRITES).intersection(self.tool_registry.names)
+        if not names and not self.settings.hitl_enabled:
+            return names
         if self.workspace is None or self.plans is None:
             raise ValueError("HITL requires the guarded Lead workspace")
-        names = frozenset(RULES).intersection(self.tool_registry.names)
-        if "write_text" not in names or any(
-            (self.tool_registry.get(name).source, self.tool_registry.get(name).permission)
+        if (self.settings.hitl_enabled and "write_text" not in names) or any(
+            name not in self.tool_registry.names
+            or (self.tool_registry.get(name).source, self.tool_registry.get(name).permission)
             != ("builtin", "write")
             for name in names
         ):
             raise ValueError("HITL tools must be registered builtin writes")
         return names
+
+    def _personal_notice(self):
+        clock = self.personal_service.status()
+        return (
+            f" The user's schedule timezone is {clock['timezone']}; local date/time is {clock['now']}. "
+            "For personal schedules use list_schedules. Propose changes only on clear requests with "
+            "unambiguous times and obtain the exact event ID and revision before updates or cancellations. "
+            "An approved action must return its actual receipt before claiming it was saved."
+        )
 
     def _approval_fingerprint(self, model, agent):
         tools = []
@@ -399,6 +416,17 @@ class RunService:
                     self.settings.model_base_url,
                 ],
                 "summary": summary_configuration(self.settings),
+                **(
+                    {
+                        "personal": [
+                            "p13-v1",
+                            self.settings.personal_timezone,
+                            self.settings.personal_history_enabled,
+                        ]
+                    }
+                    if self.settings.personal_enabled
+                    else {}
+                ),
                 "loop": [
                     self.settings.loop_detection_enabled,
                     self.settings.loop_warn_threshold,
