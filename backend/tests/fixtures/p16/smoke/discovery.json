@@ -1,0 +1,32 @@
+[
+  {
+    "id": "D-S1",
+    "group": "smoke",
+    "message": "明天我要整理石钟卡。",
+    "gold": [
+      {
+        "titles": [
+          "整理石钟卡"
+        ],
+        "span": "整理石钟卡",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D-S2",
+    "group": "smoke",
+    "message": "如何移动车轮夹？",
+    "gold": []
+  },
+  {
+    "id": "D-S3",
+    "group": "smoke",
+    "message": "今天我需要归还乌木印章。",
+    "registered": [
+      "归还乌木印章"
+    ],
+    "gold": []
+  }
+]

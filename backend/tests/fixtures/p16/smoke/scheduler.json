@@ -1,0 +1,113 @@
+[
+  {
+    "id": "S-S1",
+    "group": "smoke",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 37
+    },
+    "steps": [
+      {
+        "advance": 36,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S-S2",
+    "group": "smoke",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "smoke-saffron",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "restart": "process",
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S-S3",
+    "group": "smoke",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 61
+    },
+    "steps": [
+      {
+        "advance": 3,
+        "count": 0,
+        "operation": "cancel",
+        "wait": true
+      },
+      {
+        "advance": 70,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S-S4",
+    "group": "smoke",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 73
+    },
+    "agent": true,
+    "approval": true,
+    "restart": "process",
+    "steps": [
+      {
+        "advance": 73,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "approve": true
+      }
+    ],
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED",
+      "notices": 3
+    }
+  }
+]

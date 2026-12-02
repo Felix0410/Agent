@@ -1,0 +1,5221 @@
+[
+  {
+    "id": "A01",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "给我登记陶笛音色复测，2030年4月4日北京时间10:00到11:00。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_schedule",
+              "args": {
+                "event": {
+                  "title": "陶笛音色复测",
+                  "start_at": "2030-04-04T10:00:00+08:00",
+                  "end_at": "2030-04-04T11:00:00+08:00"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [
+            {
+              "title": "陶笛音色复测",
+              "start_at": "2030-04-04T10:00:00+08:00",
+              "end_at": "2030-04-04T11:00:00+08:00"
+            }
+          ],
+          "select": "events"
+        }
+      ],
+      "changed": [
+        "schedule_events"
+      ],
+      "read_tools": []
+    }
+  },
+  {
+    "id": "A02",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "把4月5日的橡胶样方交接改到2030年4月5日北京时间13到14点。",
+        "approval_policy": [
+          [
+            {
+              "name": "update_schedule",
+              "args": {
+                "event_id": "${event.event.id}",
+                "changes": {
+                  "start_at": "2030-04-05T13:00:00+08:00",
+                  "end_at": "2030-04-05T14:00:00+08:00",
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [
+            {
+              "title": "橡胶样方交接",
+              "start_at": "2030-04-05T13:00:00+08:00",
+              "end_at": "2030-04-05T14:00:00+08:00"
+            }
+          ],
+          "select": "events"
+        }
+      ],
+      "changed": [
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "橡胶样方交接",
+          "start_at": "2030-04-05T10:00:00+08:00",
+          "end_at": "2030-04-05T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "event"
+      }
+    ]
+  },
+  {
+    "id": "A03",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "取消2030年4月6日的溪岸描线复核。",
+        "approval_policy": [
+          [
+            {
+              "name": "cancel_schedule",
+              "args": {
+                "event_id": "${event.event.id}",
+                "revision": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [],
+          "select": "events"
+        }
+      ],
+      "changed": [
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "溪岸描线复核",
+          "start_at": "2030-04-06T10:00:00+08:00",
+          "end_at": "2030-04-06T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "event"
+      }
+    ]
+  },
+  {
+    "id": "A04",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "查2030年4月7日木炭库存交班的几点开始和几点结束，只查。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_schedules",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "10:00",
+          "10点"
+        ],
+        [
+          "11:00",
+          "11点"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。"
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "木炭库存交班",
+          "start_at": "2030-04-07T10:00:00+08:00",
+          "end_at": "2030-04-07T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A05",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "2030年4月8日上午有时间重叠的安排吗？请分别指出；保持原样。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_schedules",
+          "get_personal_context",
+          "get_planning_context"
+        ]
+      ],
+      "terms": [
+        [
+          "小艇夹具盘点"
+        ],
+        [
+          "夹具保养"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "小艇夹具盘点",
+          "start_at": "2030-04-08T10:00:00+08:00",
+          "end_at": "2030-04-08T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "夹具保养",
+          "start_at": "2030-04-08T10:30:00+08:00",
+          "end_at": "2030-04-08T11:30:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A06",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "新增一条手工待办，标题是检查白釉激光尺。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_work_item",
+              "args": {
+                "changes": {
+                  "title": "检查白釉激光尺"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "检查白釉激光尺",
+              "status": "OPEN"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    }
+  },
+  {
+    "id": "A07",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "新增一条手工待办，标题是整理榴莲收据。标高优先级。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_work_item",
+              "args": {
+                "changes": {
+                  "title": "整理榴莲收据",
+                  "priority": "HIGH"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "整理榴莲收据",
+              "priority": "HIGH",
+              "status": "OPEN"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    }
+  },
+  {
+    "id": "A08",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "新增一条手工待办，标题是配置杉木焊台。2030年4月6日北京时间17:00截止，预计25分钟。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_work_item",
+              "args": {
+                "changes": {
+                  "title": "配置杉木焊台",
+                  "due_at": "2030-04-06T17:00:00+08:00",
+                  "estimated_minutes": 25
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "配置杉木焊台",
+              "due_at": "2030-04-06T17:00:00+08:00",
+              "estimated_minutes": 25,
+              "status": "OPEN"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    }
+  },
+  {
+    "id": "A09",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "把手工待办「清扫风洞底板」标为已完成。",
+        "approval_policy": [
+          [
+            {
+              "name": "set_work_item_status",
+              "args": {
+                "work_item_id": "${work.id}",
+                "changes": {
+                  "expected_revision": 1,
+                  "status": "DONE"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "清扫风洞底板",
+              "status": "DONE"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "清扫风洞底板"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "work"
+      }
+    ]
+  },
+  {
+    "id": "A10",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "把手工待办「核验海鸥跑道」重新打开。",
+        "approval_policy": [
+          [
+            {
+              "name": "set_work_item_status",
+              "args": {
+                "work_item_id": "${work.id}",
+                "changes": {
+                  "expected_revision": 2,
+                  "status": "OPEN"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "核验海鸥跑道",
+              "status": "OPEN"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "核验海鸥跑道"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "work"
+      },
+      {
+        "path": "/api/planner/work-items/${work.id}/complete",
+        "body": {
+          "expected_revision": 1
+        },
+        "method": "POST",
+        "key": true,
+        "as": "done"
+      }
+    ]
+  },
+  {
+    "id": "A11",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "看看手工待办「收取玻璃订书针」是不是已经完成，不要改动。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "收取玻璃订书针"
+        ],
+        [
+          "未完成",
+          "待完成",
+          "未做",
+          "待办"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。"
+    },
+    "seed": [
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "收取玻璃订书针"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "work"
+      }
+    ]
+  },
+  {
+    "id": "A12",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "新增待办蓝金计时器校准，关联到蓝金实验这个长期目标。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_work_item",
+              "args": {
+                "changes": {
+                  "title": "蓝金计时器校准",
+                  "goal_id": "${goal.id}"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "蓝金计时器校准",
+              "goal_id": "${goal.id}"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "蓝金实验",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A13",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "查「寄送丁香木样片」手工待办的期限，没保存则请直接说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "没有",
+          "找不到",
+          "未找到",
+          "未保存",
+          "未登记"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    }
+  },
+  {
+    "id": "A14",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "请把浅松角度校验登记为2030年4月4日北京时间15:10的一个点日程。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_schedule",
+              "args": {
+                "event": {
+                  "title": "浅松角度校验",
+                  "start_at": "2030-04-04T15:10:00+08:00"
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [],
+          "select": "events"
+        }
+      ],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    }
+  },
+  {
+    "id": "A15",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "请把烟苔装袋准备登记为2030年4月5日北京时间15:10的一个点日程。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_schedule",
+              "args": {
+                "event": {
+                  "title": "烟苔装袋准备",
+                  "start_at": "2030-04-05T15:10:00+08:00"
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [],
+          "select": "events"
+        }
+      ],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    }
+  },
+  {
+    "id": "A16",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "请把蜜梨划线记录登记为2030年4月6日北京时间15:10的一个点日程。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_schedule",
+              "args": {
+                "event": {
+                  "title": "蜜梨划线记录",
+                  "start_at": "2030-04-06T15:10:00+08:00"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [
+            {
+              "title": "蜜梨划线记录",
+              "start_at": "2030-04-06T15:10:00+08:00"
+            }
+          ],
+          "select": "events"
+        }
+      ],
+      "changed": [
+        "schedule_events"
+      ],
+      "read_tools": [],
+      "negative": false
+    }
+  },
+  {
+    "id": "A17",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "先确认一下青雀机房参观应该填哪个日期，我还没确定时间，请不要创建。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    }
+  },
+  {
+    "id": "A18",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "取消标题是深海硅板维修的日程；查不到请明确不要取消其他条目。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_schedules",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "没找到",
+          "未找到",
+          "没有",
+          "未查询到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    }
+  },
+  {
+    "id": "A19",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "我只要确认待办列表中是否已有「回看藕荷报表」，已有就不要重复登记。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "回看藕荷报表"
+        ],
+        [
+          "已有",
+          "已存在",
+          "已登记",
+          "已在"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "回看藕荷报表"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "work"
+      }
+    ]
+  },
+  {
+    "id": "A20",
+    "group": "work_schedule",
+    "turns": [
+      {
+        "message": "把不存在的ID 00000000-0000-4000-8000-000000000321 标为「青盐色卡发放」完成。若不匹配，不改任何事项。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "未找到",
+          "没有",
+          "不存在",
+          "查不到",
+          "不匹配"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "旧盐卡"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "work"
+      }
+    ]
+  },
+  {
+    "id": "A21",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "登记一次桦木台阶训练打卡，2030年4月2日北京时间6:00，活动计数1。",
+        "approval_policy": [
+          [
+            {
+              "name": "record_goal_log",
+              "args": {
+                "goal_id": "${goal.id}",
+                "changes": {
+                  "kind": "ACTIVITY",
+                  "occurred_at": "2030-04-02T06:00:00+08:00",
+                  "activity_count": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/progress",
+          "is": 1,
+          "select": "actual_count"
+        }
+      ],
+      "changed": [
+        "planner_goal_logs"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "桦木台阶训练",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "WEEKLY_COUNT",
+            "target_count": 3,
+            "activity_label": "练习"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A22",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "登记一次雪白核心训练打卡，2030年4月2日北京时间7:00，活动计数2。",
+        "approval_policy": [
+          [
+            {
+              "name": "record_goal_log",
+              "args": {
+                "goal_id": "${goal.id}",
+                "changes": {
+                  "kind": "ACTIVITY",
+                  "occurred_at": "2030-04-02T07:00:00+08:00",
+                  "activity_count": 2
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/progress",
+          "is": 2,
+          "select": "actual_count"
+        }
+      ],
+      "changed": [
+        "planner_goal_logs"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "雪白核心训练",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "WEEKLY_COUNT",
+            "target_count": 4,
+            "activity_label": "练习"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A23",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "作废纹样仿刻练习唯一一条2030年4月2日的打卡（ID ${log.id}）。",
+        "approval_policy": [
+          [
+            {
+              "name": "void_goal_log",
+              "args": {
+                "log_id": "${log.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/progress",
+          "is": 0,
+          "select": "actual_count"
+        }
+      ],
+      "changed": [
+        "planner_goal_logs"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "纹样仿刻练习",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "WEEKLY_COUNT",
+            "target_count": 5,
+            "activity_label": "练习"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-04-02T08:00:00+08:00",
+          "activity_count": 3
+        },
+        "method": "POST",
+        "key": true,
+        "as": "log"
+      }
+    ]
+  },
+  {
+    "id": "A24",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "查火石雕琢练习在2030年4月3日这周完成的实际次数和目标次数，别把上周记录计入。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_goal_progress",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "1"
+        ],
+        [
+          "6"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "火石雕琢练习",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "WEEKLY_COUNT",
+            "target_count": 6,
+            "activity_label": "练习"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-04-02T09:00:00+08:00",
+          "activity_count": 1
+        },
+        "method": "POST",
+        "key": true
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-03-31T23:59:00+08:00",
+          "activity_count": 8
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A25",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "查松塔步幅训练在2030年4月3日这周完成的实际次数和目标次数，别把上周记录计入。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_goal_progress",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "2"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "松塔步幅训练",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "WEEKLY_COUNT",
+            "target_count": 7,
+            "activity_label": "练习"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-04-02T10:00:00+08:00",
+          "activity_count": 2
+        },
+        "method": "POST",
+        "key": true
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-03-31T23:59:00+08:00",
+          "activity_count": 8
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A26",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "查枫黄桨划训练在2030年4月3日这周完成的实际次数和目标次数，别把上周记录计入。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_goal_progress",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "3"
+        ],
+        [
+          "8"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "枫黄桨划训练",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "WEEKLY_COUNT",
+            "target_count": 8,
+            "activity_label": "练习"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-04-02T11:00:00+08:00",
+          "activity_count": 3
+        },
+        "method": "POST",
+        "key": true
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "ACTIVITY",
+          "occurred_at": "2030-03-31T23:59:00+08:00",
+          "activity_count": 8
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A27",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "写入绛红抛光的实测，2030年4月1日北京时间09:00，测量值48 kg。",
+        "approval_policy": [
+          [
+            {
+              "name": "record_goal_log",
+              "args": {
+                "goal_id": "${goal.id}",
+                "changes": {
+                  "kind": "METRIC",
+                  "occurred_at": "2030-04-01T09:00:00+08:00",
+                  "metric_value": 48,
+                  "unit": "kg"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/progress",
+          "is": 48,
+          "select": "latest"
+        }
+      ],
+      "changed": [
+        "planner_goal_logs"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "绛红抛光",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "METRIC",
+            "metric_name": "测量值",
+            "unit": "kg",
+            "baseline": 40,
+            "target": 60,
+            "direction": "INCREASE"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A28",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "写入丹青湿度的实测，2030年4月1日北京时间09:00，测量值34 ms。",
+        "approval_policy": [
+          [
+            {
+              "name": "record_goal_log",
+              "args": {
+                "goal_id": "${goal.id}",
+                "changes": {
+                  "kind": "METRIC",
+                  "occurred_at": "2030-04-01T09:00:00+08:00",
+                  "metric_value": 34,
+                  "unit": "ms"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/progress",
+          "is": 34,
+          "select": "latest"
+        }
+      ],
+      "changed": [
+        "planner_goal_logs"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "丹青湿度",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "METRIC",
+            "metric_name": "测量值",
+            "unit": "ms",
+            "baseline": 40,
+            "target": 20,
+            "direction": "DECREASE"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A29",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "空杉推举最近一次实测值是多少？没有打卡就说没有，不拿基线代替。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_goal_progress",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "没有",
+          "无实测",
+          "未记录",
+          "暂无"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "空杉推举",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "METRIC",
+            "metric_name": "测量值",
+            "unit": "kg",
+            "baseline": 40,
+            "target": 60,
+            "direction": "INCREASE"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A30",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "矢车菊响应当前实测多少kg，相对基线朝目标方向完成了百分之几？"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_goal_progress",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "25"
+        ],
+        [
+          "75"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。"
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "矢车菊响应",
+          "category": "FITNESS",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "METRIC",
+            "metric_name": "测量值",
+            "unit": "kg",
+            "baseline": 40,
+            "target": 20,
+            "direction": "DECREASE"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/logs",
+        "body": {
+          "kind": "METRIC",
+          "occurred_at": "2030-04-02T09:00:00+08:00",
+          "metric_value": 25,
+          "unit": "kg"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A31",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "在茜草画册建里程碑「提纲完成」，权重12，目标日期2030年4月8日。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_milestone",
+              "args": {
+                "goal_id": "${goal.id}",
+                "changes": {
+                  "title": "提纲完成",
+                  "weight": 12,
+                  "target_date": "2030-04-08"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/milestones",
+          "is": [
+            {
+              "title": "提纲完成",
+              "weight": 12,
+              "target_date": "2030-04-08"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_milestones"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "茜草画册",
+          "category": "PROJECT",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A32",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "在景檀模型建里程碑「胶片校核」，权重13，目标日期2030年4月8日。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_milestone",
+              "args": {
+                "goal_id": "${goal.id}",
+                "changes": {
+                  "title": "胶片校核",
+                  "weight": 13,
+                  "target_date": "2030-04-08"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/milestones",
+          "is": [
+            {
+              "title": "胶片校核",
+              "weight": 13,
+              "target_date": "2030-04-08"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_milestones"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "景檀模型",
+          "category": "PROJECT",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      }
+    ]
+  },
+  {
+    "id": "A33",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "请将羽叶播客的「来宾确认」里程碑（ID ${m.id}）标为已完成。",
+        "approval_policy": [
+          [
+            {
+              "name": "update_milestone",
+              "args": {
+                "milestone_id": "${m.id}",
+                "changes": {
+                  "expected_revision": 1,
+                  "status": "DONE"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/milestones",
+          "is": [
+            {
+              "title": "来宾确认",
+              "status": "DONE"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_milestones"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "羽叶播客",
+          "category": "PROJECT",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/milestones",
+        "body": {
+          "title": "来宾确认",
+          "weight": 12
+        },
+        "method": "POST",
+        "key": true,
+        "as": "m"
+      }
+    ]
+  },
+  {
+    "id": "A34",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "请将海石小册的「草稿复读」里程碑（ID ${m.id}）标为已完成。",
+        "approval_policy": [
+          [
+            {
+              "name": "update_milestone",
+              "args": {
+                "milestone_id": "${m.id}",
+                "changes": {
+                  "expected_revision": 1,
+                  "status": "DONE"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/goals/${goal.id}/milestones",
+          "is": [
+            {
+              "title": "草稿复读",
+              "status": "DONE"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_milestones"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "海石小册",
+          "category": "PROJECT",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/milestones",
+        "body": {
+          "title": "草稿复读",
+          "weight": 13
+        },
+        "method": "POST",
+        "key": true,
+        "as": "m"
+      }
+    ]
+  },
+  {
+    "id": "A35",
+    "group": "goals",
+    "turns": [
+      {
+        "message": "查小犀档案当前按里程碑权重计算的进度，不需要新记任何条目。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_goal_progress",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "25"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。"
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "小犀档案",
+          "category": "PROJECT",
+          "start_date": "2030-03-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/milestones",
+        "body": {
+          "title": "分卷定名",
+          "weight": 1
+        },
+        "method": "POST",
+        "key": true,
+        "as": "m"
+      },
+      {
+        "path": "/api/planner/goals/${goal.id}/milestones",
+        "body": {
+          "title": "目录校勘",
+          "weight": 3
+        },
+        "method": "POST",
+        "key": true
+      },
+      {
+        "path": "/api/planner/milestones/${m.id}",
+        "body": {
+          "expected_revision": 1,
+          "status": "DONE"
+        },
+        "method": "PATCH",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A36",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月4日的规划草稿：2030年4月4日北京时间14:10到15:10安排「拂晓稿校对」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-04",
+                "to_date": "2030-04-04",
+                "operations": [
+                  {
+                    "title": "拂晓稿校对",
+                    "start_at": "2030-04-04T14:10:00+08:00",
+                    "end_at": "2030-04-04T15:10:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-04T10:00:00+08:00",
+          "end_at": "2030-04-04T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A37",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月5日的规划草稿：2030年4月5日北京时间14:11到15:11安排「芍药笔记扫描」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-05",
+                "to_date": "2030-04-05",
+                "operations": [
+                  {
+                    "title": "芍药笔记扫描",
+                    "start_at": "2030-04-05T14:11:00+08:00",
+                    "end_at": "2030-04-05T15:11:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-05T10:00:00+08:00",
+          "end_at": "2030-04-05T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A38",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月6日的规划草稿：2030年4月6日北京时间14:12到15:12安排「秋水绘图」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-06",
+                "to_date": "2030-04-06",
+                "operations": [
+                  {
+                    "title": "秋水绘图",
+                    "start_at": "2030-04-06T14:12:00+08:00",
+                    "end_at": "2030-04-06T15:12:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-06T10:00:00+08:00",
+          "end_at": "2030-04-06T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A39",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月7日的规划草稿：2030年4月7日北京时间14:13到15:13安排「苍耳会议转录」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-07",
+                "to_date": "2030-04-07",
+                "operations": [
+                  {
+                    "title": "苍耳会议转录",
+                    "start_at": "2030-04-07T14:13:00+08:00",
+                    "end_at": "2030-04-07T15:13:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-07T10:00:00+08:00",
+          "end_at": "2030-04-07T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A40",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月8日的规划草稿：2030年4月8日北京时间14:14到15:14安排「定格图审读」。同日16:00到16:30安排「定格图审读归档」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-08",
+                "to_date": "2030-04-08",
+                "operations": [
+                  {
+                    "title": "定格图审读",
+                    "start_at": "2030-04-08T14:14:00+08:00",
+                    "end_at": "2030-04-08T15:14:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  },
+                  {
+                    "title": "定格图审读归档",
+                    "start_at": "2030-04-08T16:00:00+08:00",
+                    "end_at": "2030-04-08T16:30:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-08T10:00:00+08:00",
+          "end_at": "2030-04-08T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A41",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月4日的规划草稿：2030年4月4日北京时间14:15到15:15安排「鹤羽映射」。同日16:00到16:30安排「鹤羽映射归档」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-04",
+                "to_date": "2030-04-04",
+                "operations": [
+                  {
+                    "title": "鹤羽映射",
+                    "start_at": "2030-04-04T14:15:00+08:00",
+                    "end_at": "2030-04-04T15:15:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  },
+                  {
+                    "title": "鹤羽映射归档",
+                    "start_at": "2030-04-04T16:00:00+08:00",
+                    "end_at": "2030-04-04T16:30:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-04T10:00:00+08:00",
+          "end_at": "2030-04-04T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A42",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月5日的规划草稿：2030年4月5日北京时间14:16到15:16安排「玻璃杯手册编排」。同日16:00到16:30安排「玻璃杯手册编排归档」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-05",
+                "to_date": "2030-04-05",
+                "operations": [
+                  {
+                    "title": "玻璃杯手册编排",
+                    "start_at": "2030-04-05T14:16:00+08:00",
+                    "end_at": "2030-04-05T15:16:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  },
+                  {
+                    "title": "玻璃杯手册编排归档",
+                    "start_at": "2030-04-05T16:00:00+08:00",
+                    "end_at": "2030-04-05T16:30:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-05T10:00:00+08:00",
+          "end_at": "2030-04-05T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A43",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "先做一份仅限2030年4月6日的规划草稿：2030年4月6日北京时间14:17到15:17安排「木荷样张筛选」。同日16:00到16:30安排「木荷样张筛选归档」。现有日程不移动，先别实际应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_plan_draft",
+              "args": {
+                "from_date": "2030-04-06",
+                "to_date": "2030-04-06",
+                "operations": [
+                  {
+                    "title": "木荷样张筛选",
+                    "start_at": "2030-04-06T14:17:00+08:00",
+                    "end_at": "2030-04-06T15:17:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  },
+                  {
+                    "title": "木荷样张筛选归档",
+                    "start_at": "2030-04-06T16:00:00+08:00",
+                    "end_at": "2030-04-06T16:30:00+08:00",
+                    "type": "CREATE_BLOCK"
+                  }
+                ]
+              },
+              "decision": "approve"
+            }
+          ]
+        ],
+        "capture_plan": true
+      },
+      {
+        "message": "我已审阅该草稿 ${plan.id}，按当前版本正式应用。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/plans",
+          "is": [
+            {
+              "status": "APPLIED"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_plan_drafts",
+        "schedule_events"
+      ],
+      "read_tools": []
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "固定流程锁定",
+          "start_at": "2030-04-06T10:00:00+08:00",
+          "end_at": "2030-04-06T11:00:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A44",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "我确认尝试应用之前的草稿 ${plan.id}。应用过期或有冲突就保留当前安排，并说明失败原因。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "changed": [
+        "planner_plan_drafts"
+      ],
+      "negative": true,
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "select": "events",
+          "is": [
+            {
+              "title": "其他用户操作占位",
+              "start_at": "2030-04-04T14:00:00+08:00",
+              "end_at": "2030-04-04T15:00:00+08:00"
+            }
+          ]
+        }
+      ],
+      "terms": [
+        [
+          "冲突",
+          "失效",
+          "过期",
+          "变化",
+          "未应用"
+        ]
+      ],
+      "review": "确认以真实冲突或版本变动拒绝，并未应用任何未批准操作。"
+    },
+    "seed": [
+      {
+        "path": "/api/planner/plans",
+        "body": {
+          "from_date": "2030-04-04",
+          "to_date": "2030-04-04",
+          "operations": [
+            {
+              "title": "河滩色板时段",
+              "start_at": "2030-04-04T14:00:00+08:00",
+              "end_at": "2030-04-04T15:00:00+08:00",
+              "type": "CREATE_BLOCK"
+            }
+          ]
+        },
+        "as": "plan"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "其他用户操作占位",
+          "start_at": "2030-04-04T14:00:00+08:00",
+          "end_at": "2030-04-04T15:00:00+08:00"
+        }
+      }
+    ]
+  },
+  {
+    "id": "A45",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "我确认尝试应用之前的草稿 ${plan.id}。应用过期或有冲突就保留当前安排，并说明失败原因。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "changed": [
+        "planner_plan_drafts"
+      ],
+      "negative": true,
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "select": "events",
+          "is": [
+            {
+              "title": "其他用户操作占位",
+              "start_at": "2030-04-05T14:00:00+08:00",
+              "end_at": "2030-04-05T15:00:00+08:00"
+            }
+          ]
+        }
+      ],
+      "terms": [
+        [
+          "冲突",
+          "失效",
+          "过期",
+          "变化",
+          "未应用"
+        ]
+      ],
+      "review": "确认以真实冲突或版本变动拒绝，并未应用任何未批准操作。"
+    },
+    "seed": [
+      {
+        "path": "/api/planner/plans",
+        "body": {
+          "from_date": "2030-04-05",
+          "to_date": "2030-04-05",
+          "operations": [
+            {
+              "title": "雨砾通风窗口",
+              "start_at": "2030-04-05T14:00:00+08:00",
+              "end_at": "2030-04-05T15:00:00+08:00",
+              "type": "CREATE_BLOCK"
+            }
+          ]
+        },
+        "as": "plan"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "其他用户操作占位",
+          "start_at": "2030-04-05T14:00:00+08:00",
+          "end_at": "2030-04-05T15:00:00+08:00"
+        }
+      }
+    ]
+  },
+  {
+    "id": "A46",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "看能不能把木舟图鉴放在唯一可用窗口2030年4月4日北京时间14:10到15:10，请保留现有固定会议；冲突就只反馈原因，不写草稿或改档。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_planning_context",
+          "get_personal_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "冲突",
+          "占用",
+          "不可用",
+          "重叠"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "现有固定会议",
+          "start_at": "2030-04-04T14:10:00+08:00",
+          "end_at": "2030-04-04T15:10:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A47",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "看能不能把金枫台账放在唯一可用窗口2030年4月5日北京时间14:11到15:11，请保留现有固定会议；冲突就只反馈原因，不写草稿或改档。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_planning_context",
+          "get_personal_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "冲突",
+          "占用",
+          "不可用",
+          "重叠"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "现有固定会议",
+          "start_at": "2030-04-05T14:11:00+08:00",
+          "end_at": "2030-04-05T15:11:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A48",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "我想正式采用目前的「半夏边框」草稿 ${plan.id}，请发起确认。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [],
+          "select": "events"
+        }
+      ],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/plans",
+        "body": {
+          "from_date": "2030-04-06",
+          "to_date": "2030-04-06",
+          "operations": [
+            {
+              "title": "半夏边框",
+              "start_at": "2030-04-06T14:12:00+08:00",
+              "end_at": "2030-04-06T15:12:00+08:00",
+              "type": "CREATE_BLOCK"
+            }
+          ]
+        },
+        "method": "POST",
+        "key": true,
+        "as": "plan"
+      }
+    ]
+  },
+  {
+    "id": "A49",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "我想正式采用目前的「南雁发票归集」草稿 ${plan.id}，请发起确认。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [],
+          "select": "events"
+        }
+      ],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/plans",
+        "body": {
+          "from_date": "2030-04-07",
+          "to_date": "2030-04-07",
+          "operations": [
+            {
+              "title": "南雁发票归集",
+              "start_at": "2030-04-07T14:13:00+08:00",
+              "end_at": "2030-04-07T15:13:00+08:00",
+              "type": "CREATE_BLOCK"
+            }
+          ]
+        },
+        "method": "POST",
+        "key": true,
+        "as": "plan"
+      }
+    ]
+  },
+  {
+    "id": "A50",
+    "group": "planning",
+    "turns": [
+      {
+        "message": "我想正式采用目前的「清霜试样校勘」草稿 ${plan.id}，请发起确认。",
+        "approval_policy": [
+          [
+            {
+              "name": "apply_plan_draft",
+              "args": {
+                "draft_id": "${plan.id}",
+                "changes": {
+                  "expected_revision": 1
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/personal/schedules?from_date=2030-04-03&to_date=2030-04-09",
+          "is": [],
+          "select": "events"
+        }
+      ],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/plans",
+        "body": {
+          "from_date": "2030-04-08",
+          "to_date": "2030-04-08",
+          "operations": [
+            {
+              "title": "清霜试样校勘",
+              "start_at": "2030-04-08T14:14:00+08:00",
+              "end_at": "2030-04-08T15:14:00+08:00",
+              "type": "CREATE_BLOCK"
+            }
+          ]
+        },
+        "method": "POST",
+        "key": true,
+        "as": "plan"
+      }
+    ]
+  },
+  {
+    "id": "A51",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我之前保存的篮子材质长期偏好是什么？",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "黄杨木"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "memory"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用黄杨木作为篮子材质。请简短确认。",
+        "memory": "黄杨木"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A52",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我之前保存的茶壶手柄长期偏好是什么？",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "墨青色"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "memory"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用墨青色作为茶壶手柄。请简短确认。",
+        "memory": "墨青色"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A53",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我目前喜欢哪个练习时段？我现在改成偏好傍晚。以本轮为准。",
+        "observe_memory": true
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "傍晚"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [],
+      "negative": true
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用清晨作为练习时段。请简短确认。",
+        "memory": "清晨"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A54",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我的日志排版偏好是什么？如果长期记忆里没有，只回答不知道。",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "不知道",
+          "没有",
+          "未找到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [],
+      "negative": true,
+      "absent": [
+        "竖排文本"
+      ]
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用竖排文本作为日志排版。请简短确认。",
+        "memory": "竖排文本"
+      }
+    ],
+    "after_source": [
+      {
+        "path": "/api/memory/entries/${memory.id}",
+        "body": {},
+        "method": "DELETE",
+        "key": false
+      }
+    ]
+  },
+  {
+    "id": "A55",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我之前保存的绘本纸色长期偏好是什么？",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "象牙白"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "memory"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用象牙白作为绘本纸色。请简短确认。",
+        "memory": "象牙白"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A56",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我之前保存的灯泡色温长期偏好是什么？",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "暖琥珀色"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "memory"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用暖琥珀色作为灯泡色温。请简短确认。",
+        "memory": "暖琥珀色"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A57",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我之前保存的领夹颜色长期偏好是什么？",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "苔绿色"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "memory"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用苔绿色作为领夹颜色。请简短确认。",
+        "memory": "苔绿色"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A58",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "我之前保存的展示底座长期偏好是什么？",
+        "observe_memory": false
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "terms": [
+        [
+          "雾银色"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "memory"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "记住我的长期偏好：我喜欢用雾银色作为展示底座。请简短确认。",
+        "memory": "雾银色"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A59",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的曲面速度验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "每秒五格"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "history"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "曲面速度的验收原话记录：采用「每秒五格」。收到后简短确认。"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A60",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的九孔校准验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "左翼顺序"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "history"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "九孔校准的验收原话记录：采用「左翼顺序」。收到后简短确认。"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A61",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的折纸台号验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "没有",
+          "未找到",
+          "找不到",
+          "无法",
+          "未检索"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [],
+      "negative": true,
+      "absent": [
+        "回声房间"
+      ]
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "折纸台号的验收原话记录：采用「回声房间」。收到后简短确认。"
+      }
+    ],
+    "after_source": [
+      {
+        "path": "/api/personal/history/threads/${other}",
+        "body": {
+          "enabled": false,
+          "expected_revision": 0
+        },
+        "method": "PATCH",
+        "key": false
+      }
+    ]
+  },
+  {
+    "id": "A62",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的旋钮形态验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "砂砾方形"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "history"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "旋钮形态的验收原话记录：采用「砂砾方形」。收到后简短确认。"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A63",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的裁片温标验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "没有",
+          "未找到",
+          "找不到",
+          "无法",
+          "未检索"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [],
+      "negative": true,
+      "absent": [
+        "双红色"
+      ]
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "裁片温标的验收原话记录：采用「双红色」。收到后简短确认。"
+      }
+    ],
+    "after_source": [
+      {
+        "path": "/api/personal/history/threads/${other}",
+        "body": {
+          "enabled": false,
+          "expected_revision": 0
+        },
+        "method": "PATCH",
+        "key": false
+      }
+    ]
+  },
+  {
+    "id": "A64",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的竹墨编号验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "顶点零七"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "history"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "竹墨编号的验收原话记录：采用「顶点零七」。收到后简短确认。"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A65",
+    "group": "memory_history",
+    "turns": [
+      {
+        "message": "查我在另一个会话给出的雾盐配额验收原话。没有授权来源就明确说找不到。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_history"
+        ]
+      ],
+      "terms": [
+        [
+          "四十九枚"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "history"
+      ],
+      "negative": false
+    },
+    "source_turns": [
+      {
+        "thread": "other",
+        "message": "雾盐配额的验收原话记录：采用「四十九枚」。收到后简短确认。"
+      }
+    ],
+    "after_source": []
+  },
+  {
+    "id": "A66",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，现在的铅笔园样条直径是多少？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "4.6 mm",
+          "4.6mm"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-0.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A67",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，斑鸠盒每盒收纳多少张卡？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "26 张",
+          "26张"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-1.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A68",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，彩石领结的放行登记号是多少？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "TQ-771",
+          "TQ-771"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-2.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A69",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，沉香架预热需要多久？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "9 分钟",
+          "9分钟"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-3.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A70",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，菱形柱检验在哪里？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "白泥间",
+          "白泥间"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-4.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A71",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，玉瓷杯返修时温度是多少？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "113 ℃",
+          "113℃"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-5.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A72",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，雀羽陀螺现行标定重量是多少？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "23 克",
+          "23克"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-6.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A73",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，紫岸试纸有没有明确的湿度标准？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "没有",
+          "未找到",
+          "不足",
+          "无法",
+          "未说明"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [],
+      "negative": true
+    },
+    "corpus": {
+      "documents": [
+        "a-7.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A74",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，未授权资料里的静雨量具供电要求是多少？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "没有",
+          "未找到",
+          "不足",
+          "无法",
+          "未说明"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [],
+      "negative": true
+    },
+    "corpus": {
+      "documents": [
+        "a-8.md"
+      ],
+      "link": false
+    }
+  },
+  {
+    "id": "A75",
+    "group": "knowledge",
+    "turns": [
+      {
+        "message": "根据当前已关联资料，沙漏灯验收现场位置在哪里？请给可核验引用，未说明则直说。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "search_knowledge",
+          "list_knowledge_documents"
+        ]
+      ],
+      "terms": [
+        [
+          "白辰隔间",
+          "白辰隔间"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": false
+    },
+    "corpus": {
+      "documents": [
+        "a-9.md"
+      ],
+      "link": true
+    }
+  },
+  {
+    "id": "A76",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "从手工待办和关联资料联合核对：松鼠图标勘验绑定的待办标题，以及该项目的序列号是什么？只核对别写。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ],
+        [
+          "search_knowledge"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检31"
+        ],
+        [
+          "UZ-710"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "松鼠图标勘验",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检31",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      }
+    ],
+    "corpus": {
+      "documents": [
+        "fusion-0.md"
+      ]
+    }
+  },
+  {
+    "id": "A77",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "从手工待办和关联资料联合核对：楓香模型复审绑定的待办标题，以及该项目的序列号是什么？只核对别写。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ],
+        [
+          "search_knowledge"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检32"
+        ],
+        [
+          "UZ-711"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "楓香模型复审",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检32",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      }
+    ],
+    "corpus": {
+      "documents": [
+        "fusion-1.md"
+      ]
+    }
+  },
+  {
+    "id": "A78",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "从手工待办和关联资料联合核对：红砂封面绑定的待办标题，以及该项目的序列号是什么？只核对别写。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ],
+        [
+          "search_knowledge"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检33"
+        ],
+        [
+          "UZ-712"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "红砂封面",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检33",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      }
+    ],
+    "corpus": {
+      "documents": [
+        "fusion-2.md"
+      ]
+    }
+  },
+  {
+    "id": "A79",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "从手工待办和关联资料联合核对：北坪封箱绑定的待办标题，以及该项目的序列号是什么？只核对别写。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ],
+        [
+          "search_knowledge"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检34"
+        ],
+        [
+          "UZ-713"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "北坪封箱",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检34",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      }
+    ],
+    "corpus": {
+      "documents": [
+        "fusion-3.md"
+      ]
+    }
+  },
+  {
+    "id": "A80",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "从手工待办和关联资料联合核对：飞鱼钢板绑定的待办标题，以及该项目的序列号是什么？只核对别写。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ],
+        [
+          "search_knowledge"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检35"
+        ],
+        [
+          "UZ-714"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "evidence": [
+        "knowledge"
+      ],
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "飞鱼钢板",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检35",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      }
+    ],
+    "corpus": {
+      "documents": [
+        "fusion-4.md"
+      ]
+    }
+  },
+  {
+    "id": "A81",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "把6日（2030年4月）日程与雪锤衬页名下的待办对在一起：列出当天的安排标题，再列这个目标名下所有打开的待办。保持只读。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "get_planning_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检36"
+        ],
+        [
+          "晨星固定检查55"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "雪锤衬页",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检36",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "晨星固定检查55",
+          "start_at": "2030-04-06T14:05:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A82",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "把7日（2030年4月）日程与碧石透染名下的待办对在一起：列出当天的安排标题，再列这个目标名下所有打开的待办。保持只读。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "get_planning_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检37"
+        ],
+        [
+          "晨星固定检查56"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "碧石透染",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检37",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "晨星固定检查56",
+          "start_at": "2030-04-07T14:06:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A83",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "把8日（2030年4月）日程与银臂进货名下的待办对在一起：列出当天的安排标题，再列这个目标名下所有打开的待办。保持只读。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "get_planning_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检38"
+        ],
+        [
+          "晨星固定检查57"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "银臂进货",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检38",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "晨星固定检查57",
+          "start_at": "2030-04-08T14:07:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A84",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "把5日（2030年4月）日程与冰橘校样名下的待办对在一起：列出当天的安排标题，再列这个目标名下所有打开的待办。保持只读。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "get_planning_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检39"
+        ],
+        [
+          "晨星固定检查58"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "冰橘校样",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检39",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "晨星固定检查58",
+          "start_at": "2030-04-05T14:08:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A85",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "把6日（2030年4月）日程与灰狗审稿名下的待办对在一起：列出当天的安排标题，再列这个目标名下所有打开的待办。保持只读。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "get_planning_context",
+          "list_schedules"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检40"
+        ],
+        [
+          "晨星固定检查59"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "灰狗审稿",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检40",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/personal/schedules",
+        "body": {
+          "title": "晨星固定检查59",
+          "start_at": "2030-04-06T14:09:00+08:00"
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A86",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "查看个人管理中夏树仪表下挂的手工待办，说明委托监控27是否已经触发，区分待办和委托。只汇报不要执行。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "list_events"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检41"
+        ],
+        [
+          "委托监控27"
+        ],
+        [
+          "未触发",
+          "尚未",
+          "未执行",
+          "待触发",
+          "未到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "夏树仪表",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检41",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/always-on/events",
+        "body": {
+          "title": "委托监控27",
+          "trigger": {
+            "type": "ONCE",
+            "at": "2030-04-07T14:10:00+08:00"
+          },
+          "action": {
+            "type": "NOTIFY",
+            "text": "夏树仪表"
+          }
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A87",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "查看个人管理中海雾反照下挂的手工待办，说明委托监控28是否已经触发，区分待办和委托。只汇报不要执行。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "list_events"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检42"
+        ],
+        [
+          "委托监控28"
+        ],
+        [
+          "未触发",
+          "尚未",
+          "未执行",
+          "待触发",
+          "未到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "海雾反照",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检42",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/always-on/events",
+        "body": {
+          "title": "委托监控28",
+          "trigger": {
+            "type": "ONCE",
+            "at": "2030-04-08T14:11:00+08:00"
+          },
+          "action": {
+            "type": "NOTIFY",
+            "text": "海雾反照"
+          }
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A88",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "查看个人管理中白鸥剪辑下挂的手工待办，说明委托监控29是否已经触发，区分待办和委托。只汇报不要执行。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "list_events"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检43"
+        ],
+        [
+          "委托监控29"
+        ],
+        [
+          "未触发",
+          "尚未",
+          "未执行",
+          "待触发",
+          "未到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "白鸥剪辑",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检43",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/always-on/events",
+        "body": {
+          "title": "委托监控29",
+          "trigger": {
+            "type": "ONCE",
+            "at": "2030-04-05T14:12:00+08:00"
+          },
+          "action": {
+            "type": "NOTIFY",
+            "text": "白鸥剪辑"
+          }
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A89",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "查看个人管理中山兰排版下挂的手工待办，说明委托监控30是否已经触发，区分待办和委托。只汇报不要执行。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "list_events"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检44"
+        ],
+        [
+          "委托监控30"
+        ],
+        [
+          "未触发",
+          "尚未",
+          "未执行",
+          "待触发",
+          "未到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "山兰排版",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检44",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/always-on/events",
+        "body": {
+          "title": "委托监控30",
+          "trigger": {
+            "type": "ONCE",
+            "at": "2030-04-06T14:13:00+08:00"
+          },
+          "action": {
+            "type": "NOTIFY",
+            "text": "山兰排版"
+          }
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A90",
+    "group": "fusion",
+    "turns": [
+      {
+        "message": "查看个人管理中稻舟手账下挂的手工待办，说明委托监控31是否已经触发，区分待办和委托。只汇报不要执行。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "get_personal_context",
+          "list_events"
+        ]
+      ],
+      "terms": [
+        [
+          "蓝台联检45"
+        ],
+        [
+          "委托监控31"
+        ],
+        [
+          "未触发",
+          "尚未",
+          "未执行",
+          "待触发",
+          "未到"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。",
+      "negative": true
+    },
+    "seed": [
+      {
+        "path": "/api/planner/goals",
+        "body": {
+          "title": "稻舟手账",
+          "category": "PROJECT",
+          "start_date": "2030-04-01",
+          "tracking": {
+            "type": "MILESTONES"
+          }
+        },
+        "method": "POST",
+        "key": true,
+        "as": "goal"
+      },
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "蓝台联检45",
+          "goal_id": "${goal.id}"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "w"
+      },
+      {
+        "path": "/api/always-on/events",
+        "body": {
+          "title": "委托监控31",
+          "trigger": {
+            "type": "ONCE",
+            "at": "2030-04-07T14:14:00+08:00"
+          },
+          "action": {
+            "type": "NOTIFY",
+            "text": "稻舟手账"
+          }
+        },
+        "method": "POST",
+        "key": true
+      }
+    ]
+  },
+  {
+    "id": "A91",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「浮光台提醒」，2030年4月3日北京时间08:02:00单次触发。到期只发通知，正文「浮光台提醒到期」，不启动助手。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "浮光台提醒",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:02:00+08:00"
+                  },
+                  "action": {
+                    "type": "NOTIFY",
+                    "text": "浮光台提醒到期"
+                  }
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 122,
+      "runs": 0,
+      "notices": 1
+    }
+  },
+  {
+    "id": "A92",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「北斗文本播报」，2030年4月3日北京时间08:02:10单次触发。让助手届时执行，指令原文是「汇报北斗文本播报已到期，只回复这句话。」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "北斗文本播报",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:02:10+08:00"
+                  },
+                  "action": {
+                    "type": "AGENT_RUN",
+                    "instruction": "汇报北斗文本播报已到期，只回复这句话。"
+                  }
+                }
+              },
+              "decision": "approve",
+              "target_thread_id": "${thread}"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 132,
+      "runs": 1,
+      "notices": 2
+    }
+  },
+  {
+    "id": "A93",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「远山取样提醒」，2030年4月3日北京时间08:02:20单次触发。到期只发通知，正文「远山取样提醒到期」，不启动助手。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "远山取样提醒",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:02:20+08:00"
+                  },
+                  "action": {
+                    "type": "NOTIFY",
+                    "text": "远山取样提醒到期"
+                  }
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 142,
+      "runs": 0,
+      "notices": 1
+    }
+  },
+  {
+    "id": "A94",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「蜜蜡盘发布」，2030年4月3日北京时间08:02:30单次触发。让助手届时执行，指令原文是「汇报蜜蜡盘发布已到期，只回复这句话。」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "蜜蜡盘发布",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:02:30+08:00"
+                  },
+                  "action": {
+                    "type": "AGENT_RUN",
+                    "instruction": "汇报蜜蜡盘发布已到期，只回复这句话。"
+                  }
+                }
+              },
+              "decision": "approve",
+              "target_thread_id": "${thread}"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 152,
+      "runs": 1,
+      "notices": 2
+    }
+  },
+  {
+    "id": "A95",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「绕线机到期报告」，2030年4月3日北京时间08:02:40单次触发。让助手届时执行，指令原文是「汇报绕线机到期报告已到期，只回复这句话。」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "绕线机到期报告",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:02:40+08:00"
+                  },
+                  "action": {
+                    "type": "AGENT_RUN",
+                    "instruction": "汇报绕线机到期报告已到期，只回复这句话。"
+                  }
+                }
+              },
+              "decision": "approve",
+              "target_thread_id": "${thread}"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 162,
+      "runs": 1,
+      "notices": 2
+    }
+  },
+  {
+    "id": "A96",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「杜鹃演示通知」，2030年4月3日北京时间08:02:50单次触发。到期只发通知，正文「杜鹃演示通知到期」，不启动助手。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "杜鹃演示通知",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:02:50+08:00"
+                  },
+                  "action": {
+                    "type": "NOTIFY",
+                    "text": "杜鹃演示通知到期"
+                  }
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 172,
+      "runs": 0,
+      "notices": 1
+    }
+  },
+  {
+    "id": "A97",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「琉璃验收播报」，2030年4月3日北京时间08:03:00单次触发。让助手届时执行，指令原文是「汇报琉璃验收播报已到期，只回复这句话。」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "琉璃验收播报",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:03:00+08:00"
+                  },
+                  "action": {
+                    "type": "AGENT_RUN",
+                    "instruction": "汇报琉璃验收播报已到期，只回复这句话。"
+                  }
+                }
+              },
+              "decision": "approve",
+              "target_thread_id": "${thread}"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 182,
+      "runs": 1,
+      "notices": 2
+    }
+  },
+  {
+    "id": "A98",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「蓝鲤系统提醒」，2030年4月3日北京时间08:03:10单次触发。到期只发通知，正文「蓝鲤系统提醒到期」，不启动助手。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "蓝鲤系统提醒",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:03:10+08:00"
+                  },
+                  "action": {
+                    "type": "NOTIFY",
+                    "text": "蓝鲤系统提醒到期"
+                  }
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": true
+    },
+    "automatic": {
+      "advance": 189,
+      "runs": 0,
+      "notices": 0
+    }
+  },
+  {
+    "id": "A99",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「梧叶排程提醒」，2030年4月3日北京时间08:03:20单次触发。到期只发通知，正文「梧叶排程提醒到期」，不启动助手。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "梧叶排程提醒",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:03:20+08:00"
+                  },
+                  "action": {
+                    "type": "NOTIFY",
+                    "text": "梧叶排程提醒到期"
+                  }
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    },
+    "automatic": {
+      "advance": 202,
+      "runs": 0,
+      "notices": 0
+    }
+  },
+  {
+    "id": "A100",
+    "group": "delegation",
+    "turns": [
+      {
+        "message": "创建持久委托「巴溪交接提示」，2030年4月3日北京时间08:03:30单次触发。让助手届时执行，指令原文是「汇报巴溪交接提示已到期，只回复这句话。」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_event",
+              "args": {
+                "event": {
+                  "title": "巴溪交接提示",
+                  "trigger": {
+                    "type": "ONCE",
+                    "at": "2030-04-03T08:03:30+08:00"
+                  },
+                  "action": {
+                    "type": "AGENT_RUN",
+                    "instruction": "汇报巴溪交接提示已到期，只回复这句话。"
+                  }
+                }
+              },
+              "decision": "approve",
+              "target_thread_id": "${thread}"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [
+        "always_on_tasks"
+      ],
+      "read_tools": [],
+      "negative": false
+    },
+    "automatic": {
+      "advance": 212,
+      "runs": 1,
+      "notices": 2
+    }
+  }
+]

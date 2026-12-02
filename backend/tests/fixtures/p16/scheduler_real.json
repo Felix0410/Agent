@@ -1,0 +1,27 @@
+[
+  {
+    "id": "SR01",
+    "group": "real_supplement",
+    "kind": "ONCE"
+  },
+  {
+    "id": "SR02",
+    "group": "real_supplement",
+    "kind": "JOB_STATUS"
+  },
+  {
+    "id": "SR03",
+    "group": "real_supplement",
+    "kind": "RUN_DEPENDENCY"
+  },
+  {
+    "id": "SR04",
+    "group": "real_supplement",
+    "kind": "RECURRING"
+  },
+  {
+    "id": "SR05",
+    "group": "real_supplement",
+    "kind": "RESTART_APPROVAL"
+  }
+]

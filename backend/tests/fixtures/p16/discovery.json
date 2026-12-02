@@ -1,0 +1,1147 @@
+[
+  {
+    "id": "D001",
+    "group": "explicit",
+    "message": "明天我要归档灯塔波形。",
+    "gold": [
+      {
+        "titles": [
+          "归档灯塔波形"
+        ],
+        "span": "归档灯塔波形",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D002",
+    "group": "explicit",
+    "message": "周末我计划核验防潮清单。",
+    "gold": [
+      {
+        "titles": [
+          "核验防潮清单"
+        ],
+        "span": "核验防潮清单",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D003",
+    "group": "explicit",
+    "message": "接下来我打算制作远山索引。",
+    "gold": [
+      {
+        "titles": [
+          "制作远山索引"
+        ],
+        "span": "制作远山索引",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D004",
+    "group": "explicit",
+    "message": "本周我准备整理陶艺样卡。",
+    "gold": [
+      {
+        "titles": [
+          "整理陶艺样卡"
+        ],
+        "span": "整理陶艺样卡",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D005",
+    "group": "explicit",
+    "message": "下周我打算核对渡轮票据。",
+    "gold": [
+      {
+        "titles": [
+          "核对渡轮票据"
+        ],
+        "span": "核对渡轮票据",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D006",
+    "group": "explicit",
+    "message": "明天我需要校准琥珀传感器。",
+    "gold": [
+      {
+        "titles": [
+          "校准琥珀传感器"
+        ],
+        "span": "校准琥珀传感器",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D007",
+    "group": "explicit",
+    "message": "I will build the reed map。",
+    "gold": [
+      {
+        "titles": [
+          "build the reed map"
+        ],
+        "span": "build the reed map",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D008",
+    "group": "explicit",
+    "message": "Tomorrow I plan to label the violet trays。",
+    "gold": [
+      {
+        "titles": [
+          "label the violet trays"
+        ],
+        "span": "label the violet trays",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D009",
+    "group": "explicit",
+    "message": "后天我要备份穹顶草图。",
+    "gold": [
+      {
+        "titles": [
+          "备份穹顶草图"
+        ],
+        "span": "备份穹顶草图",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D010",
+    "group": "explicit",
+    "message": "我计划稍后测试金丝绒夹具。",
+    "gold": [
+      {
+        "titles": [
+          "测试金丝绒夹具"
+        ],
+        "span": "测试金丝绒夹具",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D011",
+    "group": "explicit",
+    "message": "今晚我需要归类石英样方。",
+    "gold": [
+      {
+        "titles": [
+          "归类石英样方"
+        ],
+        "span": "归类石英样方",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D012",
+    "group": "explicit",
+    "message": "过两天我打算评估青花颜料。",
+    "gold": [
+      {
+        "titles": [
+          "评估青花颜料"
+        ],
+        "span": "评估青花颜料",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D013",
+    "group": "explicit",
+    "message": "This weekend I need to repair the cobalt clamp。",
+    "gold": [
+      {
+        "titles": [
+          "repair the cobalt clamp"
+        ],
+        "span": "repair the cobalt clamp",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D014",
+    "group": "explicit",
+    "message": "Later today I will sort the fern labels。",
+    "gold": [
+      {
+        "titles": [
+          "sort the fern labels"
+        ],
+        "span": "sort the fern labels",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D015",
+    "group": "explicit",
+    "message": "五月初我准备检查枫叶接收机。",
+    "gold": [
+      {
+        "titles": [
+          "检查枫叶接收机"
+        ],
+        "span": "检查枫叶接收机",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D016",
+    "group": "deadline",
+    "message": "明天 15:42 截止，我需要交鹿角模型。",
+    "gold": [
+      {
+        "titles": [
+          "交鹿角模型"
+        ],
+        "span": "明天 15:42 截止，我需要交鹿角模型",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-04T07:42:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D017",
+    "group": "deadline",
+    "message": "今天 09:07 截止，我需要发送榆树报价。",
+    "gold": [
+      {
+        "titles": [
+          "发送榆树报价"
+        ],
+        "span": "今天 09:07 截止，我需要发送榆树报价",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-03T01:07:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D018",
+    "group": "deadline",
+    "message": "2030-04-06 18:41 截止，我需要上传蓝鹊附件。",
+    "gold": [
+      {
+        "titles": [
+          "上传蓝鹊附件"
+        ],
+        "span": "2030-04-06 18:41 截止，我需要上传蓝鹊附件",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-06T10:41:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D019",
+    "group": "deadline",
+    "message": "2030-04-15 12:16 截止，我需要汇总穗谷照片。",
+    "gold": [
+      {
+        "titles": [
+          "汇总穗谷照片"
+        ],
+        "span": "2030-04-15 12:16 截止，我需要汇总穗谷照片",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-15T04:16:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D020",
+    "group": "deadline",
+    "message": "明天 08:11 截止，我需要补齐风铃表格。",
+    "gold": [
+      {
+        "titles": [
+          "补齐风铃表格"
+        ],
+        "span": "明天 08:11 截止，我需要补齐风铃表格",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-04T00:11:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D021",
+    "group": "deadline",
+    "message": "今天 23:57 截止，我需要更新夹竹桃台账。",
+    "gold": [
+      {
+        "titles": [
+          "更新夹竹桃台账"
+        ],
+        "span": "今天 23:57 截止，我需要更新夹竹桃台账",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-03T15:57:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D022",
+    "group": "deadline",
+    "message": "2030-04-04 17:05 截止，我需要提交桂花剪辑。",
+    "gold": [
+      {
+        "titles": [
+          "提交桂花剪辑"
+        ],
+        "span": "2030-04-04 17:05 截止，我需要提交桂花剪辑",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-04T09:05:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D023",
+    "group": "deadline",
+    "message": "明天 13:19 截止，我需要备份海绵日志。",
+    "gold": [
+      {
+        "titles": [
+          "备份海绵日志"
+        ],
+        "span": "明天 13:19 截止，我需要备份海绵日志",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-04T05:19:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D024",
+    "group": "deadline",
+    "message": "2030-04-08 20:40 截止，我需要修订玻璃管规格。",
+    "gold": [
+      {
+        "titles": [
+          "修订玻璃管规格"
+        ],
+        "span": "2030-04-08 20:40 截止，我需要修订玻璃管规格",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-08T12:40:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D025",
+    "group": "deadline",
+    "message": "明天 21:33 截止，我需要登记繁星发货单。",
+    "gold": [
+      {
+        "titles": [
+          "登记繁星发货单"
+        ],
+        "span": "明天 21:33 截止，我需要登记繁星发货单",
+        "kind": "WORK_ITEM",
+        "stamp": "2030-04-04T13:33:00Z"
+      }
+    ]
+  },
+  {
+    "id": "D026",
+    "group": "multiple",
+    "message": "明天我要磨砂陶片；我还计划导出测色结果。",
+    "gold": [
+      {
+        "titles": [
+          "磨砂陶片"
+        ],
+        "span": "磨砂陶片",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "导出测色结果"
+        ],
+        "span": "导出测色结果",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D027",
+    "group": "multiple",
+    "message": "明天我要修整湖边样架；我还计划对比基线照片。",
+    "gold": [
+      {
+        "titles": [
+          "修整湖边样架"
+        ],
+        "span": "修整湖边样架",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "对比基线照片"
+        ],
+        "span": "对比基线照片",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D028",
+    "group": "multiple",
+    "message": "明天我要重画银鲤图例；我还计划上传雨滴说明书。",
+    "gold": [
+      {
+        "titles": [
+          "重画银鲤图例"
+        ],
+        "span": "重画银鲤图例",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "上传雨滴说明书"
+        ],
+        "span": "上传雨滴说明书",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D029",
+    "group": "multiple",
+    "message": "明天我要归还磁吸台钳；我还计划审核小岩工作表。",
+    "gold": [
+      {
+        "titles": [
+          "归还磁吸台钳"
+        ],
+        "span": "归还磁吸台钳",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "审核小岩工作表"
+        ],
+        "span": "审核小岩工作表",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D030",
+    "group": "multiple",
+    "message": "明天我要重新编号杉树垫片；我还计划核验流水线清单。",
+    "gold": [
+      {
+        "titles": [
+          "重新编号杉树垫片"
+        ],
+        "span": "重新编号杉树垫片",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "核验流水线清单"
+        ],
+        "span": "核验流水线清单",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D031",
+    "group": "multiple",
+    "message": "明天我要清洗褐煤试管；我还计划整理贝壳测量值。",
+    "gold": [
+      {
+        "titles": [
+          "清洗褐煤试管"
+        ],
+        "span": "清洗褐煤试管",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "整理贝壳测量值"
+        ],
+        "span": "整理贝壳测量值",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D032",
+    "group": "multiple",
+    "message": "明天我要更换火山丝网；我还计划导入礁石采样日志。",
+    "gold": [
+      {
+        "titles": [
+          "更换火山丝网"
+        ],
+        "span": "更换火山丝网",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "导入礁石采样日志"
+        ],
+        "span": "导入礁石采样日志",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D033",
+    "group": "multiple",
+    "message": "明天我要同步冰川野外照片；我还计划归档薄冰实验报告。",
+    "gold": [
+      {
+        "titles": [
+          "同步冰川野外照片"
+        ],
+        "span": "同步冰川野外照片",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "归档薄冰实验报告"
+        ],
+        "span": "归档薄冰实验报告",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D034",
+    "group": "multiple",
+    "message": "明天我要混配青黛涂料；我还计划登记落水器材。",
+    "gold": [
+      {
+        "titles": [
+          "混配青黛涂料"
+        ],
+        "span": "混配青黛涂料",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "登记落水器材"
+        ],
+        "span": "登记落水器材",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D035",
+    "group": "multiple",
+    "message": "明天我要标记芦苇样方；我还计划准备赤狐通讯稿。",
+    "gold": [
+      {
+        "titles": [
+          "标记芦苇样方"
+        ],
+        "span": "标记芦苇样方",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      },
+      {
+        "titles": [
+          "准备赤狐通讯稿"
+        ],
+        "span": "准备赤狐通讯稿",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D036",
+    "group": "implicit",
+    "message": "明早轮到我复核锦鲤色卡了。",
+    "gold": [
+      {
+        "titles": [
+          "复核锦鲤色卡"
+        ],
+        "span": "复核锦鲤色卡",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D037",
+    "group": "implicit",
+    "message": "小组给我的唯一后续工作是归档石榴皮光谱。",
+    "gold": [
+      {
+        "titles": [
+          "归档石榴皮光谱"
+        ],
+        "span": "归档石榴皮光谱",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D038",
+    "group": "implicit",
+    "message": "等下一班过来后由我搬走盐沼底座。",
+    "gold": [
+      {
+        "titles": [
+          "搬走盐沼底座"
+        ],
+        "span": "搬走盐沼底座",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D039",
+    "group": "implicit",
+    "message": "还欠小组一件事：整理雪松电流表。",
+    "gold": [
+      {
+        "titles": [
+          "整理雪松电流表"
+        ],
+        "span": "整理雪松电流表",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D040",
+    "group": "implicit",
+    "message": "看板最后一格是我的：装箱木槿样品。",
+    "gold": [
+      {
+        "titles": [
+          "装箱木槿样品"
+        ],
+        "span": "装箱木槿样品",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D041",
+    "group": "implicit",
+    "message": "今天留给我的收尾是核对蒲公英地图。",
+    "gold": [
+      {
+        "titles": [
+          "核对蒲公英地图"
+        ],
+        "span": "核对蒲公英地图",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D042",
+    "group": "implicit",
+    "message": "把取回黑陶模具留给我周六处理。",
+    "gold": [
+      {
+        "titles": [
+          "取回黑陶模具"
+        ],
+        "span": "取回黑陶模具",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D043",
+    "group": "implicit",
+    "message": "下次交接，这边负责回收朝霞试剂架。",
+    "gold": [
+      {
+        "titles": [
+          "回收朝霞试剂架"
+        ],
+        "span": "回收朝霞试剂架",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D044",
+    "group": "implicit",
+    "message": "空出周五上午归我发送西岭边界图。",
+    "gold": [
+      {
+        "titles": [
+          "发送西岭边界图"
+        ],
+        "span": "发送西岭边界图",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D045",
+    "group": "implicit",
+    "message": "交接提醒：下一次由我拍摄暖房钢梁。",
+    "gold": [
+      {
+        "titles": [
+          "拍摄暖房钢梁"
+        ],
+        "span": "拍摄暖房钢梁",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D046",
+    "group": "mixed",
+    "message": "明天我要复核石斛显色。但不用整理旧版。",
+    "gold": [
+      {
+        "titles": [
+          "复核石斛显色"
+        ],
+        "span": "复核石斛显色",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D047",
+    "group": "mixed",
+    "message": "明天我要封装流水传感器。昨天已完成初稿。",
+    "gold": [
+      {
+        "titles": [
+          "封装流水传感器"
+        ],
+        "span": "封装流水传感器",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D048",
+    "group": "mixed",
+    "message": "明天我要试切天麻木板。龙胆说她要对照旧稿。",
+    "gold": [
+      {
+        "titles": [
+          "试切天麻木板"
+        ],
+        "span": "试切天麻木板",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D049",
+    "group": "mixed",
+    "message": "明天我要同步云杉样片。旧台账已提交。",
+    "gold": [
+      {
+        "titles": [
+          "同步云杉样片"
+        ],
+        "span": "同步云杉样片",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D050",
+    "group": "mixed",
+    "message": "明天我要寄出细砂筛。外观方案暂时不评估。",
+    "gold": [
+      {
+        "titles": [
+          "寄出细砂筛"
+        ],
+        "span": "寄出细砂筛",
+        "kind": "WORK_ITEM",
+        "stamp": null
+      }
+    ]
+  },
+  {
+    "id": "D051",
+    "group": "question",
+    "message": "怎么清洗雾岭量杯？",
+    "gold": []
+  },
+  {
+    "id": "D052",
+    "group": "question",
+    "message": "明天南渡图书馆几点开门？",
+    "gold": []
+  },
+  {
+    "id": "D053",
+    "group": "question",
+    "message": "你能解释蓝藻迁移吗？",
+    "gold": []
+  },
+  {
+    "id": "D054",
+    "group": "question",
+    "message": "如何安排螺旋盘编号？",
+    "gold": []
+  },
+  {
+    "id": "D055",
+    "group": "question",
+    "message": "Should I paint the driftwood tomorrow?",
+    "gold": []
+  },
+  {
+    "id": "D056",
+    "group": "question",
+    "message": "What will the cobalt gel do?",
+    "gold": []
+  },
+  {
+    "id": "D057",
+    "group": "question",
+    "message": "彗星轨迹为何不是圆的？",
+    "gold": []
+  },
+  {
+    "id": "D058",
+    "group": "question",
+    "message": "今天是岛礁观测日吗？",
+    "gold": []
+  },
+  {
+    "id": "D059",
+    "group": "question",
+    "message": "该如何检查杉果粒径？",
+    "gold": []
+  },
+  {
+    "id": "D060",
+    "group": "question",
+    "message": "请解释‘我明天要清点银杯’的语法。",
+    "gold": []
+  },
+  {
+    "id": "D061",
+    "group": "denied",
+    "message": "明天不用装箱金丝楠木。",
+    "gold": []
+  },
+  {
+    "id": "D062",
+    "group": "denied",
+    "message": "本周我不打算润色曲谱。",
+    "gold": []
+  },
+  {
+    "id": "D063",
+    "group": "denied",
+    "message": "我不会校订玉米花序。",
+    "gold": []
+  },
+  {
+    "id": "D064",
+    "group": "denied",
+    "message": "不需要收拾铜箔样品。",
+    "gold": []
+  },
+  {
+    "id": "D065",
+    "group": "denied",
+    "message": "今晚我不要录制海棠教程。",
+    "gold": []
+  },
+  {
+    "id": "D066",
+    "group": "denied",
+    "message": "I will not solder the lantern board.",
+    "gold": []
+  },
+  {
+    "id": "D067",
+    "group": "denied",
+    "message": "I don't plan to log the mint spores.",
+    "gold": []
+  },
+  {
+    "id": "D068",
+    "group": "denied",
+    "message": "不用提醒我明天比对苔痕。",
+    "gold": []
+  },
+  {
+    "id": "D069",
+    "group": "denied",
+    "message": "这周不准备清洗柚皮瓶。",
+    "gold": []
+  },
+  {
+    "id": "D070",
+    "group": "denied",
+    "message": "我不必提交蕨叶附件。",
+    "gold": []
+  },
+  {
+    "id": "D071",
+    "group": "finished",
+    "message": "已归档木棉样本。",
+    "gold": []
+  },
+  {
+    "id": "D072",
+    "group": "finished",
+    "message": "今天已经完成船坞测线。",
+    "gold": []
+  },
+  {
+    "id": "D073",
+    "group": "finished",
+    "message": "工具箱和马尾松样品都整理过了。",
+    "gold": []
+  },
+  {
+    "id": "D074",
+    "group": "finished",
+    "message": "I finished the amber draft today.",
+    "gold": []
+  },
+  {
+    "id": "D075",
+    "group": "finished",
+    "message": "I already sent tomorrow's ferry packet.",
+    "gold": []
+  },
+  {
+    "id": "D076",
+    "group": "finished",
+    "message": "昨天剪完海鸟照片了。",
+    "gold": []
+  },
+  {
+    "id": "D077",
+    "group": "finished",
+    "message": "交付青燕调查表已经完成。",
+    "gold": []
+  },
+  {
+    "id": "D078",
+    "group": "finished",
+    "message": "昨晚已经提交雨林取样记录。",
+    "gold": []
+  },
+  {
+    "id": "D079",
+    "group": "finished",
+    "message": "土壤包已交货。",
+    "gold": []
+  },
+  {
+    "id": "D080",
+    "group": "finished",
+    "message": "莺歌收声校验已经做过。",
+    "gold": []
+  },
+  {
+    "id": "D081",
+    "group": "hypothetical",
+    "message": "假如明天需要校验月桂印章，再讨论。",
+    "gold": []
+  },
+  {
+    "id": "D082",
+    "group": "hypothetical",
+    "message": "他说他明天要测量砂糖晶体。",
+    "gold": []
+  },
+  {
+    "id": "D083",
+    "group": "hypothetical",
+    "message": "她说周末要换石竹装瓶架。",
+    "gold": []
+  },
+  {
+    "id": "D084",
+    "group": "hypothetical",
+    "message": "Suppose I will map that valley; what changes?",
+    "gold": []
+  },
+  {
+    "id": "D085",
+    "group": "hypothetical",
+    "message": "The guide said she will clean the silver bench.",
+    "gold": []
+  },
+  {
+    "id": "D086",
+    "group": "hypothetical",
+    "message": "明天我是不是要登记白瓷只是举例。",
+    "gold": []
+  },
+  {
+    "id": "D087",
+    "group": "hypothetical",
+    "message": "原话是「今天我要标注珍珠层」。",
+    "gold": []
+  },
+  {
+    "id": "D088",
+    "group": "hypothetical",
+    "message": "如果需要就请明天联系登记员。",
+    "gold": []
+  },
+  {
+    "id": "D089",
+    "group": "hypothetical",
+    "message": "翻译：I will transport the jade plate tomorrow.",
+    "gold": []
+  },
+  {
+    "id": "D090",
+    "group": "hypothetical",
+    "message": "如果今天要拍灯笼，就会出现反光。",
+    "gold": []
+  },
+  {
+    "id": "D091",
+    "group": "registered_or_other",
+    "message": "明天我需要转交枇杷装箱单。",
+    "gold": [],
+    "registered": [
+      "转交枇杷装箱单"
+    ]
+  },
+  {
+    "id": "D092",
+    "group": "registered_or_other",
+    "message": "明天我需要采集雾松样品。",
+    "gold": [],
+    "registered": [
+      "采集雾松样品"
+    ]
+  },
+  {
+    "id": "D093",
+    "group": "registered_or_other",
+    "message": "明天我需要登记蓝布染缸。",
+    "gold": [],
+    "registered": [
+      "登记蓝布染缸"
+    ]
+  },
+  {
+    "id": "D094",
+    "group": "registered_or_other",
+    "message": "明天我需要补拍湿地木桩。",
+    "gold": [],
+    "registered": [
+      "补拍湿地木桩"
+    ]
+  },
+  {
+    "id": "D095",
+    "group": "registered_or_other",
+    "message": "明天我需要核对钨丝货签。",
+    "gold": [],
+    "registered": [
+      "核对钨丝货签"
+    ]
+  },
+  {
+    "id": "D096",
+    "group": "registered_or_other",
+    "message": "明天可能下雨。",
+    "gold": []
+  },
+  {
+    "id": "D097",
+    "group": "registered_or_other",
+    "message": "今天是无花果拍摄日。",
+    "gold": []
+  },
+  {
+    "id": "D098",
+    "group": "registered_or_other",
+    "message": "我喜欢蓝莓合成记录。",
+    "gold": []
+  },
+  {
+    "id": "D099",
+    "group": "registered_or_other",
+    "message": "记得以前常听到风车的声音。",
+    "gold": []
+  },
+  {
+    "id": "D100",
+    "group": "registered_or_other",
+    "message": "计划表这个词有三个字。",
+    "gold": []
+  }
+]

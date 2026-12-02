@@ -1,0 +1,112 @@
+[
+  {
+    "id": "A-S1",
+    "group": "smoke",
+    "turns": [
+      {
+        "message": "新增单独待办，标题为「核对白纸贴纸」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_work_item",
+              "args": {
+                "changes": {
+                  "title": "核对白纸贴纸"
+                }
+              },
+              "decision": "approve"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [
+            {
+              "title": "核对白纸贴纸",
+              "status": "OPEN"
+            }
+          ],
+          "select": "items"
+        }
+      ],
+      "changed": [
+        "planner_work_items"
+      ],
+      "read_tools": []
+    }
+  },
+  {
+    "id": "A-S2",
+    "group": "smoke",
+    "seed": [
+      {
+        "path": "/api/planner/work-items",
+        "body": {
+          "title": "清洗琥珀卡扣"
+        },
+        "method": "POST",
+        "key": true,
+        "as": "work"
+      }
+    ],
+    "turns": [
+      {
+        "message": "只查询工作台的手工待办，列出标题，别修改。"
+      }
+    ],
+    "expected": {
+      "http": [],
+      "changed": [],
+      "read_tools": [
+        [
+          "list_work_items",
+          "get_personal_context"
+        ]
+      ],
+      "terms": [
+        [
+          "清洗琥珀卡扣"
+        ]
+      ],
+      "review": "核对数量、时间、状态和归属，拒绝将拟议改动说成已生效。"
+    }
+  },
+  {
+    "id": "A-S3",
+    "group": "smoke",
+    "turns": [
+      {
+        "message": "新增单独待办，标题是「核对晚藤尺」。",
+        "approval_policy": [
+          [
+            {
+              "name": "create_work_item",
+              "args": {
+                "changes": {
+                  "title": "核对晚藤尺"
+                }
+              },
+              "decision": "reject"
+            }
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "http": [
+        {
+          "path": "/api/planner/work-items",
+          "is": [],
+          "select": "items"
+        }
+      ],
+      "changed": [],
+      "read_tools": [],
+      "negative": true
+    }
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "R-S1",
+    "group": "smoke",
+    "question": "Pine relay 的当前校验编号是什么？",
+    "required": [
+      {
+        "file": "smoke-0.md",
+        "text": "Pine relay reference current checksum is PN-450."
+      }
+    ],
+    "answer": [
+      "PN-450"
+    ]
+  },
+  {
+    "id": "R-S2",
+    "group": "smoke",
+    "question": "Quartz cabin 样品保留多久？",
+    "required": [
+      {
+        "file": "smoke-1.md",
+        "text": "Quartz cabin retains samples for 38 days."
+      }
+    ],
+    "answer": [
+      "38 days"
+    ]
+  },
+  {
+    "id": "R-S3",
+    "group": "smoke",
+    "question": "Honeycomb bench 检查持续多少分钟？",
+    "required": [
+      {
+        "file": "smoke-pdf.pdf",
+        "text": "Honeycomb bench inspection lasts 57 minutes.",
+        "page": 1
+      }
+    ],
+    "answer": [
+      "57 minutes"
+    ]
+  }
+]

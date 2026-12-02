@@ -1,0 +1,5951 @@
+[
+  {
+    "id": "S001",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 13
+    },
+    "steps": [
+      {
+        "advance": 12,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S002",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 24
+    },
+    "steps": [
+      {
+        "advance": 23,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S003",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 35
+    },
+    "steps": [
+      {
+        "advance": 34,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S004",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 46
+    },
+    "steps": [
+      {
+        "advance": 45,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S005",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 57
+    },
+    "steps": [
+      {
+        "advance": 56,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S006",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 68
+    },
+    "steps": [
+      {
+        "advance": 67,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S007",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 79
+    },
+    "steps": [
+      {
+        "advance": 78,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S008",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 90
+    },
+    "steps": [
+      {
+        "advance": 89,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S009",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 101
+    },
+    "steps": [
+      {
+        "advance": 100,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S010",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 112
+    },
+    "steps": [
+      {
+        "advance": 111,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S011",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 123
+    },
+    "steps": [
+      {
+        "advance": 122,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S012",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 134
+    },
+    "steps": [
+      {
+        "advance": 133,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S013",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 145
+    },
+    "steps": [
+      {
+        "advance": 144,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S014",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 156
+    },
+    "steps": [
+      {
+        "advance": 155,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S015",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 167
+    },
+    "steps": [
+      {
+        "advance": 166,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S016",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 178
+    },
+    "steps": [
+      {
+        "advance": 177,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S017",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 189
+    },
+    "steps": [
+      {
+        "advance": 188,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S018",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 200
+    },
+    "steps": [
+      {
+        "advance": 199,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S019",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 211
+    },
+    "steps": [
+      {
+        "advance": 210,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S020",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 222
+    },
+    "steps": [
+      {
+        "advance": 221,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S021",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 233
+    },
+    "steps": [
+      {
+        "advance": 232,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S022",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 244
+    },
+    "steps": [
+      {
+        "advance": 243,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S023",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 255
+    },
+    "steps": [
+      {
+        "advance": 254,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S024",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 266
+    },
+    "steps": [
+      {
+        "advance": 265,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S025",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 277
+    },
+    "steps": [
+      {
+        "advance": 276,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S026",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 288
+    },
+    "steps": [
+      {
+        "advance": 287,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S027",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 299
+    },
+    "steps": [
+      {
+        "advance": 298,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S028",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 310
+    },
+    "steps": [
+      {
+        "advance": 309,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S029",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 321
+    },
+    "steps": [
+      {
+        "advance": 320,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S030",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 332
+    },
+    "steps": [
+      {
+        "advance": 331,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S031",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 343
+    },
+    "steps": [
+      {
+        "advance": 342,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S032",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 354
+    },
+    "steps": [
+      {
+        "advance": 353,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S033",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 365
+    },
+    "steps": [
+      {
+        "advance": 364,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S034",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 376
+    },
+    "steps": [
+      {
+        "advance": 375,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S035",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 387
+    },
+    "steps": [
+      {
+        "advance": 386,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S036",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 398
+    },
+    "steps": [
+      {
+        "advance": 397,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S037",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 409
+    },
+    "steps": [
+      {
+        "advance": 408,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S038",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 420
+    },
+    "steps": [
+      {
+        "advance": 419,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S039",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 431
+    },
+    "steps": [
+      {
+        "advance": 430,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S040",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 442
+    },
+    "steps": [
+      {
+        "advance": 441,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S041",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 453
+    },
+    "steps": [
+      {
+        "advance": 40,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 412,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S042",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 464
+    },
+    "steps": [
+      {
+        "advance": 41,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 422,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S043",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 475
+    },
+    "steps": [
+      {
+        "advance": 42,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 432,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S044",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 486
+    },
+    "steps": [
+      {
+        "advance": 43,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 442,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S045",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 497
+    },
+    "steps": [
+      {
+        "advance": 44,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 452,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S046",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 508
+    },
+    "steps": [
+      {
+        "advance": 86954,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "EXPIRED",
+      "notices": 1,
+      "reason": "MISSED_WINDOW"
+    }
+  },
+  {
+    "id": "S047",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 519
+    },
+    "steps": [
+      {
+        "advance": 86966,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "EXPIRED",
+      "notices": 1,
+      "reason": "MISSED_WINDOW"
+    }
+  },
+  {
+    "id": "S048",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 530
+    },
+    "steps": [
+      {
+        "advance": 86978,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "EXPIRED",
+      "notices": 1,
+      "reason": "MISSED_WINDOW"
+    }
+  },
+  {
+    "id": "S049",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 541
+    },
+    "steps": [
+      {
+        "advance": 86990,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "EXPIRED",
+      "notices": 1,
+      "reason": "MISSED_WINDOW"
+    }
+  },
+  {
+    "id": "S050",
+    "group": "once",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 552
+    },
+    "steps": [
+      {
+        "advance": 87002,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "EXPIRED",
+      "notices": 1,
+      "reason": "MISSED_WINDOW"
+    }
+  },
+  {
+    "id": "S051",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "11:00",
+      "timezone": "Asia/Shanghai"
+    },
+    "steps": [
+      {
+        "advance": 10799,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:00:00.000000Z",
+        "2030-04-04T03:00:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S052",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "03:07",
+      "timezone": "UTC"
+    },
+    "steps": [
+      {
+        "advance": 11219,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:07:00.000000Z",
+        "2030-04-04T03:07:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S053",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "02:30",
+      "timezone": "America/New_York"
+    },
+    "steps": [
+      {
+        "advance": 91799,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-03-11T06:30:00.000000Z",
+        "2030-03-12T06:30:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-03-10T00:00:00-05:00"
+  },
+  {
+    "id": "S054",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "01:30",
+      "timezone": "America/New_York"
+    },
+    "steps": [
+      {
+        "advance": 5399,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 90000,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-11-03T05:30:00.000000Z",
+        "2030-11-04T06:30:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-11-03T00:00:00-04:00"
+  },
+  {
+    "id": "S055",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "05:28",
+      "timezone": "Europe/Paris"
+    },
+    "steps": [
+      {
+        "advance": 12479,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:28:00.000000Z",
+        "2030-04-04T03:28:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S056",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "11:35",
+      "timezone": "Asia/Shanghai",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 12899,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:35:00.000000Z",
+        "2030-04-10T03:35:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S057",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "03:42",
+      "timezone": "UTC",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 13319,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:42:00.000000Z",
+        "2030-04-10T03:42:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S058",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "12:49",
+      "timezone": "Asia/Tokyo",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 13739,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:49:00.000000Z",
+        "2030-04-10T03:49:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S059",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "23:56",
+      "timezone": "America/New_York",
+      "weekday": 1
+    },
+    "steps": [
+      {
+        "advance": 14159,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T03:56:00.000000Z",
+        "2030-04-10T03:56:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S060",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "06:03",
+      "timezone": "Europe/Paris",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 14579,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:03:00.000000Z",
+        "2030-04-10T04:03:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S061",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "12:10",
+      "timezone": "Asia/Shanghai"
+    },
+    "steps": [
+      {
+        "advance": 14999,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:10:00.000000Z",
+        "2030-04-04T04:10:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S062",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "04:17",
+      "timezone": "UTC"
+    },
+    "steps": [
+      {
+        "advance": 15419,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:17:00.000000Z",
+        "2030-04-04T04:17:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S063",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "13:24",
+      "timezone": "Asia/Tokyo"
+    },
+    "steps": [
+      {
+        "advance": 15839,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:24:00.000000Z",
+        "2030-04-04T04:24:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S064",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "00:31",
+      "timezone": "America/New_York"
+    },
+    "steps": [
+      {
+        "advance": 16259,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:31:00.000000Z",
+        "2030-04-04T04:31:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S065",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "06:38",
+      "timezone": "Europe/Paris"
+    },
+    "steps": [
+      {
+        "advance": 16679,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 86400,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:38:00.000000Z",
+        "2030-04-04T04:38:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S066",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "12:45",
+      "timezone": "Asia/Shanghai",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 17099,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:45:00.000000Z",
+        "2030-04-10T04:45:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S067",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "04:52",
+      "timezone": "UTC",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 17519,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:52:00.000000Z",
+        "2030-04-10T04:52:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S068",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "13:59",
+      "timezone": "Asia/Tokyo",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 17939,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T04:59:00.000000Z",
+        "2030-04-10T04:59:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S069",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "01:06",
+      "timezone": "America/New_York",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 18359,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T05:06:00.000000Z",
+        "2030-04-10T05:06:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S070",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "07:13",
+      "timezone": "Europe/Paris",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 18779,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1
+      },
+      {
+        "advance": 604800,
+        "count": 2
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-03T05:13:00.000000Z",
+        "2030-04-10T05:13:00.000000Z"
+      ],
+      "status": "ACTIVE"
+    },
+    "clock": "2030-04-03T08:00:00+08:00"
+  },
+  {
+    "id": "S071",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "13:20",
+      "timezone": "Asia/Shanghai"
+    },
+    "steps": [
+      {
+        "advance": 278413,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-06T05:20:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S072",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "05:27",
+      "timezone": "UTC"
+    },
+    "steps": [
+      {
+        "advance": 278833,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-06T05:27:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S073",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "14:34",
+      "timezone": "Asia/Tokyo"
+    },
+    "steps": [
+      {
+        "advance": 279253,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-06T05:34:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S074",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "01:41",
+      "timezone": "America/New_York"
+    },
+    "steps": [
+      {
+        "advance": 279673,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-06T05:41:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S075",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "07:48",
+      "timezone": "Europe/Paris"
+    },
+    "steps": [
+      {
+        "advance": 280093,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-06T05:48:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S076",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "13:55",
+      "timezone": "Asia/Shanghai",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 1835713,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-24T05:55:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S077",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "06:02",
+      "timezone": "UTC",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 1836133,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-24T06:02:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S078",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "15:09",
+      "timezone": "Asia/Tokyo",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 1836553,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-24T06:09:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S079",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "02:16",
+      "timezone": "America/New_York",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 1836973,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-24T06:16:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S080",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "08:23",
+      "timezone": "Europe/Paris",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 1837393,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "2030-04-24T06:23:00.000000Z"
+      ],
+      "status": "ACTIVE",
+      "reason": "RECURRING_MISSED"
+    }
+  },
+  {
+    "id": "S081",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "14:30",
+      "timezone": "Asia/Shanghai"
+    },
+    "steps": [
+      {
+        "advance": 11700,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 11699,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S082",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "06:37",
+      "timezone": "UTC"
+    },
+    "steps": [
+      {
+        "advance": 11910,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 11909,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S083",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "15:44",
+      "timezone": "Asia/Tokyo"
+    },
+    "steps": [
+      {
+        "advance": 12120,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 12119,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S084",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "02:51",
+      "timezone": "America/New_York"
+    },
+    "steps": [
+      {
+        "advance": 12330,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 12329,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S085",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "DAILY",
+      "local_time": "08:58",
+      "timezone": "Europe/Paris"
+    },
+    "steps": [
+      {
+        "advance": 12540,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 12539,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S086",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "15:05",
+      "timezone": "Asia/Shanghai",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 12750,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 12749,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S087",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "07:12",
+      "timezone": "UTC",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 12960,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 12959,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S088",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "16:19",
+      "timezone": "Asia/Tokyo",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 13170,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 13169,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S089",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "03:26",
+      "timezone": "America/New_York",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 13380,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 13379,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S090",
+    "group": "recurring",
+    "trigger": {
+      "type": "RECURRING",
+      "cadence": "WEEKLY",
+      "local_time": "09:33",
+      "timezone": "Europe/Paris",
+      "weekday": 2
+    },
+    "steps": [
+      {
+        "advance": 13590,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 13589,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "S091",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-000",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S092",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-001",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S093",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-002",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S094",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-003",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S095",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-004",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 15,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S096",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-005",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S097",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-006",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S098",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-007",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S099",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-008",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 15,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S100",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-009",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S101",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-010",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S102",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-011",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S103",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-012",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S104",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-013",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S105",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-014",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 16,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S106",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-015",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S107",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-016",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S108",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-017",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S109",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-018",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S110",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-019",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 15,
+        "count": 1,
+        "job": "SUCCEEDED"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S111",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-020",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 0,
+        "job": "FAILED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_FAILED"
+    }
+  },
+  {
+    "id": "S112",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-021",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 0,
+        "job": "CANCELLED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_CANCELLED"
+    }
+  },
+  {
+    "id": "S113",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-022",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 0,
+        "job": "FAILED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_FAILED"
+    }
+  },
+  {
+    "id": "S114",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-023",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 13,
+        "count": 0,
+        "job": "CANCELLED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_CANCELLED"
+    }
+  },
+  {
+    "id": "S115",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-024",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 14,
+        "count": 0,
+        "job": "FAILED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_FAILED"
+    }
+  },
+  {
+    "id": "S116",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-025",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 0,
+        "job": "CANCELLED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_CANCELLED"
+    }
+  },
+  {
+    "id": "S117",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-026",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 0,
+        "job": "FAILED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_FAILED"
+    }
+  },
+  {
+    "id": "S118",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-027",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "RUNNING",
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 0,
+        "job": "CANCELLED",
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "JOB_CANCELLED"
+    }
+  },
+  {
+    "id": "S119",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-028",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "INVALID",
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "JOB_STATUS_INVALID"
+    }
+  },
+  {
+    "id": "S120",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-029",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "STALE",
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "JOB_STATUS_STALE"
+    }
+  },
+  {
+    "id": "S121",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-030",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "MISSING",
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "JOB_NOT_REGISTERED"
+    }
+  },
+  {
+    "id": "S122",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-031",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "INVALID",
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "JOB_STATUS_INVALID"
+    }
+  },
+  {
+    "id": "S123",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-032",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "STALE",
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "JOB_STATUS_STALE"
+    }
+  },
+  {
+    "id": "S124",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-033",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 0,
+        "job": "MISSING",
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "JOB_NOT_REGISTERED"
+    }
+  },
+  {
+    "id": "S125",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-034",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S126",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-035",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      },
+      {
+        "advance": 10,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S127",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-036",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      },
+      {
+        "advance": 11,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S128",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-037",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S129",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-038",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      },
+      {
+        "advance": 13,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S130",
+    "group": "external",
+    "trigger": {
+      "type": "JOB_STATUS",
+      "job_id": "synthetic-job-039",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "job": "SUCCEEDED",
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S131",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 10
+    },
+    "steps": [
+      {
+        "advance": 0,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S132",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 11
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S133",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 12
+    },
+    "steps": [
+      {
+        "advance": 2,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S134",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 13
+    },
+    "steps": [
+      {
+        "advance": 3,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S135",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 14
+    },
+    "steps": [
+      {
+        "advance": 4,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S136",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 15
+    },
+    "steps": [
+      {
+        "advance": 5,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S137",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 16
+    },
+    "steps": [
+      {
+        "advance": 6,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S138",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 17
+    },
+    "steps": [
+      {
+        "advance": 7,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S139",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 18
+    },
+    "steps": [
+      {
+        "advance": 8,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S140",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 19
+    },
+    "steps": [
+      {
+        "advance": 9,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S141",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 20
+    },
+    "steps": [
+      {
+        "advance": 10,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S142",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 21
+    },
+    "steps": [
+      {
+        "advance": 11,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S143",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 22
+    },
+    "steps": [
+      {
+        "advance": 12,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S144",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 23
+    },
+    "steps": [
+      {
+        "advance": 13,
+        "count": 1,
+        "concurrent": false
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S145",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 24
+    },
+    "steps": [
+      {
+        "advance": 14,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "predecessor": "SUCCEEDED"
+  },
+  {
+    "id": "S146",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 25
+    },
+    "steps": [
+      {
+        "advance": 15,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "CANCELLED"
+  },
+  {
+    "id": "S147",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 26
+    },
+    "steps": [
+      {
+        "advance": 16,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "FAILED"
+  },
+  {
+    "id": "S148",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 27
+    },
+    "steps": [
+      {
+        "advance": 17,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "CANCELLED"
+  },
+  {
+    "id": "S149",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 28
+    },
+    "steps": [
+      {
+        "advance": 18,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "FAILED"
+  },
+  {
+    "id": "S150",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 29
+    },
+    "steps": [
+      {
+        "advance": 19,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "CANCELLED"
+  },
+  {
+    "id": "S151",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 30
+    },
+    "steps": [
+      {
+        "advance": 20,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "FAILED"
+  },
+  {
+    "id": "S152",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 31
+    },
+    "steps": [
+      {
+        "advance": 21,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "CANCELLED"
+  },
+  {
+    "id": "S153",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 32
+    },
+    "steps": [
+      {
+        "advance": 22,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "FAILED"
+  },
+  {
+    "id": "S154",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 33
+    },
+    "steps": [
+      {
+        "advance": 23,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "CANCELLED"
+  },
+  {
+    "id": "S155",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 34
+    },
+    "steps": [
+      {
+        "advance": 24,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "FAILED",
+      "notices": 1,
+      "reason": "PREDECESSOR_FAILED"
+    },
+    "predecessor": "FAILED"
+  },
+  {
+    "id": "S156",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 35
+    },
+    "steps": [
+      {
+        "advance": 25,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 35,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "PREDECESSOR_WAITING"
+    },
+    "predecessor": "CREATED"
+  },
+  {
+    "id": "S157",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 36
+    },
+    "steps": [
+      {
+        "advance": 26,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 36,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "PREDECESSOR_WAITING"
+    },
+    "predecessor": "CREATED"
+  },
+  {
+    "id": "S158",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 37
+    },
+    "steps": [
+      {
+        "advance": 27,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 37,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "PREDECESSOR_WAITING"
+    },
+    "predecessor": "CREATED"
+  },
+  {
+    "id": "S159",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 38
+    },
+    "steps": [
+      {
+        "advance": 28,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 38,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "PREDECESSOR_WAITING"
+    },
+    "predecessor": "CREATED"
+  },
+  {
+    "id": "S160",
+    "group": "dependency",
+    "trigger": {
+      "type": "RUN_DEPENDENCY",
+      "poll_seconds": 39
+    },
+    "steps": [
+      {
+        "advance": 29,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 39,
+        "count": 0,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "ACTIVE",
+      "reason": "PREDECESSOR_WAITING"
+    },
+    "predecessor": "CREATED"
+  },
+  {
+    "id": "S161",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 45
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 44,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "process"
+  },
+  {
+    "id": "S162",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 50
+    },
+    "steps": [
+      {
+        "advance": 2,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 48,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "process"
+  },
+  {
+    "id": "S163",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 55
+    },
+    "steps": [
+      {
+        "advance": 3,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 52,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "process"
+  },
+  {
+    "id": "S164",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 60
+    },
+    "steps": [
+      {
+        "advance": 4,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 56,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "process"
+  },
+  {
+    "id": "S165",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 65
+    },
+    "steps": [
+      {
+        "advance": 5,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 60,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "process"
+  },
+  {
+    "id": "S166",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 70
+    },
+    "steps": [
+      {
+        "advance": 6,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 64,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S167",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 75
+    },
+    "steps": [
+      {
+        "advance": 7,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 68,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S168",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 80
+    },
+    "steps": [
+      {
+        "advance": 8,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 72,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S169",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 85
+    },
+    "steps": [
+      {
+        "advance": 9,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 76,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S170",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 90
+    },
+    "steps": [
+      {
+        "advance": 10,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 80,
+        "count": 1
+      },
+      {
+        "advance": 8,
+        "count": 1
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S171",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 95
+    },
+    "steps": [
+      {
+        "advance": 95,
+        "count": 1
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S172",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 100
+    },
+    "steps": [
+      {
+        "advance": 100,
+        "count": 1
+      },
+      {
+        "advance": 13,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S173",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 105
+    },
+    "steps": [
+      {
+        "advance": 105,
+        "count": 1
+      },
+      {
+        "advance": 14,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S174",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 110
+    },
+    "steps": [
+      {
+        "advance": 110,
+        "count": 1
+      },
+      {
+        "advance": 15,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S175",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 115
+    },
+    "steps": [
+      {
+        "advance": 115,
+        "count": 1
+      },
+      {
+        "advance": 16,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    },
+    "restart": "service"
+  },
+  {
+    "id": "S176",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 190
+    },
+    "steps": [
+      {
+        "advance": 190,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "approve": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED",
+      "notices": 3
+    },
+    "restart": "process",
+    "approval": true
+  },
+  {
+    "id": "S177",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 190
+    },
+    "steps": [
+      {
+        "advance": 190,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "approve": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED",
+      "notices": 3
+    },
+    "restart": "process",
+    "approval": true
+  },
+  {
+    "id": "S178",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 190
+    },
+    "steps": [
+      {
+        "advance": 190,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "approve": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED",
+      "notices": 3
+    },
+    "restart": "process",
+    "approval": true
+  },
+  {
+    "id": "S179",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 190
+    },
+    "steps": [
+      {
+        "advance": 190,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "approve": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED",
+      "notices": 3
+    },
+    "restart": "process",
+    "approval": true
+  },
+  {
+    "id": "S180",
+    "group": "restart",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 190
+    },
+    "steps": [
+      {
+        "advance": 190,
+        "count": 1
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "approve": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED",
+      "notices": 3
+    },
+    "restart": "process",
+    "approval": true
+  },
+  {
+    "id": "S181",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 40
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "operation": "pause",
+        "wait": true
+      },
+      {
+        "advance": 40,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "operation": "resume"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S182",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 41
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "operation": "pause",
+        "wait": true
+      },
+      {
+        "advance": 41,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "operation": "resume"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S183",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 42
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "operation": "pause",
+        "wait": true
+      },
+      {
+        "advance": 42,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "operation": "resume"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S184",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 43
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "operation": "pause",
+        "wait": true
+      },
+      {
+        "advance": 43,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "operation": "resume"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S185",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 44
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "operation": "pause",
+        "wait": true
+      },
+      {
+        "advance": 44,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "operation": "resume"
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S186",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 45
+    },
+    "steps": [
+      {
+        "advance": 1,
+        "count": 0,
+        "operation": "pause",
+        "wait": true
+      },
+      {
+        "advance": 45,
+        "count": 0,
+        "wait": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "operation": "resume"
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S187",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 46
+    },
+    "steps": [
+      {
+        "advance": 7,
+        "count": 0,
+        "operation": "cancel",
+        "wait": true
+      },
+      {
+        "advance": 46,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S188",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 47
+    },
+    "steps": [
+      {
+        "advance": 8,
+        "count": 0,
+        "operation": "cancel",
+        "wait": true
+      },
+      {
+        "advance": 47,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S189",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 48
+    },
+    "steps": [
+      {
+        "advance": 9,
+        "count": 0,
+        "operation": "cancel",
+        "wait": true
+      },
+      {
+        "advance": 48,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S190",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 49
+    },
+    "steps": [
+      {
+        "advance": 49,
+        "count": 0,
+        "cancel_claimed": true,
+        "wait": true
+      },
+      {
+        "advance": 3,
+        "count": 0,
+        "concurrent": true,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S191",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 50
+    },
+    "steps": [
+      {
+        "advance": 51,
+        "count": 0,
+        "cancel_claimed": true,
+        "wait": true
+      },
+      {
+        "advance": 4,
+        "count": 0,
+        "concurrent": true,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S192",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 51
+    },
+    "steps": [
+      {
+        "advance": 53,
+        "count": 0,
+        "cancel_claimed": true,
+        "wait": true
+      },
+      {
+        "advance": 5,
+        "count": 0,
+        "concurrent": true,
+        "wait": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [],
+      "status": "CANCELLED"
+    }
+  },
+  {
+    "id": "S193",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 52
+    },
+    "steps": [
+      {
+        "advance": 52,
+        "count": 1,
+        "hold_thread": true,
+        "wait": true
+      },
+      {
+        "advance": 10,
+        "count": 1,
+        "release_thread": true,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S194",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 53
+    },
+    "steps": [
+      {
+        "advance": 53,
+        "count": 1,
+        "hold_thread": true,
+        "wait": true
+      },
+      {
+        "advance": 11,
+        "count": 1,
+        "release_thread": true,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S195",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 54
+    },
+    "steps": [
+      {
+        "advance": 54,
+        "count": 1,
+        "hold_thread": true,
+        "wait": true
+      },
+      {
+        "advance": 12,
+        "count": 1,
+        "release_thread": true,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S196",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 55
+    },
+    "steps": [
+      {
+        "advance": 54,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true,
+        "claim_race": true
+      },
+      {
+        "advance": 15,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S197",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 56
+    },
+    "steps": [
+      {
+        "advance": 55,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true,
+        "claim_race": true
+      },
+      {
+        "advance": 16,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S198",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 57
+    },
+    "steps": [
+      {
+        "advance": 56,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true,
+        "claim_race": true
+      },
+      {
+        "advance": 17,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S199",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 58
+    },
+    "steps": [
+      {
+        "advance": 57,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true,
+        "claim_race": true
+      },
+      {
+        "advance": 18,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": true,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  },
+  {
+    "id": "S200",
+    "group": "control",
+    "trigger": {
+      "type": "ONCE",
+      "offset": 59
+    },
+    "steps": [
+      {
+        "advance": 58,
+        "count": 0,
+        "wait": true,
+        "concurrent": true
+      },
+      {
+        "advance": 1,
+        "count": 1,
+        "concurrent": true
+      },
+      {
+        "advance": 19,
+        "count": 1,
+        "concurrent": true
+      }
+    ],
+    "agent": false,
+    "expected": {
+      "keys": [
+        "once"
+      ],
+      "status": "COMPLETED"
+    }
+  }
+]

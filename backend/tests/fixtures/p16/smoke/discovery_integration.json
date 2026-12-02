@@ -1,0 +1,72 @@
+[
+  {
+    "id": "DI01",
+    "group": "integration",
+    "title": "擦拭碧玉托盘",
+    "message": "明天我要擦拭碧玉托盘。",
+    "mode": "enabled"
+  },
+  {
+    "id": "DI02",
+    "group": "integration",
+    "title": "清理枫木吊钩",
+    "message": "今天我需要清理枫木吊钩。",
+    "mode": "enabled"
+  },
+  {
+    "id": "DI03",
+    "group": "integration",
+    "title": "复核船帆缝线",
+    "message": "明天我要复核船帆缝线。",
+    "mode": "optout"
+  },
+  {
+    "id": "DI04",
+    "group": "integration",
+    "title": "充电白鹭台灯",
+    "message": "明天我要充电白鹭台灯。",
+    "mode": "revoked"
+  },
+  {
+    "id": "DI05",
+    "group": "integration",
+    "title": "清点雾笼材料",
+    "message": "我需要清点雾笼材料。",
+    "mode": "registered"
+  },
+  {
+    "id": "DI06",
+    "group": "integration",
+    "title": "重缝条纹套袋",
+    "message": "我明天要重缝条纹套袋。",
+    "mode": "restart"
+  },
+  {
+    "id": "DI07",
+    "group": "integration",
+    "title": "盘点雪纹贴纸",
+    "message": "我要盘点雪纹贴纸。",
+    "mode": "enabled"
+  },
+  {
+    "id": "DI08",
+    "group": "integration",
+    "title": "修复羊皮箱",
+    "message": "明天要修复羊皮箱吗？",
+    "mode": "filtered"
+  },
+  {
+    "id": "DI09",
+    "group": "integration",
+    "title": "储藏竹壳标签",
+    "message": "明天不要储藏竹壳标签。",
+    "mode": "filtered"
+  },
+  {
+    "id": "DI10",
+    "group": "integration",
+    "title": "记录蘑菇纸模",
+    "message": "我计划记录蘑菇纸模。",
+    "mode": "automatic"
+  }
+]

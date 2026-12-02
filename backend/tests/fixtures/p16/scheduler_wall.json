@@ -1,0 +1,122 @@
+[
+  {
+    "id": "W01",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 1.0
+  },
+  {
+    "id": "W02",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 1.27
+  },
+  {
+    "id": "W03",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 1.54
+  },
+  {
+    "id": "W04",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 1.81
+  },
+  {
+    "id": "W05",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 2.08
+  },
+  {
+    "id": "W06",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 2.35
+  },
+  {
+    "id": "W07",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 2.62
+  },
+  {
+    "id": "W08",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 2.89
+  },
+  {
+    "id": "W09",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 3.16
+  },
+  {
+    "id": "W10",
+    "group": "wall",
+    "kind": "ONCE",
+    "lead_seconds": 3.43
+  },
+  {
+    "id": "W11",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 3.7
+  },
+  {
+    "id": "W12",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 3.97
+  },
+  {
+    "id": "W13",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 4.24
+  },
+  {
+    "id": "W14",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 4.51
+  },
+  {
+    "id": "W15",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 4.78
+  },
+  {
+    "id": "W16",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 5.050000000000001
+  },
+  {
+    "id": "W17",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 5.32
+  },
+  {
+    "id": "W18",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 5.59
+  },
+  {
+    "id": "W19",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 5.86
+  },
+  {
+    "id": "W20",
+    "group": "wall",
+    "kind": "JOB_STATUS",
+    "lead_seconds": 6.130000000000001
+  }
+]
