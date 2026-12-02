@@ -109,7 +109,7 @@ class HistoryIndex:
                 after = ""
                 while True:
                     rows = await conn.execute_fetchall(
-                        """SELECT id,input_message FROM runs WHERE thread_id=? AND status='SUCCEEDED'
+                        """SELECT id,input_message FROM runs WHERE thread_id=? AND status='SUCCEEDED' AND origin='USER'
                            AND id>? ORDER BY id LIMIT 200""",
                         (thread_id, after),
                     )
@@ -171,7 +171,7 @@ class HistoryIndex:
         """同一 SQL 快照完成 scope、排序、实际摘录及来源登记。"""
         self.check_enabled()
         words, trigrams, short = _terms(query, keywords)
-        clauses = ["p.enabled=1", "r.status='SUCCEEDED'", "r.id<>?"]
+        clauses = ["p.enabled=1", "r.status='SUCCEEDED'", "r.origin='USER'", "r.id<>?"]
         params = [identity[0]]
         if thread_id is not None:
             clauses.append("r.thread_id=?")

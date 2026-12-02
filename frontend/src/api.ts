@@ -5,13 +5,14 @@ export class HttpError extends Error {
   }
 }
 
-export async function request<T>(path: string, body?: object): Promise<T> {
+export async function request<T>(path: string, body?: object, options?: Pick<RequestInit, "method" | "signal">): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(path, body === undefined ? undefined : {
+    response = await fetch(path, body === undefined ? options : {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      ...options,
     });
   } catch {
     throw new HttpError(0, "NETWORK_ERROR", "暂时无法连接服务，请检查后端是否已启动。");

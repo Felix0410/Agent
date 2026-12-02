@@ -10,13 +10,15 @@ import { isTimelineEvent } from "./RunTimeline";
 const observation = (runId = "") => ({ runId, events: [] as RunEvent[], preview: "", gap: false });
 
 export default function ChatPanel({
-  thread, onThreadUpdate, onRunFinished, workspaceOpen, onWorkspace,
+  thread, onThreadUpdate, onRunFinished, workspaceOpen, onWorkspace, backgroundEpoch, focusedRun,
 }: {
   thread: ThreadDto | null;
   onThreadUpdate: (thread: ThreadDto) => void;
   onRunFinished: () => void;
   workspaceOpen: boolean;
   onWorkspace: (event: MouseEvent<HTMLButtonElement>) => void;
+  backgroundEpoch: number;
+  focusedRun: RunDto | null;
 }) {
   const [runs, setRuns] = useState<RunDto[]>([]);
   const [message, setMessage] = useState("");
@@ -36,6 +38,8 @@ export default function ChatPanel({
   const composing = useRef(false);
   const [showJump, setShowJump] = useState(false);
   const refreshActive = useRef<() => void>(() => {});
+  const focus = useRef(focusedRun);
+  focus.current = focusedRun;
 
   useEffect(() => {
     if (!thread) return;
@@ -43,7 +47,8 @@ export default function ChatPanel({
     setLoading(true);
     listRuns(thread.id).then((data) => {
       if (!current) return;
-      setRuns(data);
+      const pinned = focus.current;
+      setRuns(pinned && !data.some(run => run.id === pinned.id) ? [pinned, ...data] : data);
       setActiveRun(data.find((run) => !isTerminal(run))?.id ?? null);
       setError("");
     }).catch((reason) => {
@@ -53,6 +58,29 @@ export default function ChatPanel({
     });
     return () => { current = false; };
   }, [thread?.id]);
+
+  useEffect(() => {
+    if (!thread || !backgroundEpoch || activeRun || sending) return;
+    let current = true;
+    void listRuns(thread.id).then(data => {
+      if (!current) return;
+      const pinned = focus.current;
+      setRuns(pinned && !data.some(run => run.id === pinned.id) ? [pinned, ...data] : data);
+    }).catch(() => { /* 自动刷新失败时继续保留当前聊天。 */ });
+    return () => { current = false; };
+  }, [thread?.id, backgroundEpoch, activeRun, sending]);
+
+  useEffect(() => {
+    if (!thread || focusedRun?.thread_id !== thread.id) return;
+    // 通知可指向分页以外的旧 Run，保留同一聊天和原审批组件。
+    setRuns(old => old.some(run => run.id === focusedRun.id) ? old : [focusedRun, ...old]);
+    if (!isTerminal(focusedRun)) setActiveRun(focusedRun.id);
+    const frame = requestAnimationFrame(() => {
+      followBottom.current = false;
+      document.getElementById(`run-${focusedRun.id}`)?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusedRun, thread?.id]);
 
   useEffect(() => {
     if (!activeRun || !thread) return;

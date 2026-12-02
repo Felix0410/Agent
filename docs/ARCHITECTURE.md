@@ -52,3 +52,9 @@ flowchart TD
 ## 个人管理
 
 `personal/repository.py` 与 `personal/history.py` 复用现有业务库。日程 CAS 和业务回执同一事务，审批账本独立核对并保持未知结果语义。日程工具在 Lead 注册，写入走原生中断与审批。历史权限先于 FTS 排名，已完成用户原话按作用域查询，真实命中保留 H 来源。文档 K 来源仍来自显式知识库授权，相关偏好仍由既有 MemoryService 注入。日程或历史工具产生的同轮消息阻止向外部工具或子代理转发。
+
+## 后台委托
+
+`always_on/scheduler.py` 随单进程应用启动。调度器领取到期记录并在事务外检查外部文件，向原 RunService 提交已批准任务。SQLite 同一事务建立 occurrence 与 Run 的关联，NOTIFY 直接保存通知。恢复时先由 RunService 核对遗留 Run 和审批，再由调度器同步结果。React 事件箱和消息中心走有界轮询，现有每 Run SSE 负责聊天和审批。
+
+固定 DeerFlow v2.0.0 的 `backend/packages/harness/deerflow/agents/lead_agent/agent.py` 在 Lead 构造时组装工具、中间件和 Checkpointer。P14 沿用该结构和本仓已有的官方 HITL、中间件与检查点。`backend/packages/harness/deerflow/persistence/__init__.py` 说明业务持久化与图检查点独立。P14 的本机文件条件、日程与事务重试由现有 SQLite 上的薄适配实现，验收覆盖零模型等待和原审批跨进程恢复。[固定 DeerFlow 源码](https://github.com/bytedance/deer-flow/tree/7e7f0410797693cf882594555ba414e0361d4c6f/backend/packages/harness/deerflow) · [实测回执](release/ALWAYS_ON.md)

@@ -48,3 +48,7 @@
 ## P13 个人管理演示
 
 运行 `backend/.venv/bin/python backend/examples/personal_demo.py --env-file .env --root /path/to/new-isolated-dir`。真实模型处理虚构工作坊的审批和历史声明，现有 Embedding/Chroma 建立手册索引，记忆 Worker 提取偏好。联合询问只给建议。更正偏好、改日程、撤回历史及知识库关联后，另开 Thread 重新核对。隔离结果记录真实 H、K 及记忆召回来源。手动验收可用左栏「日程」及「历史检索授权」，命中的真实引用直接定位来源。[P13 进度](../progress/P13.md)
+
+## P14 后台实验与提醒
+
+在事件箱创建实验成功条件，选择已有会话和「启动 Agent」，指令包含明确要读取的指标。登记后运行合成信号示例。连续检查显示 `JOB_RUNNING` 时，会话没有自动 Run。计算结束后，从消息中心打开完成通知，在原会话查看 `read_trigger_context` 的真实回执和分析报告。再尝试自然语言的一次提醒，从原审批面板批准，关页后重新打开消息中心查看。复现命令、实测记录及已知限制见 [Always-on 验收](ALWAYS_ON.md)。

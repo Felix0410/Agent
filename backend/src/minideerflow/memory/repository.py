@@ -249,6 +249,10 @@ class MemoryRepository:
     async def enqueue(self, run_id, kind="DECLARATION", version=0):
         now = utc_now_iso()
         async with self.database.transaction() as conn:
+            if kind == "DECLARATION" and await one(
+                conn, "SELECT id FROM runs WHERE id=? AND origin='ALWAYS_ON'", (run_id,)
+            ):
+                return
             await conn.execute(
                 "INSERT OR IGNORE INTO memory_jobs VALUES(?,?,?,?,'PENDING',NULL,?,?)",
                 (str(uuid4()), run_id, kind, version, now, now),

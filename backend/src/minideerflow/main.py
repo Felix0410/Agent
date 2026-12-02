@@ -10,6 +10,10 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 
+from minideerflow.always_on.repository import EventRepository
+from minideerflow.always_on.scheduler import EventScheduler
+from minideerflow.always_on.service import AlwaysOnService
+from minideerflow.api.always_on import router as always_on_router
 from minideerflow.api.capabilities import router as capabilities_router
 from minideerflow.api.demo import router
 from minideerflow.api.files import router as files_router
@@ -55,6 +59,7 @@ from minideerflow.runtime.runner import RunService
 from minideerflow.runtime.task_registry import TaskRegistry
 from minideerflow.skills.learned import LearnedSkillStore
 from minideerflow.skills.loader import SkillCatalog
+from minideerflow.tools.always_on_tools import register_always_on_tools
 from minideerflow.tools.history_tools import register_history_tool
 from minideerflow.tools.knowledge_tools import register_knowledge_tools
 from minideerflow.tools.mcp_adapter import register_mcp_tools
@@ -163,6 +168,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             repository.history_index = history
         register_schedule_tools(tool_registry, settings.personal_enabled)
         register_history_tool(tool_registry, settings.personal_history_enabled)
+        app.state.always_on = AlwaysOnService(EventRepository(database), settings)
+        repository.event_clock = lambda: app.state.always_on.clock()
+        register_always_on_tools(tool_registry, settings.always_on_enabled)
         tool_registry.freeze()
         app.state.skill_service = SkillCatalog(tool_registry)
         app.state.tool_registry = tool_registry
@@ -180,6 +188,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             research_service=app.state.research,
             knowledge_service=app.state.knowledge,
             personal_service=app.state.personal,
+            always_on_service=app.state.always_on,
         )
         memory_index = None
         if settings.memory_enabled and embedding_configured(settings):
@@ -256,6 +265,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         runner.start()
         stack.push_async_callback(runner.shutdown)
         app.state.runner = runner
+        # 14. 调度在 Run 准入后启动，按逆序在 Run worker 前停止。
+        scheduler = EventScheduler(app.state.always_on, runner)
+        app.state.always_on.scheduler = scheduler
+        scheduler.start()
+        stack.push_async_callback(scheduler.shutdown)
         log_event("application_ready")
         yield
 
@@ -272,6 +286,7 @@ def create_app() -> FastAPI:
     app.include_router(capabilities_router)
     app.include_router(research_router)
     app.include_router(personal_router)
+    app.include_router(always_on_router)
     app.include_router(run_history_router)
     app.include_router(knowledge_router)
     app.include_router(knowledge_bases_router)

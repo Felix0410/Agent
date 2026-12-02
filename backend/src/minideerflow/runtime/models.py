@@ -32,6 +32,7 @@ class RunDto(BaseModel):
     thread_id: str
     input_message: str
     status: RunStatus
+    origin: Literal["USER", "ALWAYS_ON"] = "USER"
     execution_phase: Literal["RUNNING", "WAITING_APPROVAL", "RESUME_QUEUED"] | None = None
     answer: str | None = None
     partial_answer: str | None = None

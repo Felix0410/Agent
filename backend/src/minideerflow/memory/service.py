@@ -107,7 +107,11 @@ class MemoryService:
     async def process_run(self, run_id: str) -> bool:
         """只提取已成功 Run 中用户本轮的原话。"""
         run = await self.runs.get_run(run_id)
-        if run.status != "SUCCEEDED" or suppressed_statement(run.input_message):
+        if (
+            run.status != "SUCCEEDED"
+            or run.origin != "USER"
+            or suppressed_statement(run.input_message)
+        ):
             return False
         if any(trace.name in PERSONAL_WRITES for trace in run.tool_calls):
             return False

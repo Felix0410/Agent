@@ -13,6 +13,7 @@ export type RunDto = {
   id: string;
   thread_id: string;
   input_message: string;
+  origin?: "USER" | "ALWAYS_ON";
   status: "CREATED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
   answer: string | null;
   execution_phase?: "RUNNING" | "WAITING_APPROVAL" | "RESUME_QUEUED" | null;

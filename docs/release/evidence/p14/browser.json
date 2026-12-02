@@ -1,0 +1,254 @@
+{
+  "request_run": {
+    "id": "277b8db3-2621-4ce4-a9bd-ddf5d3a06cf1",
+    "status": "SUCCEEDED",
+    "tool_calls": [
+      {
+        "name": "create_event",
+        "args": {
+          "event": {
+            "title": "浏览器验收提醒",
+            "trigger": {
+              "type": "ONCE",
+              "at": "2026-12-02T11:19:33.642Z"
+            },
+            "action": {
+              "type": "NOTIFY",
+              "text": "合成验收提醒到期"
+            }
+          }
+        },
+        "result": "{\"id\": \"22a35a34-18bc-4c62-b991-a88121e541db\", \"next_check_at\": \"2026-12-02T11:19:33.642000Z\", \"revision\": 1, \"status\": \"ACTIVE\", \"target_thread_id\": null, \"title\": \"浏览器验收提醒\", \"trigger\": {\"at\": \"2026-12-02T11:19:33.642000Z\", \"type\": \"ONCE\"}}",
+        "ok": true,
+        "tool_call_id": "call_00_5cStA2zYqEBMiCEeUeZu4463",
+        "execution_state": "CONFIRMED"
+      }
+    ],
+    "answer": "已提交审批的一次站内提醒（不运行 Agent）：\n\n- 标题：浏览器验收提醒\n- 触发类型：ONCE，2026-12-02T11:19:33.642Z（本地 2026-12-02 19:19:33）\n- 动作：NOTIFY —— “合成验收提醒到期”\n- 状态：ACTIVE，revision 1\n\n该事件尚未获得批准前不会生效；如需调整时间或文本，请告知。"
+  },
+  "usage": {
+    "recorded": true,
+    "run_id": "277b8db3-2621-4ce4-a9bd-ddf5d3a06cf1",
+    "model_calls": 2,
+    "tool_calls": 1,
+    "provider_input_tokens": 13448,
+    "provider_output_tokens": 233,
+    "usage_unknown_calls": 0,
+    "estimated_input_tokens": 62606,
+    "estimated_input_tokens_v2": null,
+    "estimated_v2_calls": 0,
+    "estimator_version": null,
+    "estimated_token_unit": "estimated_tokens_v2",
+    "elapsed_ms": 1983,
+    "approval_wait_ms": 26490,
+    "compaction_count": 0,
+    "output_externalized_count": 0,
+    "budget": {
+      "mode": "observe_only",
+      "execution_limits": false,
+      "max_seconds": 600.0,
+      "estimate_unit": "utf8_json_bytes_v1",
+      "summarization": {
+        "enabled": true,
+        "trigger_tokens": 6000,
+        "trigger_messages": 24,
+        "keep_messages": 8,
+        "trim_tokens": 4000,
+        "estimate_unit": "langchain_approximate_tokens",
+        "confirmed_model_window": null,
+        "summary_model": "deepseek-flash",
+        "summary_mode": "main_model",
+        "strategy_version": "native-summary-v2"
+      },
+      "research_cache_hits": 0,
+      "context_breakdown": {
+        "system_bytes": 4586,
+        "tool_schema_bytes": 24426,
+        "message_bytes": 2661,
+        "total_bytes": 31673,
+        "soft_bytes": 0,
+        "hard_bytes": 0,
+        "cumulative_bytes": 30933,
+        "estimator": "utf8_json_bytes_v1",
+        "phase": "before_model",
+        "reason": "OBSERVATION_ONLY"
+      }
+    },
+    "estimate_unit": "utf8_json_bytes_v1",
+    "context_breakdown": {
+      "system_bytes": 4586,
+      "tool_schema_bytes": 24426,
+      "message_bytes": 2661,
+      "total_bytes": 31673,
+      "soft_bytes": 0,
+      "hard_bytes": 0,
+      "cumulative_bytes": 30933,
+      "estimator": "utf8_json_bytes_v1",
+      "phase": "before_model",
+      "reason": "OBSERVATION_ONLY"
+    },
+    "tool_history_compaction_count": 0,
+    "summary_settings": {
+      "enabled": true,
+      "trigger_tokens": 6000,
+      "trigger_messages": 24,
+      "keep_messages": 8,
+      "trim_tokens": 4000,
+      "estimate_unit": "langchain_approximate_tokens",
+      "confirmed_model_window": null,
+      "summary_model": "deepseek-flash",
+      "summary_mode": "main_model",
+      "strategy_version": "native-summary-v2"
+    },
+    "summary_calls": 0,
+    "summary_diagnostic": null,
+    "summary_diagnostics": [],
+    "summary_elapsed_ms": 0,
+    "summary_diagnostics_truncated": false,
+    "model_usage": {
+      "other": {
+        "calls": 2,
+        "provider_input_tokens": 13448,
+        "provider_output_tokens": 233,
+        "unknown_calls": 0,
+        "elapsed_ms": 1893
+      }
+    },
+    "research_attempts": {},
+    "research_cache_hits": 0,
+    "retrieval_diagnostics": null
+  },
+  "approval": {
+    "id": "1aa8ad5d-d8ba-429e-a336-56d5fe636c3c",
+    "revision": 1,
+    "state": "RESOLVED",
+    "actions": [
+      {
+        "tool_call_id": "call_00_5cStA2zYqEBMiCEeUeZu4463",
+        "name": "create_event",
+        "args": {
+          "event": {
+            "title": "浏览器验收提醒",
+            "trigger": {
+              "type": "ONCE",
+              "at": "2026-12-02T11:19:33.642Z"
+            },
+            "action": {
+              "type": "NOTIFY",
+              "text": "合成验收提醒到期"
+            }
+          }
+        },
+        "allowed_decisions": [
+          "approve",
+          "reject"
+        ]
+      }
+    ],
+    "decision": [
+      {
+        "type": "approve"
+      }
+    ]
+  },
+  "reminder": {
+    "id": "22a35a34-18bc-4c62-b991-a88121e541db",
+    "title": "浏览器验收提醒",
+    "description": "",
+    "trigger_type": "ONCE",
+    "action_type": "NOTIFY",
+    "target_thread_id": null,
+    "origin_thread_id": "e5b9c075-f5cf-4f4a-b749-927f9dec98b9",
+    "origin_run_id": "277b8db3-2621-4ce4-a9bd-ddf5d3a06cf1",
+    "schedule_id": null,
+    "revision": 1,
+    "status": "COMPLETED",
+    "next_check_at": null,
+    "last_checked_at": "2026-12-02T11:19:34.535426Z",
+    "expires_at": null,
+    "consecutive_probe_errors": 0,
+    "last_error_code": null,
+    "created_at": "2026-12-02T11:17:01.216415Z",
+    "updated_at": "2026-12-02T11:19:34.535426Z",
+    "action": {
+      "text": "合成验收提醒到期",
+      "type": "NOTIFY"
+    },
+    "trigger": {
+      "at": "2026-12-02T11:19:33.642000Z",
+      "type": "ONCE"
+    },
+    "execution": {
+      "id": "f99d68ad-5520-4019-9b55-ebcd6ad13d83",
+      "task_id": "22a35a34-18bc-4c62-b991-a88121e541db",
+      "task_revision": 1,
+      "occurrence_key": "once",
+      "scheduled_at": "2026-12-02T11:19:33.642000Z",
+      "triggered_at": "2026-12-02T11:19:34.535426Z",
+      "status": "SUCCEEDED",
+      "run_id": null,
+      "dispatch_attempts": 0,
+      "next_attempt_at": null,
+      "last_error_code": null,
+      "finished_at": "2026-12-02T11:19:34.535426Z",
+      "created_at": "2026-12-02T11:19:34.535426Z",
+      "updated_at": "2026-12-02T11:19:34.535426Z",
+      "trigger_snapshot": {
+        "facts": {
+          "due": "2026-12-02T11:19:33.642000Z",
+          "key": "once"
+        },
+        "trigger": {
+          "at": "2026-12-02T11:19:33.642000Z",
+          "type": "ONCE"
+        }
+      },
+      "action_snapshot": {
+        "text": "合成验收提醒到期",
+        "type": "NOTIFY"
+      }
+    }
+  },
+  "reminder_notice": {
+    "id": "6191cfe0-e07e-44b0-9ecd-520604924b69",
+    "task_id": "22a35a34-18bc-4c62-b991-a88121e541db",
+    "execution_id": "f99d68ad-5520-4019-9b55-ebcd6ad13d83",
+    "kind": "REMINDER",
+    "unique_key": "f99d68ad-5520-4019-9b55-ebcd6ad13d83:reminder",
+    "title": "浏览器验收提醒",
+    "body": "合成验收提醒到期",
+    "run_id": null,
+    "created_at": "2026-12-02T11:19:34.535426Z",
+    "read_at": null,
+    "thread_id": null
+  },
+  "form_test": {
+    "id": "8fc4e459-86f8-4759-b73c-045a8d0b0f98",
+    "title": "移动端表单业务检查",
+    "description": "",
+    "trigger_type": "ONCE",
+    "action_type": "NOTIFY",
+    "target_thread_id": null,
+    "origin_thread_id": null,
+    "origin_run_id": null,
+    "schedule_id": null,
+    "revision": 4,
+    "status": "CANCELLED",
+    "next_check_at": null,
+    "last_checked_at": null,
+    "expires_at": null,
+    "consecutive_probe_errors": 0,
+    "last_error_code": null,
+    "created_at": "2026-12-02T11:24:00.975062Z",
+    "updated_at": "2026-12-02T11:24:20.572928Z",
+    "action": {
+      "text": "只用于取消验证",
+      "type": "NOTIFY"
+    },
+    "trigger": {
+      "at": "2026-12-02T12:09:00.872000Z",
+      "type": "ONCE"
+    },
+    "execution": null
+  }
+}

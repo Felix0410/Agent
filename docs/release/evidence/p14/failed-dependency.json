@@ -1,0 +1,42 @@
+{
+  "predecessor": {
+    "id": "6d441222-fbe2-41e8-baed-fbdc962216bf",
+    "status": "FAILED",
+    "error_code": "AGENT_EXECUTION_FAILED"
+  },
+  "task": {
+    "id": "0c8e4d7a-1e9e-43ef-b1d2-39bf94de5b99",
+    "title": "失败前置验证",
+    "description": "",
+    "trigger_type": "RUN_DEPENDENCY",
+    "action_type": "AGENT_RUN",
+    "target_thread_id": "68163414-07d9-44e9-a548-071b1a83f4df",
+    "origin_thread_id": null,
+    "origin_run_id": null,
+    "schedule_id": null,
+    "revision": 1,
+    "status": "FAILED",
+    "next_check_at": null,
+    "last_checked_at": "2026-12-02T11:27:28.811275Z",
+    "expires_at": "2026-12-09T11:27:28.807555Z",
+    "consecutive_probe_errors": 0,
+    "last_error_code": "PREDECESSOR_FAILED",
+    "created_at": "2026-12-02T11:27:28.807555Z",
+    "updated_at": "2026-12-02T11:27:28.811275Z",
+    "action": {
+      "instruction": "不应实际执行",
+      "target_thread_id": "68163414-07d9-44e9-a548-071b1a83f4df",
+      "type": "AGENT_RUN"
+    },
+    "trigger": {
+      "expires_at": "2026-12-09T11:27:28.807555Z",
+      "poll_seconds": 10,
+      "predecessor_execution_id": null,
+      "predecessor_run_id": "6d441222-fbe2-41e8-baed-fbdc962216bf",
+      "type": "RUN_DEPENDENCY"
+    },
+    "execution": null
+  },
+  "new_runs": 0,
+  "model_factory_calls": 0
+}

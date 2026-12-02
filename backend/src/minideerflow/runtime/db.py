@@ -179,6 +179,7 @@ class RuntimeDatabase:
 
     async def init_schema(self) -> None:
         """仅初始化本项目业务表，不修改 Saver 的数据库结构。"""
+        from minideerflow.always_on.repository import SCHEMA as ALWAYS_ON_SCHEMA
         from minideerflow.runtime.approval_repository import APPROVAL_SCHEMA
 
         async with self._lock:
@@ -197,6 +198,7 @@ class RuntimeDatabase:
                     + APPROVAL_SCHEMA
                     + SCHEDULE_SCHEMA
                     + HISTORY_SCHEMA
+                    + ALWAYS_ON_SCHEMA
                     + "\nCOMMIT;"
                 )
                 await self.connection.execute("BEGIN IMMEDIATE")
@@ -216,6 +218,10 @@ class RuntimeDatabase:
                 if "receipt_json" not in action_columns:
                     await self.connection.execute(
                         "ALTER TABLE run_approval_actions ADD COLUMN receipt_json TEXT"
+                    )
+                if "origin" not in columns:
+                    await self.connection.execute(
+                        "ALTER TABLE runs ADD COLUMN origin TEXT NOT NULL DEFAULT 'USER' CHECK(origin IN ('USER','ALWAYS_ON'))"
                     )
                 # P06分项提交产生的旧usage表也可原地补齐统计来源。
                 async with self.connection.execute("PRAGMA table_info(usage_calls)") as cursor:
@@ -250,9 +256,9 @@ class RuntimeDatabase:
     async def transaction(self) -> AsyncIterator[aiosqlite.Connection]:
         """将检查和写入放在同一事务，异常或取消时显式回滚。"""
         async with self._lock:
-            # 1. 锁保护同一连接；BEGIN IMMEDIATE 同时保护其它连接的竞争写入。
-            await self.connection.execute("BEGIN IMMEDIATE")
             try:
+                # 1. BEGIN 已提交给 aiosqlite 线程后也可能被取消；此时仍须排队回滚。
+                await self.connection.execute("BEGIN IMMEDIATE")
                 yield self.connection
                 # 2. 只有所有检查和 SQL 都成功才提交。
                 await self.connection.commit()

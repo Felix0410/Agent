@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     minideerflow_port: int = Field(default=8000, ge=1, le=65535)
     personal_enabled: bool = False
+    always_on_enabled: bool = False
+    always_on_tick_seconds: int = Field(5, ge=1, le=60)
+    always_on_probe_concurrency: int = Field(4, ge=1, le=8)
+    always_on_max_tasks: int = Field(200, ge=1, le=200)
+    always_on_status_root: Path | None = None
     personal_history_enabled: bool = False
     personal_timezone: str = "Asia/Shanghai"
     memory_enabled: bool = False
@@ -120,6 +125,8 @@ class Settings(BaseSettings):
         """业务库与 Graph 库必须分开，不能误认为两者有原子事务。"""
         if self.personal_history_enabled and not self.personal_enabled:
             raise ValueError("PERSONAL_HISTORY_ENABLED requires PERSONAL_ENABLED")
+        if self.always_on_enabled and not self.personal_enabled:
+            raise ValueError("ALWAYS_ON_ENABLED requires PERSONAL_ENABLED")
         if not self.loop_warn_threshold < self.loop_hard_threshold <= self.loop_window_size:
             raise ValueError("loop thresholds must satisfy warn < hard <= window")
         if (
@@ -135,6 +142,12 @@ class Settings(BaseSettings):
         ):
             raise ValueError("workspace must not contain runtime databases")
         return self
+
+    @field_validator("always_on_status_root", mode="before")
+    @classmethod
+    def optional_status_root(cls, value):
+        """空配置等同于未挂载目录，保留路径供无跟随校验。"""
+        return value or None
 
     @field_validator("workspace_root_path", mode="before")
     @classmethod

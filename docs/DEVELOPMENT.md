@@ -1258,6 +1258,10 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 
 **关键边界**：P11 全量498项通过来自历史提交记录，不等于本轮重新执行；根目录旧 Python>=3.14 项目锁与现行 backend Python3.12 锁区分，不盲目升级/删除。P10 召回饱和、Agentic 成本较高，P11 四题对照不足以证明质量/性能提升；不改原金标或虚构收益。原生 PyCharm+Vite 是本机全功能推荐，Compose 真实验证范围据实说明，不自动连接宿主私有服务。只修复可复现的交付缺陷，不改变核心架构/权限/硬预算。最终 PENDING_REVIEW（重大阻塞 BLOCKED），等待人工验收与用户确认合并。
 
+### P14 · Always-on Personal Agent
+
+P14 在 P13-F 之后增加单进程持久委托、无模型条件检查和按需 Run。已有 RunService、ToolGuard、HITL、个人日程和工作台负责原执行与交互。P13-F 的质量门槛结论及历史对照保留。[实施合同](tasks/P14.md) · [验收证据](release/ALWAYS_ON.md)
+
 ## 6. Codex 执行规则：让本地 AI 用最少上下文开发
 
 **每次启动新阶段，先由 ChatGPT 根据最新代码设计并由用户批准本阶段详细方案；Codex 不承担阶段方案设计。**
@@ -1299,6 +1303,7 @@ React 新增 `frontend/src/components/ResearchPanel.tsx` 和 `frontend/src/api/r
 - [P10 进度记录 · Agentic RAG](progress/P10.md)
 - [P11 进度记录 · Agent 可靠性](progress/P11.md)
 - [P12 进度记录 · 最终交付](progress/P12.md)
+- [P14 进度记录 · Always-on](progress/P14.md)
 
 记录标准：实际执行日期、任务 ID、分支/提交 SHA、修改文件、仅本次变更涉及的测试命令与真实结果、未测/失败项、阻塞或设计偏差、人工审核意见。禁止根据“计划已写好”自动把开发状态改为完成。阶段状态为 `NOT_STARTED / PLAN_READY / IN_PROGRESS / PENDING_REVIEW / ACCEPTED / BLOCKED / DEFERRED`；未经人工验收不得设置 `ACCEPTED`。
 

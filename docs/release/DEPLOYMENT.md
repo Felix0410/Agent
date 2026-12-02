@@ -40,3 +40,22 @@ Compose 重启可保留已验证审批暂停点。未知写入应先核对产物
 ## 个人资源
 
 Compose 支持透传 `PERSONAL_ENABLED`、`PERSONAL_HISTORY_ENABLED`、`PERSONAL_TIMEZONE`，默认两个开关关闭。日程、逐会话权限、FTS 和原始运行回执共用 `runtime-data` 业务库。恢复卷时同时保留独立 Saver。依赖本机时区数据和 SQLite tokenizer，签入配置示例不代表已实测所有容器平台。
+
+## P14 后台委托
+
+启用 `PERSONAL_ENABLED=true` 和 `ALWAYS_ON_ENABLED=true`，单进程运行后端。SQLite、Saver 与 Workspace 继续使用现有卷。配置状态目录前确保旧审批已处理。停机期间没有扫描，恢复后按 24 小时补跑窗口和任务截止处理。
+
+Compose 的基础文件没有实验状态挂载。如需容器访问状态，使用单独的 Compose 覆盖文件将专用目录只读挂载在应用数据之外，宿主目录需允许容器用户读取。下例展示配置，P14 容器内的业务链仍待部署验收。
+
+~~~yaml
+services:
+  backend:
+    environment:
+      PERSONAL_ENABLED: "true"
+      ALWAYS_ON_ENABLED: "true"
+      ALWAYS_ON_STATUS_ROOT: /mnt/experiment-status
+    volumes:
+      - /absolute/experiment-status:/mnt/experiment-status:ro
+~~~
+
+只使用一个后端 Worker。状态文件生产者运行在部署者管理的位置，并显式共享该目录。[P14 操作与实测](ALWAYS_ON.md)

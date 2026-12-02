@@ -1,6 +1,6 @@
 # Mini DeerFlow
 
-面向个人的本机任务 Agent。它将多轮会话、受控工具、可追溯来源、目录内文件和人工审批放在同一个工作台中。核心功能以 P11 为冻结基线。
+面向个人的本机任务 Agent。它将多轮会话、受控工具、可追溯来源、目录内文件和人工审批放在同一个工作台中。核心运行架构沿用 P11，个人业务扩展包括日程、历史与后台委托。
 
 | 能力 | 可验证的结果 |
 | --- | --- |
@@ -10,6 +10,7 @@
 | 文档知识 | Docling 文本型 PDF、文本索引、Embedding、Chroma、FTS5/BM25、RRF 和可选重排。授权知识库可关联到新会话 |
 | 记忆与学习 | 用户长期偏好、纠正和删除；人工审核后发布 Skill 或失败教训 |
 | 个人管理 | 可选日程、逐会话授权的历史原话检索，联合当前记忆和已关联知识库 |
+| 后台委托 | 事件箱、定时和周期、实验状态、前置依赖、Agent 按需运行及站内通知 |
 | 可靠性 | 重复调用检测；启用后可审批指定写工具，核验后的暂停点可重启后恢复 |
 
 本项目使用单用户本地信任边界。任意代码执行、Sandbox、OCR、视觉/多模态、层级 RAG、多租户和分布式部署不在交付范围。
@@ -54,6 +55,7 @@ PyCharm 选择 `backend/.venv/bin/python`，Run/Debug 的脚本为 `backend/src/
 | `SUMMARIZATION_*` | 默认 Token 阈值 32000、关闭消息数触发、保留 10 条、摘要裁剪 15564；已有 `.env` 的显式值优先。可选 `SUMMARIZATION_MODEL_NAME` 使用同一端点 |
 | `PERSONAL_ENABLED`、`PERSONAL_TIMEZONE` | 默认关闭。日程可用 IANA 时区，默认 Asia/Shanghai。无模型也可在工作台管理 |
 | `PERSONAL_HISTORY_ENABLED` | 默认关闭，需开启个人管理，再逐会话授权 |
+| `ALWAYS_ON_ENABLED`、`ALWAYS_ON_STATUS_ROOT` | 默认关闭。启用需开启个人管理，实验状态目录可选 |
 | `LOG_LEVEL` | 应用摘要日志级别，默认 INFO |
 
 上传支持 TXT、MD、CSV、JSON 和 PDF。文本写入支持 TXT、MD、CSV、JSON，可下载且不可覆盖同名产物。PDF 文本抽取首次可能需要准备 Docling 模型缓存。
@@ -83,6 +85,26 @@ curl --fail http://127.0.0.1:8080/health
 浏览器中可以展开每个 Run 的执行轨迹核对已登记回执、用量和产物。SSE 断线或缓存过期时由 HTTP 快照恢复显示。若出现 `OUTCOME_UNKNOWN`，先核对产物或外部系统，再决定是否在新任务中写入。原检查点无法安全继续时，保留历史并新建 Thread。
 
 检索不可用时检查 Knowledge 开关、容器/宿主地址和索引状态。该运行的有效引用可以点开原文；引用存在仍应核对支撑是否充分。已提取网页不代表独立核真。记忆筛查不能保证识别所有私人信息，避免在反馈与记忆中放入凭据或隐私。
+
+## 后台委托与实验状态
+
+在现有配置中开启 `PERSONAL_ENABLED=true` 和 `ALWAYS_ON_ENABLED=true`，然后在「事件箱」登记委托、在「消息中心」查看到期提醒和自动 Run。只需通知时不调用模型。自然语言创建或修改委托需要审批，自动 Run 使用原会话、原执行轨迹与当前授权。
+
+给训练脚本配置独立目录，并将部署端的 `ALWAYS_ON_STATUS_ROOT` 指向同一目录。每次实验用唯一 `job_id`，计算开始写 `RUNNING`，成功后用相同方式写 `SUCCEEDED` 和实际指标。
+
+~~~python
+import json, os, tempfile
+from datetime import UTC, datetime
+
+def publish_status(directory, job_id, state, metrics):
+    with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as tmp:
+        json.dump({"job_id": job_id, "status": state,
+                   "updated_at": datetime.now(UTC).isoformat(),
+                   "result": {"metrics": metrics}}, tmp, allow_nan=False)
+    os.replace(tmp.name, os.path.join(directory, f"{job_id}.json"))
+~~~
+
+`directory` 是部署者配置的独立状态目录，`job_id` 由训练程序生成。合成信号示例、实测记录和恢复边界见 [Always-on 验收](docs/release/ALWAYS_ON.md)。
 
 ## 参考与许可
 

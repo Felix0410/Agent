@@ -50,13 +50,15 @@ export default function RunStatus({
   }
 
   return (
-    <article className="run">
+    <article className="run" id={`run-${run.id}`}>
       <div className="user-message">
+        {run.origin === "ALWAYS_ON" && <small>自动任务</small>}
         <p>{run.input_message}</p>
       </div>
       <div className="assistant-message">
         <div className="run-state">
           <p role="status" className="run-status-label" data-state={phase ?? run.status}>{status}</p>
+          <button type="button" onClick={() => void copy(run.id)}>复制 Run ID</button>
           {onCancel && !terminal && (
             <button disabled={cancelPending || !!run.cancel_requested_at} onClick={() => void onCancel()}>
               {cancelPending || run.cancel_requested_at ? "正在取消…" : "取消运行"}

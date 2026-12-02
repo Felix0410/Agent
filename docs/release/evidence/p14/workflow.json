@@ -1,0 +1,419 @@
+{
+  "recurring": [
+    "be016381-b91e-4815-b28b-5bb1de47e50f",
+    "a490353a-23d3-4aec-a6ba-4e5821abffd5"
+  ],
+  "recurring_checks": [
+    {
+      "id": 3,
+      "task_id": "f35b6cc7-ec4a-4c14-ab88-de1d1e44c7d8",
+      "checked_at": "2026-12-05T01:00:00.000000Z",
+      "outcome": "READY",
+      "reason_code": "TRIGGERED",
+      "summary": "",
+      "execution_id": "2c1f29f1-c04a-4c6a-9981-0d92ef6bff2e"
+    },
+    {
+      "id": 2,
+      "task_id": "f35b6cc7-ec4a-4c14-ab88-de1d1e44c7d8",
+      "checked_at": "2026-12-05T01:00:00.000000Z",
+      "outcome": "WAITING",
+      "reason_code": "RECURRING_MISSED",
+      "summary": "",
+      "execution_id": "2c1f29f1-c04a-4c6a-9981-0d92ef6bff2e"
+    },
+    {
+      "id": 1,
+      "task_id": "f35b6cc7-ec4a-4c14-ab88-de1d1e44c7d8",
+      "checked_at": "2026-12-02T01:00:00.000000Z",
+      "outcome": "READY",
+      "reason_code": "TRIGGERED",
+      "summary": "",
+      "execution_id": "cd970af7-d515-48fe-8232-5bfa69c02adc"
+    }
+  ],
+  "successful_dependency": "7423523f-3790-4a7f-8fcf-be7e23ae882e",
+  "schedule": {
+    "reminder_execution": "7b5c5942-9211-4057-94c9-a6d2c0b523ee",
+    "cancellation": "CANCELLED",
+    "model_factory_calls": 0
+  },
+  "approval": {
+    "run_id": "929b98d1-6a9f-45ed-a685-a327f02e0fe5",
+    "approval_id": "de587448-4e37-4493-873a-0f46776a3cd4",
+    "before": "WAITING_APPROVAL",
+    "after": "SUCCEEDED",
+    "artifact": "3984f6f3-a785-4ac4-83bd-07bb73eb889e"
+  },
+  "usage": {
+    "be016381-b91e-4815-b28b-5bb1de47e50f": {
+      "recorded": true,
+      "run_id": "be016381-b91e-4815-b28b-5bb1de47e50f",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "provider_input_tokens": 3935,
+      "provider_output_tokens": 179,
+      "usage_unknown_calls": 0,
+      "estimated_input_tokens": 19521,
+      "estimated_input_tokens_v2": null,
+      "estimated_v2_calls": 0,
+      "estimator_version": null,
+      "estimated_token_unit": "estimated_tokens_v2",
+      "elapsed_ms": 2263,
+      "approval_wait_ms": 0,
+      "compaction_count": 0,
+      "output_externalized_count": 0,
+      "budget": {
+        "mode": "observe_only",
+        "execution_limits": false,
+        "max_seconds": 600.0,
+        "estimate_unit": "utf8_json_bytes_v1",
+        "summarization": {
+          "enabled": true,
+          "trigger_tokens": 6000,
+          "trigger_messages": 24,
+          "keep_messages": 8,
+          "trim_tokens": 4000,
+          "estimate_unit": "langchain_approximate_tokens",
+          "confirmed_model_window": null,
+          "summary_model": "deepseek-flash",
+          "summary_mode": "main_model",
+          "strategy_version": "native-summary-v2"
+        },
+        "research_cache_hits": 0,
+        "context_breakdown": {
+          "system_bytes": 4387,
+          "tool_schema_bytes": 4799,
+          "message_bytes": 870,
+          "total_bytes": 10056,
+          "soft_bytes": 0,
+          "hard_bytes": 0,
+          "cumulative_bytes": 9465,
+          "estimator": "utf8_json_bytes_v1",
+          "phase": "before_model",
+          "reason": "OBSERVATION_ONLY"
+        }
+      },
+      "estimate_unit": "utf8_json_bytes_v1",
+      "context_breakdown": {
+        "system_bytes": 4387,
+        "tool_schema_bytes": 4799,
+        "message_bytes": 870,
+        "total_bytes": 10056,
+        "soft_bytes": 0,
+        "hard_bytes": 0,
+        "cumulative_bytes": 9465,
+        "estimator": "utf8_json_bytes_v1",
+        "phase": "before_model",
+        "reason": "OBSERVATION_ONLY"
+      },
+      "tool_history_compaction_count": 0,
+      "summary_settings": {
+        "enabled": true,
+        "trigger_tokens": 6000,
+        "trigger_messages": 24,
+        "keep_messages": 8,
+        "trim_tokens": 4000,
+        "estimate_unit": "langchain_approximate_tokens",
+        "confirmed_model_window": null,
+        "summary_model": "deepseek-flash",
+        "summary_mode": "main_model",
+        "strategy_version": "native-summary-v2"
+      },
+      "summary_calls": 0,
+      "summary_diagnostic": null,
+      "summary_diagnostics": [],
+      "summary_elapsed_ms": 0,
+      "summary_diagnostics_truncated": false,
+      "model_usage": {
+        "other": {
+          "calls": 2,
+          "provider_input_tokens": 3935,
+          "provider_output_tokens": 179,
+          "unknown_calls": 0,
+          "elapsed_ms": 2178
+        }
+      },
+      "research_attempts": {},
+      "research_cache_hits": 0,
+      "retrieval_diagnostics": null
+    },
+    "a490353a-23d3-4aec-a6ba-4e5821abffd5": {
+      "recorded": true,
+      "run_id": "a490353a-23d3-4aec-a6ba-4e5821abffd5",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "provider_input_tokens": 4590,
+      "provider_output_tokens": 330,
+      "usage_unknown_calls": 0,
+      "estimated_input_tokens": 22267,
+      "estimated_input_tokens_v2": null,
+      "estimated_v2_calls": 0,
+      "estimator_version": null,
+      "estimated_token_unit": "estimated_tokens_v2",
+      "elapsed_ms": 2555,
+      "approval_wait_ms": 0,
+      "compaction_count": 0,
+      "output_externalized_count": 0,
+      "budget": {
+        "mode": "observe_only",
+        "execution_limits": false,
+        "max_seconds": 600.0,
+        "estimate_unit": "utf8_json_bytes_v1",
+        "summarization": {
+          "enabled": true,
+          "trigger_tokens": 6000,
+          "trigger_messages": 24,
+          "keep_messages": 8,
+          "trim_tokens": 4000,
+          "estimate_unit": "langchain_approximate_tokens",
+          "confirmed_model_window": null,
+          "summary_model": "deepseek-flash",
+          "summary_mode": "main_model",
+          "strategy_version": "native-summary-v2"
+        },
+        "research_cache_hits": 0,
+        "context_breakdown": {
+          "system_bytes": 4387,
+          "tool_schema_bytes": 4799,
+          "message_bytes": 2241,
+          "total_bytes": 11427,
+          "soft_bytes": 0,
+          "hard_bytes": 0,
+          "cumulative_bytes": 10840,
+          "estimator": "utf8_json_bytes_v1",
+          "phase": "before_model",
+          "reason": "OBSERVATION_ONLY"
+        }
+      },
+      "estimate_unit": "utf8_json_bytes_v1",
+      "context_breakdown": {
+        "system_bytes": 4387,
+        "tool_schema_bytes": 4799,
+        "message_bytes": 2241,
+        "total_bytes": 11427,
+        "soft_bytes": 0,
+        "hard_bytes": 0,
+        "cumulative_bytes": 10840,
+        "estimator": "utf8_json_bytes_v1",
+        "phase": "before_model",
+        "reason": "OBSERVATION_ONLY"
+      },
+      "tool_history_compaction_count": 0,
+      "summary_settings": {
+        "enabled": true,
+        "trigger_tokens": 6000,
+        "trigger_messages": 24,
+        "keep_messages": 8,
+        "trim_tokens": 4000,
+        "estimate_unit": "langchain_approximate_tokens",
+        "confirmed_model_window": null,
+        "summary_model": "deepseek-flash",
+        "summary_mode": "main_model",
+        "strategy_version": "native-summary-v2"
+      },
+      "summary_calls": 0,
+      "summary_diagnostic": null,
+      "summary_diagnostics": [],
+      "summary_elapsed_ms": 0,
+      "summary_diagnostics_truncated": false,
+      "model_usage": {
+        "other": {
+          "calls": 2,
+          "provider_input_tokens": 4590,
+          "provider_output_tokens": 330,
+          "unknown_calls": 0,
+          "elapsed_ms": 2522
+        }
+      },
+      "research_attempts": {},
+      "research_cache_hits": 0,
+      "retrieval_diagnostics": null
+    },
+    "7423523f-3790-4a7f-8fcf-be7e23ae882e": {
+      "recorded": true,
+      "run_id": "7423523f-3790-4a7f-8fcf-be7e23ae882e",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "provider_input_tokens": 5558,
+      "provider_output_tokens": 359,
+      "usage_unknown_calls": 0,
+      "estimated_input_tokens": 26413,
+      "estimated_input_tokens_v2": null,
+      "estimated_v2_calls": 0,
+      "estimator_version": null,
+      "estimated_token_unit": "estimated_tokens_v2",
+      "elapsed_ms": 2926,
+      "approval_wait_ms": 0,
+      "compaction_count": 0,
+      "output_externalized_count": 0,
+      "budget": {
+        "mode": "observe_only",
+        "execution_limits": false,
+        "max_seconds": 600.0,
+        "estimate_unit": "utf8_json_bytes_v1",
+        "summarization": {
+          "enabled": true,
+          "trigger_tokens": 6000,
+          "trigger_messages": 24,
+          "keep_messages": 8,
+          "trim_tokens": 4000,
+          "estimate_unit": "langchain_approximate_tokens",
+          "confirmed_model_window": null,
+          "summary_model": "deepseek-flash",
+          "summary_mode": "main_model",
+          "strategy_version": "native-summary-v2"
+        },
+        "research_cache_hits": 0,
+        "context_breakdown": {
+          "system_bytes": 4387,
+          "tool_schema_bytes": 4799,
+          "message_bytes": 4697,
+          "total_bytes": 13883,
+          "soft_bytes": 0,
+          "hard_bytes": 0,
+          "cumulative_bytes": 12530,
+          "estimator": "utf8_json_bytes_v1",
+          "phase": "before_model",
+          "reason": "OBSERVATION_ONLY"
+        }
+      },
+      "estimate_unit": "utf8_json_bytes_v1",
+      "context_breakdown": {
+        "system_bytes": 4387,
+        "tool_schema_bytes": 4799,
+        "message_bytes": 4697,
+        "total_bytes": 13883,
+        "soft_bytes": 0,
+        "hard_bytes": 0,
+        "cumulative_bytes": 12530,
+        "estimator": "utf8_json_bytes_v1",
+        "phase": "before_model",
+        "reason": "OBSERVATION_ONLY"
+      },
+      "tool_history_compaction_count": 0,
+      "summary_settings": {
+        "enabled": true,
+        "trigger_tokens": 6000,
+        "trigger_messages": 24,
+        "keep_messages": 8,
+        "trim_tokens": 4000,
+        "estimate_unit": "langchain_approximate_tokens",
+        "confirmed_model_window": null,
+        "summary_model": "deepseek-flash",
+        "summary_mode": "main_model",
+        "strategy_version": "native-summary-v2"
+      },
+      "summary_calls": 0,
+      "summary_diagnostic": null,
+      "summary_diagnostics": [],
+      "summary_elapsed_ms": 0,
+      "summary_diagnostics_truncated": false,
+      "model_usage": {
+        "other": {
+          "calls": 2,
+          "provider_input_tokens": 5558,
+          "provider_output_tokens": 359,
+          "unknown_calls": 0,
+          "elapsed_ms": 2868
+        }
+      },
+      "research_attempts": {},
+      "research_cache_hits": 0,
+      "retrieval_diagnostics": null
+    },
+    "929b98d1-6a9f-45ed-a685-a327f02e0fe5": {
+      "recorded": true,
+      "run_id": "929b98d1-6a9f-45ed-a685-a327f02e0fe5",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "provider_input_tokens": 10436,
+      "provider_output_tokens": 678,
+      "usage_unknown_calls": 0,
+      "estimated_input_tokens": 46783,
+      "estimated_input_tokens_v2": null,
+      "estimated_v2_calls": 0,
+      "estimator_version": null,
+      "estimated_token_unit": "estimated_tokens_v2",
+      "elapsed_ms": 4955,
+      "approval_wait_ms": 1561,
+      "compaction_count": 0,
+      "output_externalized_count": 0,
+      "budget": {
+        "mode": "observe_only",
+        "execution_limits": false,
+        "max_seconds": 600.0,
+        "estimate_unit": "utf8_json_bytes_v1",
+        "summarization": {
+          "enabled": true,
+          "trigger_tokens": 6000,
+          "trigger_messages": 24,
+          "keep_messages": 8,
+          "trim_tokens": 4000,
+          "estimate_unit": "langchain_approximate_tokens",
+          "confirmed_model_window": null,
+          "summary_model": "deepseek-flash",
+          "summary_mode": "main_model",
+          "strategy_version": "native-summary-v2"
+        },
+        "research_cache_hits": 0,
+        "context_breakdown": {
+          "system_bytes": 4387,
+          "tool_schema_bytes": 4799,
+          "message_bytes": 6920,
+          "total_bytes": 16106,
+          "soft_bytes": 0,
+          "hard_bytes": 0,
+          "cumulative_bytes": 30677,
+          "estimator": "utf8_json_bytes_v1",
+          "phase": "before_model",
+          "reason": "OBSERVATION_ONLY"
+        }
+      },
+      "estimate_unit": "utf8_json_bytes_v1",
+      "context_breakdown": {
+        "system_bytes": 4387,
+        "tool_schema_bytes": 4799,
+        "message_bytes": 6920,
+        "total_bytes": 16106,
+        "soft_bytes": 0,
+        "hard_bytes": 0,
+        "cumulative_bytes": 30677,
+        "estimator": "utf8_json_bytes_v1",
+        "phase": "before_model",
+        "reason": "OBSERVATION_ONLY"
+      },
+      "tool_history_compaction_count": 0,
+      "summary_settings": {
+        "enabled": true,
+        "trigger_tokens": 6000,
+        "trigger_messages": 24,
+        "keep_messages": 8,
+        "trim_tokens": 4000,
+        "estimate_unit": "langchain_approximate_tokens",
+        "confirmed_model_window": null,
+        "summary_model": "deepseek-flash",
+        "summary_mode": "main_model",
+        "strategy_version": "native-summary-v2"
+      },
+      "summary_calls": 0,
+      "summary_diagnostic": null,
+      "summary_diagnostics": [],
+      "summary_elapsed_ms": 0,
+      "summary_diagnostics_truncated": false,
+      "model_usage": {
+        "other": {
+          "calls": 3,
+          "provider_input_tokens": 10436,
+          "provider_output_tokens": 678,
+          "unknown_calls": 0,
+          "elapsed_ms": 4870
+        }
+      },
+      "research_attempts": {},
+      "research_cache_hits": 0,
+      "retrieval_diagnostics": null
+    }
+  },
+  "status": "MEASURED"
+}

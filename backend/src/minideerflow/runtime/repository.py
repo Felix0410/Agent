@@ -55,6 +55,7 @@ class RuntimeRepository:
     def __init__(self, database: RuntimeDatabase) -> None:
         self.database = database
         self.history_index = None
+        self.event_clock = None
 
     async def create_thread(self, title: str = "新会话") -> ThreadDto:
         """创建一个新会话"""
@@ -94,7 +95,7 @@ class RuntimeRepository:
             ) as cursor:
                 return [_run_dto(row) for row in reversed(await cursor.fetchall())]
 
-    async def create_run(self, thread_id: str, message: str) -> RunDto:
+    async def create_run(self, thread_id: str, message: str, *, event_execution_id=None) -> RunDto:
         """创建一个新 Run"""
         validate_message(message)
         run = RunDto(
@@ -102,6 +103,7 @@ class RuntimeRepository:
             thread_id=thread_id,
             input_message=message,
             status=RunStatus.CREATED,
+            origin="ALWAYS_ON" if event_execution_id else "USER",
             created_at=utc_now_iso(),
         )
         async with self.database.transaction() as conn:
@@ -109,10 +111,18 @@ class RuntimeRepository:
             thread = await _thread(conn, thread_id)
             if thread.needs_recovery:
                 raise RepositoryError("THREAD_REQUIRES_RECOVERY", "Create a new thread to continue")
+            if event_execution_id:
+                from minideerflow.always_on.repository import attach_run, validate_dispatch
+
+                if self.event_clock is None:
+                    raise RuntimeError("Always-on dispatch clock unavailable")
+                await validate_dispatch(
+                    conn, event_execution_id, thread_id, message, self.event_clock()
+                )
             try:
                 await conn.execute(
-                    "INSERT INTO runs(id,thread_id,input_message,status,created_at) VALUES(?,?,?,?,?)",
-                    (run.id, thread_id, message, run.status.value, run.created_at),
+                    "INSERT INTO runs(id,thread_id,input_message,status,created_at,origin) VALUES(?,?,?,?,?,?)",
+                    (run.id, thread_id, message, run.status.value, run.created_at, run.origin),
                 )
             # 处理唯一索引冲突
             except aiosqlite.IntegrityError as exc:
@@ -121,6 +131,8 @@ class RuntimeRepository:
                         "THREAD_BUSY", "Thread already has an active run"
                     ) from None
                 raise
+            if event_execution_id:
+                await attach_run(conn, event_execution_id, run.id, run.created_at)
             # 更新会话时间
             await conn.execute(
                 "UPDATE threads SET updated_at=? WHERE id=?", (run.created_at, thread_id)
@@ -269,7 +281,11 @@ class RuntimeRepository:
                     current.thread_id,
                 ),
             )
-            if target == RunStatus.SUCCEEDED and self.history_index is not None:
+            if (
+                target == RunStatus.SUCCEEDED
+                and current.origin == "USER"
+                and self.history_index is not None
+            ):
                 await self.history_index.observe_success(conn, current)
             # 5. 返回更新后的 Run 状态
             result = await _run(conn, run_id)

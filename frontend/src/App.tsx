@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { listThreads, type ThreadDto } from "./api/runtime";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getStatus, type State } from "./api/always_on";
+import { getRun, listThreads, type RunDto, type ThreadDto } from "./api/runtime";
 import CapabilityPanel from "./components/CapabilityPanel";
 import ChatPanel from "./components/ChatPanel";
 import DebugPanel from "./components/DebugPanel";
@@ -8,6 +9,9 @@ import HistoryPermissionPanel from "./components/HistoryPermissionPanel";
 import SchedulePanel from "./components/SchedulePanel";
 import MemoryPanel from "./components/MemoryPanel";
 import ThreadList from "./components/ThreadList";
+import EventInboxPanel from "./components/EventInboxPanel";
+import NotificationPanel from "./components/NotificationPanel";
+import useVisiblePoll from "./components/useVisiblePoll";
 
 const panelTitles = {
   schedule: "日程",
@@ -16,6 +20,8 @@ const panelTitles = {
   memory: "记忆与学习",
   tools: "工具与 Skills",
   debug: "服务调试",
+  events: "事件箱",
+  notifications: "消息中心",
 };
 
 type Panel = keyof typeof panelTitles;
@@ -24,10 +30,34 @@ export default function App() {
   const [selectedThread, setSelectedThread] = useState<ThreadDto | null>(null);
   const [threadEpoch, setThreadEpoch] = useState(0);
   const [fileEpoch, setFileEpoch] = useState(0);
+  const [backgroundEpoch, setBackgroundEpoch] = useState(0);
+  const [alwaysOn, setAlwaysOn] = useState<State | null>(null);
+  const [statusEpoch, setStatusEpoch] = useState(0);
+  const [unread, setUnread] = useState(0);
+  const [focusedRun, setFocusedRun] = useState<RunDto | null>(null);
+  const lastExecution = useRef<string | null>(null);
   const selectionVersion = useRef(0);
+
+  const refreshStatus = useCallback(async (signal: AbortSignal) => {
+    try {
+      const result = await getStatus(signal);
+      if (signal.aborted) return;
+      setAlwaysOn(result);
+      setUnread(result.unread_count);
+      if (lastExecution.current !== result.latest_execution_at) {
+        lastExecution.current = result.latest_execution_at;
+        setThreadEpoch(old => old + 1);
+        setBackgroundEpoch(old => old + 1);
+      }
+    } catch {
+      if (!signal.aborted) setAlwaysOn(null);
+    }
+  }, [statusEpoch]);
+  useVisiblePoll(true, 10000, refreshStatus);
 
   function selectThread(thread: ThreadDto) {
     ++selectionVersion.current;
+    setFocusedRun(null);
     setSelectedThread(thread);
     // 只保留会话身份，用户消息与模型凭据不写进浏览器存储。
     try {
@@ -98,6 +128,18 @@ export default function App() {
     });
   }
 
+  async function openRun(threadId: string, runId: string) {
+    const version = selectionVersion.current;
+    const [threads, run] = await Promise.all([listThreads(), getRun(runId)]);
+    const thread = threads.find(item => item.id === threadId);
+    if (!thread || run.thread_id !== threadId) throw new Error("未找到该运行对应的会话。");
+    if (selectionVersion.current !== version) return;
+    selectThread(thread);
+    setFocusedRun(run);
+    setSidebar(false);
+    setPanel(null);
+  }
+
   function closeSidebar() {
     setSidebar(false);
     requestAnimationFrame(() => sidebarTrigger.current?.focus());
@@ -153,7 +195,7 @@ export default function App() {
         />
 
         <nav className="management-nav" aria-label="管理">
-          {(["schedule", "history", "memory", "tools", "debug"] as const).map((item) => (
+          {(["schedule", "history", "memory", "tools", "debug", "events", "notifications"] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -163,8 +205,9 @@ export default function App() {
               aria-expanded={panel === item}
               onClick={(event) => togglePanel(item, event.currentTarget)}
             >
-              <span aria-hidden="true" className="nav-mark">{{ schedule: "历", history: "史", memory: "忆", tools: "具", debug: "调" }[item]}</span>
+              <span aria-hidden="true" className="nav-mark">{{ schedule: "历", history: "史", memory: "忆", tools: "具", debug: "调", events: "待", notifications: "铃" }[item]}</span>
               <span className="nav-text">{panelTitles[item]}</span>
+              {item === "notifications" && unread > 0 && <span className="notice-count" aria-label={`${unread} 条未读`}>{unread}</span>}
             </button>
           ))}
         </nav>
@@ -202,6 +245,8 @@ export default function App() {
           onRunFinished={() => setFileEpoch((old) => old + 1)}
           workspaceOpen={panel === "files"}
           onWorkspace={(event) => togglePanel("files", event.currentTarget)}
+          backgroundEpoch={backgroundEpoch}
+          focusedRun={focusedRun}
         />
       </main>
 
@@ -239,6 +284,9 @@ export default function App() {
           <div hidden={panel !== "memory"}><MemoryPanel /></div>
           <div hidden={panel !== "tools"}><CapabilityPanel /></div>
           <div hidden={panel !== "debug"}><DebugPanel /></div>
+          {panel === "events" && <EventInboxPanel status={alwaysOn} onOpen={openRun}
+            onSchedule={() => setPanel("schedule")} refreshStatus={() => setStatusEpoch(n => n + 1)} />}
+          {panel === "notifications" && <NotificationPanel enabled={!!alwaysOn?.enabled} onOpen={openRun} onUnread={setUnread} />}
         </div>
       </aside>
     </div>

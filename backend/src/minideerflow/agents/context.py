@@ -22,6 +22,7 @@ class AgentRunContext(WorkspaceContext):
     knowledge_service: Any = None
     personal_service: Any = None
     retrieval_state: Any = None
+    always_on_service: Any = None
 
 
 @dataclass(frozen=True)
