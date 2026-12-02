@@ -102,6 +102,8 @@ def drain(client, timeout=20):
 def seed_dependency(client, thread, status):
     repository = client.app.state.repository
     run = client.portal.call(repository.create_run, thread, "合成前置任务")
+    # Repository seed 绕过 RunService 准入，补登记相同事件流后才能由 HTTP 取消。
+    client.portal.call(client.app.state.events.ensure_run, run.id, thread)
 
     async def complete():
         if status in ("SUCCEEDED", "FAILED"):

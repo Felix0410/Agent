@@ -89,6 +89,7 @@ def identity(args, suites):
             "case_concurrency": 1,
             "discovery_enabled_only_in_discovery_suite": True,
             "manual_scheduler_clock_except_wall": True,
+            "scheduler_controlled_only": args.scheduler_controlled_only,
         },
     }
 
@@ -217,7 +218,7 @@ def run(args, suites, data, dataset):
                     case = partial(evaluator, item, args.env_file, case_root)
 
                 execute(item, suite, args, case, base_error=base_error)
-        if suite == "scheduler":
+        if suite == "scheduler" and not args.scheduler_controlled_only:
             for item in load(dataset / "scheduler_wall.json"):
                 execute(
                     item,
@@ -231,7 +232,7 @@ def run(args, suites, data, dataset):
                     ),
                     append_file="scheduler-wall.jsonl",
                 )
-        if suite == "scheduler":
+        if suite == "scheduler" and not args.scheduler_controlled_only:
             for item in load(dataset / "scheduler_real.json"):
                 execute(
                     item,
@@ -271,6 +272,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument("--review", type=Path)
+    parser.add_argument("--scheduler-controlled-only", action="store_true")
     parser.add_argument("--scheduler-child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.env_file = args.env_file.resolve(strict=True)
