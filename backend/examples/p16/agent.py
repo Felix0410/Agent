@@ -70,6 +70,7 @@ def approves(action, rule):
 
     expected_args = rule["args"]
     draft = rule["name"] == "create_plan_draft"
+    descriptive = draft or rule["name"] == "create_event"
     if draft and "operations" in expected_args:
         # 冻结用例按草稿 DTO 记录字段，Tool Call 在 changes 内封装同一份 DTO。
         expected_args = {"changes": expected_args}
@@ -82,7 +83,7 @@ def approves(action, rule):
                 else item is None
                 or (key in defaults and item == defaults[key])
                 # 描述性标签不参与时间窗、操作类型、目标关联或获批版本。
-                or (draft and key in {"reason", "description"} and isinstance(item, str))
+                or (descriptive and key in {"reason", "description"} and isinstance(item, str))
                 for key, item in value.items()
             )
         if isinstance(expected, list):
