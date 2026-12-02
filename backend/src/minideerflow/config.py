@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     minideerflow_port: int = Field(default=8000, ge=1, le=65535)
     personal_enabled: bool = False
     always_on_enabled: bool = False
+    personal_planner_enabled: bool = False
+    personal_discovery_enabled: bool = False
+    discovery_timeout_seconds: float = Field(default=15, ge=5, le=30)
     always_on_tick_seconds: int = Field(5, ge=1, le=60)
     always_on_probe_concurrency: int = Field(4, ge=1, le=8)
     always_on_max_tasks: int = Field(200, ge=1, le=200)
@@ -123,6 +126,12 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def separate_database_files(self) -> "Settings":
         """业务库与 Graph 库必须分开，不能误认为两者有原子事务。"""
+        if self.personal_planner_enabled and not (self.personal_enabled and self.always_on_enabled):
+            raise ValueError(
+                "PERSONAL_PLANNER_ENABLED requires PERSONAL_ENABLED and ALWAYS_ON_ENABLED"
+            )
+        if self.personal_discovery_enabled and not self.personal_planner_enabled:
+            raise ValueError("PERSONAL_DISCOVERY_ENABLED requires PERSONAL_PLANNER_ENABLED")
         if self.personal_history_enabled and not self.personal_enabled:
             raise ValueError("PERSONAL_HISTORY_ENABLED requires PERSONAL_ENABLED")
         if self.always_on_enabled and not self.personal_enabled:

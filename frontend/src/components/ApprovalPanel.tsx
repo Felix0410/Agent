@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { decideApproval, getApproval, type ApprovalDecision, type ApprovalDto } from "../api/runtime";
 
+import { readPlanner, type Plan } from "../api/planner";
+import { PlanChanges } from "./PlanningPanel";
+
 export default function ApprovalPanel({
   runId,
   phase,
@@ -13,6 +16,7 @@ export default function ApprovalPanel({
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [notice, setNotice] = useState("");
+  const [reviewedPlans, setReviewedPlans] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let live = true;
@@ -36,12 +40,22 @@ export default function ApprovalPanel({
     return () => { live = false; };
   }, [runId, phase]);
 
+  useEffect(() => {
+    setReviewedPlans({});
+  }, [approval?.id, approval?.revision]);
+
+  const decisionIncomplete = decisions.some((decision, index) => {
+    if (!decision) return true;
+    const action = approval?.actions[index];
+    return action?.name === "apply_plan_draft" && decision.type === "approve" && !reviewedPlans[action.tool_call_id];
+  });
+
   function select(index: number, decision: ApprovalDecision) {
     setDecisions((old) => old.map((value, i) => i === index ? decision : value));
   }
 
   async function submit() {
-    if (!approval || busy || decisions.some((item) => item === null)) return;
+    if (!approval || busy || decisionIncomplete) return;
     setBusy(true);
     setNotice("");
     try {
@@ -70,6 +84,13 @@ export default function ApprovalPanel({
               <summary>查看完整参数</summary>
               <pre>{JSON.stringify(action.args, null, 2)}</pre>
             </details>
+            {action.name === "apply_plan_draft" && (
+              <PlanReview
+                id={String(action.args.draft_id ?? "")}
+                revision={Number((action.args.changes as { expected_revision?: number } | undefined)?.expected_revision)}
+                onReviewed={(ready) => setReviewedPlans((old) => ({ ...old, [action.tool_call_id]: ready }))}
+              />
+            )}
             <label>
               审批决定
               <select
@@ -122,11 +143,42 @@ export default function ApprovalPanel({
         );
       })}
       {approval && (
-        <button className="primary-button" disabled={busy || sent || decisions.some((item) => item === null)} onClick={() => void submit()}>
+        <button className="primary-button" disabled={busy || sent || decisionIncomplete} onClick={() => void submit()}>
           {phase === "WAITING_APPROVAL" ? "提交审批" : "用已保存的决定尝试恢复"}
         </button>
       )}
       {notice && <p role="status">{notice}</p>}
     </section>
+  );
+}
+
+
+function PlanReview({ id, revision, onReviewed }: {
+  id: string; revision: number; onReviewed: (ready: boolean) => void;
+}) {
+  const [draft, setDraft] = useState<Plan | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    setDraft(null);
+    setError("");
+    readPlanner<Plan>(`/plans/${encodeURIComponent(id)}`, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setDraft(result);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError((error as Error).message);
+      });
+    return () => controller.abort();
+  }, [id, revision]);
+  if (error) return <p role="alert">{error}</p>;
+  if (!draft) return <p>正在读取所提议的计划版本…</p>;
+  if (draft.status !== "DRAFT" || draft.revision !== revision) return <p>草稿已变化，请拒绝后重新生成。</p>;
+  return (
+    <>
+      {draft.reason && <p>{draft.reason}</p>}
+      <PlanChanges changes={draft.operations.diff} timezone={draft.timezone} />
+      <label><input type="checkbox" onChange={(event) => onReviewed(event.target.checked)} /> 已核对全部日程变化</label>
+    </>
   );
 }

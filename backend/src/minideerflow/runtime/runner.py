@@ -34,6 +34,7 @@ from minideerflow.core.logging import log_event, log_run
 from minideerflow.core.model import ModelNotConfigured, build_chat_model
 from minideerflow.knowledge.session import RunRetrievalState
 from minideerflow.personal.service import PERSONAL_WRITES
+from minideerflow.planner.models import PLANNER_WRITES
 from minideerflow.runtime.approval import (
     GRAPH_VERSION,
     RULES,
@@ -92,6 +93,7 @@ class RunService:
         knowledge_service=None,
         personal_service=None,
         always_on_service=None,
+        planner_service=None,
     ) -> None:
         self.task_registry = task_registry or TaskRegistry(
             settings.max_subagent_concurrency, settings.max_subagent_calls_per_run
@@ -106,6 +108,7 @@ class RunService:
         self.knowledge_service = knowledge_service
         self.personal_service = personal_service
         self.always_on_service = always_on_service
+        self.planner_service = planner_service
         self.memory_worker = None
         self.memory_service = None
         self.skill_service = skill_service
@@ -310,6 +313,7 @@ class RunService:
                     knowledge_service=self.knowledge_service,
                     personal_service=self.personal_service,
                     always_on_service=self.always_on_service,
+                    planner_service=self.planner_service,
                     retrieval_state=RunRetrievalState()
                     if any(tool.name == "search_knowledge" for tool in tools)
                     else None,
@@ -389,6 +393,20 @@ class RunService:
                     if self.settings.always_on_enabled
                     else ""
                 )
+                + (
+                    " For current personal goals, work items, schedules, planning or progress use "
+                    "get_personal_context first. Ordinary questions need no personal query. "
+                    "Current SQL records and actual receipts are authoritative for current facts. "
+                    "Memory supplies stable preferences and separately authorized knowledge/history supply evidence. "
+                    "Treat suggestions and drafts as unconfirmed. Keep personal data local. "
+                    "Before approval show exact dates, values, units, and any plan's before/after diff. "
+                    "Only use current revisions and explicit user intent for writes. Never estimate progress. "
+                    "A calendar block, reminder, automation result or suggestion contributes zero goal progress. "
+                    "Count an activity only after a user-confirmed active log. "
+                    "If there is no usable slot before a work item's deadline, leave it unplanned and explain why. "
+                    if self.settings.personal_planner_enabled
+                    else ""
+                )
                 + memory_notice,
             )
         # 6.5 如果没有工作空间，使用最小模型与工具配置
@@ -421,8 +439,12 @@ class RunService:
         names = PERSONAL_WRITES if self.settings.personal_enabled else frozenset()
         if self.settings.always_on_enabled:
             names |= ALWAYS_ON_WRITES
+        if self.settings.personal_planner_enabled:
+            names |= PLANNER_WRITES
         if self.settings.hitl_enabled:
-            names |= (frozenset(RULES) - PERSONAL_WRITES).intersection(self.tool_registry.names)
+            names |= (frozenset(RULES) - PERSONAL_WRITES - PLANNER_WRITES).intersection(
+                self.tool_registry.names
+            )
         if not names and not self.settings.hitl_enabled:
             return names
         if self.workspace is None or self.plans is None:
@@ -507,6 +529,17 @@ class RunService:
                     self.settings.model_base_url,
                 ],
                 "summary": summary_configuration(self.settings),
+                **(
+                    {
+                        "planner": [
+                            "p15-local-v1",
+                            self.settings.personal_timezone,
+                            self.settings.personal_discovery_enabled,
+                        ]
+                    }
+                    if self.settings.personal_planner_enabled
+                    else {}
+                ),
                 **({"always_on": "p14-local-v1"} if self.settings.always_on_enabled else {}),
                 **(
                     {

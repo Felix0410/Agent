@@ -11,6 +11,12 @@ import MemoryPanel from "./components/MemoryPanel";
 import ThreadList from "./components/ThreadList";
 import EventInboxPanel from "./components/EventInboxPanel";
 import NotificationPanel from "./components/NotificationPanel";
+import { readPlanner, type Status as PlannerStatus } from "./api/planner";
+import PersonalContextPanel from "./components/PersonalContextPanel";
+import SuggestionPanel from "./components/SuggestionPanel";
+import GoalPanel from "./components/GoalPanel";
+import PlanningPanel from "./components/PlanningPanel";
+import WorkItemsPanel from "./components/WorkItemsPanel";
 import useVisiblePoll from "./components/useVisiblePoll";
 
 const panelTitles = {
@@ -22,6 +28,7 @@ const panelTitles = {
   debug: "服务调试",
   events: "事件箱",
   notifications: "消息中心",
+  personal: "个人管理",
 };
 
 type Panel = keyof typeof panelTitles;
@@ -33,6 +40,10 @@ export default function App() {
   const [backgroundEpoch, setBackgroundEpoch] = useState(0);
   const [alwaysOn, setAlwaysOn] = useState<State | null>(null);
   const [statusEpoch, setStatusEpoch] = useState(0);
+  const [planner, setPlanner] = useState<PlannerStatus | null>(null);
+  const [plannerError, setPlannerError] = useState("");
+  const [personalTab, setPersonalTab] = useState<"overview" | "suggestions" | "goals" | "planning">("overview");
+  const [eventTab, setEventTab] = useState<"automation" | "work">("automation");
   const [unread, setUnread] = useState(0);
   const [focusedRun, setFocusedRun] = useState<RunDto | null>(null);
   const lastExecution = useRef<string | null>(null);
@@ -54,6 +65,19 @@ export default function App() {
     }
   }, [statusEpoch]);
   useVisiblePoll(true, 10000, refreshStatus);
+
+  const refreshPlanner = useCallback(() => setFileEpoch((old) => old + 1), []);
+  const loadPlanner = useCallback(async (signal: AbortSignal) => {
+    try {
+      const settings = await readPlanner<PlannerStatus>("/status", signal);
+      if (!signal.aborted) {
+        setPlanner(settings);
+        setPlannerError("");
+      }
+    } catch (error) {
+      if (!signal.aborted) setPlannerError((error as Error).message);
+    }
+  }, [fileEpoch]);
 
   function selectThread(thread: ThreadDto) {
     ++selectionVersion.current;
@@ -98,6 +122,7 @@ export default function App() {
     };
   }, []);
   const [panel, setPanel] = useState<Panel | null>(null);
+  useVisiblePoll(panel === "personal" || (panel === "events" && eventTab === "work"), 5000, loadPlanner);
   const [sidebar, setSidebar] = useState(false);
   const [layout, setLayout] = useState(() => ({ narrow: window.innerWidth < 1024, mobile: window.innerWidth < 700 }));
   const panelTrigger = useRef<HTMLElement | null>(null);
@@ -195,7 +220,7 @@ export default function App() {
         />
 
         <nav className="management-nav" aria-label="管理">
-          {(["schedule", "history", "memory", "tools", "debug", "events", "notifications"] as const).map((item) => (
+          {(["personal", "schedule", "history", "memory", "tools", "debug", "events", "notifications"] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -205,7 +230,7 @@ export default function App() {
               aria-expanded={panel === item}
               onClick={(event) => togglePanel(item, event.currentTarget)}
             >
-              <span aria-hidden="true" className="nav-mark">{{ schedule: "历", history: "史", memory: "忆", tools: "具", debug: "调", events: "待", notifications: "铃" }[item]}</span>
+              <span aria-hidden="true" className="nav-mark">{{ personal: "人", schedule: "历", history: "史", memory: "忆", tools: "具", debug: "调", events: "待", notifications: "铃" }[item]}</span>
               <span className="nav-text">{panelTitles[item]}</span>
               {item === "notifications" && unread > 0 && <span className="notice-count" aria-label={`${unread} 条未读`}>{unread}</span>}
             </button>
@@ -242,7 +267,7 @@ export default function App() {
           key={selectedThread?.id ?? "none"}
           thread={selectedThread}
           onThreadUpdate={updateThread}
-          onRunFinished={() => setFileEpoch((old) => old + 1)}
+          onRunFinished={refreshPlanner}
           workspaceOpen={panel === "files"}
           onWorkspace={(event) => togglePanel("files", event.currentTarget)}
           backgroundEpoch={backgroundEpoch}
@@ -284,8 +309,38 @@ export default function App() {
           <div hidden={panel !== "memory"}><MemoryPanel /></div>
           <div hidden={panel !== "tools"}><CapabilityPanel /></div>
           <div hidden={panel !== "debug"}><DebugPanel /></div>
-          {panel === "events" && <EventInboxPanel status={alwaysOn} onOpen={openRun}
-            onSchedule={() => setPanel("schedule")} refreshStatus={() => setStatusEpoch(n => n + 1)} />}
+          {panel === "personal" && (
+            <>
+              <nav aria-label="个人工作台" className="planner-actions">
+                {(["overview", "suggestions", "goals", "planning"] as const).map((tab) => (
+                  <button type="button" key={tab} aria-pressed={personalTab === tab} onClick={() => setPersonalTab(tab)}>
+                    {{ overview: "个人概览", suggestions: "建议", goals: "目标", planning: "规划" }[tab]}
+                  </button>
+                ))}
+              </nav>
+              {plannerError && <p role="alert">{plannerError}</p>}
+              {!planner && !plannerError && <p>正在读取个人规划状态…</p>}
+              {planner && personalTab === "overview" && <PersonalContextPanel settings={planner} epoch={fileEpoch} />}
+              {planner && personalTab === "suggestions" && <SuggestionPanel settings={planner} epoch={fileEpoch}
+                refresh={refreshPlanner} onSource={(thread, run) => {
+                  void openRun(thread, run).catch((error) => setPlannerError((error as Error).message));
+                }} />}
+              {planner && personalTab === "goals" && <GoalPanel settings={planner} epoch={fileEpoch} refresh={refreshPlanner} />}
+              {planner && personalTab === "planning" && <PlanningPanel settings={planner} epoch={fileEpoch} refresh={refreshPlanner} />}
+            </>
+          )}
+          {panel === "events" && (
+            <>
+              <nav aria-label="事件箱分类" className="planner-actions">
+                <button type="button" aria-pressed={eventTab === "automation"} onClick={() => setEventTab("automation")}>后台委托</button>
+                <button type="button" aria-pressed={eventTab === "work"} onClick={() => setEventTab("work")}>人工待办</button>
+              </nav>
+              {eventTab === "automation" && <EventInboxPanel status={alwaysOn} onOpen={openRun}
+                onSchedule={() => setPanel("schedule")} refreshStatus={() => setStatusEpoch(n => n + 1)} />}
+              {eventTab === "work" && plannerError && <p role="alert">{plannerError}</p>}
+              {eventTab === "work" && planner && <WorkItemsPanel settings={planner} epoch={fileEpoch} refresh={refreshPlanner} />}
+            </>
+          )}
           {panel === "notifications" && <NotificationPanel enabled={!!alwaysOn?.enabled} onOpen={openRun} onUnread={setUnread} />}
         </div>
       </aside>

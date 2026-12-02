@@ -16,6 +16,7 @@ from minideerflow.knowledge.schema import (
 )
 from minideerflow.memory.schema import LEARNING_SCHEMA, LESSON_SCHEMA, MEMORY_SCHEMA
 from minideerflow.personal.schema import HISTORY_SCHEMA, SCHEDULE_SCHEMA
+from minideerflow.planner.repository import SCHEMA as PLANNER_SCHEMA
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS threads (
@@ -197,6 +198,7 @@ class RuntimeDatabase:
                     + LESSON_SCHEMA
                     + APPROVAL_SCHEMA
                     + SCHEDULE_SCHEMA
+                    + PLANNER_SCHEMA
                     + HISTORY_SCHEMA
                     + ALWAYS_ON_SCHEMA
                     + "\nCOMMIT;"

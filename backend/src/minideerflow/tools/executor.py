@@ -11,10 +11,13 @@ from pydantic import ValidationError
 
 from minideerflow.agents.context import AgentRunContext, ChildContext
 from minideerflow.personal.service import PERSONAL_TOOLS
+from minideerflow.planner.models import PLANNER_READS, PLANNER_WRITES
 from minideerflow.runtime.approval import ApprovalError
 from minideerflow.runtime.budget import BudgetError
 from minideerflow.tools.registry import ToolPolicy, ToolPolicyError, ToolRegistry
 from minideerflow.workspace.service import WorkspaceService
+
+PRIVATE_TOOLS = PERSONAL_TOOLS | PLANNER_READS | PLANNER_WRITES
 
 
 def _personal_context_in_turn(state):
@@ -24,10 +27,10 @@ def _personal_context_in_turn(state):
     for message in reversed(state.get("messages", [])):
         if isinstance(message, HumanMessage):
             break
-        if isinstance(message, ToolMessage) and message.name in PERSONAL_TOOLS:
+        if isinstance(message, ToolMessage) and message.name in PRIVATE_TOOLS:
             return True
         if isinstance(message, AIMessage) and any(
-            item["name"] in PERSONAL_TOOLS for item in message.tool_calls
+            item["name"] in PRIVATE_TOOLS for item in message.tool_calls
         ):
             return True
     return False

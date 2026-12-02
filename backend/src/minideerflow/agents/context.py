@@ -23,6 +23,7 @@ class AgentRunContext(WorkspaceContext):
     personal_service: Any = None
     retrieval_state: Any = None
     always_on_service: Any = None
+    planner_service: Any = None
 
 
 @dataclass(frozen=True)

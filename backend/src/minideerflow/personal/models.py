@@ -66,8 +66,8 @@ def zone(name):
         raise PersonalError("PERSONAL_INVALID_TIMEZONE", "无效或不可用的 IANA 时区。") from None
 
 
-def utc_text(value):
-    return value.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+def utc_text(value, *, timespec="seconds"):
+    return value.astimezone(UTC).isoformat(timespec=timespec).replace("+00:00", "Z")
 
 
 def parse_time(value, event_zone):

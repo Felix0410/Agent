@@ -58,3 +58,9 @@ flowchart TD
 `always_on/scheduler.py` 随单进程应用启动。调度器领取到期记录并在事务外检查外部文件，向原 RunService 提交已批准任务。SQLite 同一事务建立 occurrence 与 Run 的关联，NOTIFY 直接保存通知。恢复时先由 RunService 核对遗留 Run 和审批，再由调度器同步结果。React 事件箱和消息中心走有界轮询，现有每 Run SSE 负责聊天和审批。
 
 固定 DeerFlow v2.0.0 的 `backend/packages/harness/deerflow/agents/lead_agent/agent.py` 在 Lead 构造时组装工具、中间件和 Checkpointer。P14 沿用该结构和本仓已有的官方 HITL、中间件与检查点。`backend/packages/harness/deerflow/persistence/__init__.py` 说明业务持久化与图检查点独立。P14 的本机文件条件、日程与事务重试由现有 SQLite 上的薄适配实现，验收覆盖零模型等待和原审批跨进程恢复。[固定 DeerFlow 源码](https://github.com/bytedance/deer-flow/tree/7e7f0410797693cf882594555ba414e0361d4c6f/backend/packages/harness/deerflow) · [实测回执](release/ALWAYS_ON.md)
+
+## P15 个人管理
+
+PlannerService 为工作台和原 Lead 工具提供同一套 DTO 和 SQLite 事务。人工待办、目标日志和里程碑保留独立版本，重复键重放已提交回执。进度从实际记录聚合。Personal Context 在一个业务快照内查询当前目标、待办、权威日程、冲突、空闲和 P14 状态。Memory 仍供应已确认的偏好，History 与 Knowledge 按各自授权和引用路径提供证据。
+
+已同意发现时，成功的用户 Run 在终态事务中记录持久候选 job，使用 SAVEPOINT 隔离可选功能的写入故障。单 worker 使用现有模型工厂，校验候选原话偏移、时间和去重后仅登记待确认建议。草稿通过服务端快照摘要绑定范围、日程及关联版本。应用先重读和模拟，再在同一事务写日程、关联、草稿状态和回执。原 Scheduler 继续依据权威日程调整提醒，自动 Lead 仅得到新增的只读个人工具。实现对照和故障验证见 [P15 合同](tasks/P15.md) 与 [P15 进度](progress/P15.md)。

@@ -1,0 +1,31 @@
+{
+  "width": 1510,
+  "overflow": false,
+  "confirmed": "本周 2/3 次",
+  "reverted": "本周 1/3 次",
+  "initialSourceQuotes": 8,
+  "acceptedItemVisibleInEventInbox": true,
+  "mobile": {
+    "width": 390,
+    "overflow": false,
+    "diff": true,
+    "approval_requires_diff_review": true,
+    "pending_after_backend_restart": true,
+    "applied_from_browser": true,
+    "applied_count": 1,
+    "manual_work_delegation": {
+      "reused_form": true,
+      "explicit_link": true,
+      "still_open": true,
+      "width": 390
+    }
+  },
+  "browser_reopen": {
+    "original_notification_run_visible": true,
+    "synthetic_ime_enter_guard": true,
+    "regular_enter_run_status": "SUCCEEDED",
+    "observed_per_run_sse_requests": 1,
+    "event_source_opened": true,
+    "reply_rendered": true
+  }
+}

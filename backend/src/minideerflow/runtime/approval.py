@@ -10,13 +10,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from minideerflow.always_on.models import WRITES as ALWAYS_ON_WRITES
 from minideerflow.personal.service import PERSONAL_WRITES
+from minideerflow.planner.models import PLANNER_WRITES
 from minideerflow.workspace.models import WRITE_LIMIT, WorkspaceError, validate_filename
 
 RULES = {
     "write_text": ["approve", "edit", "reject"],
     "save_research_report": ["approve", "reject"],
     **{key: ["approve", "reject"] for key in PERSONAL_WRITES},
-    **{key: ["approve", "reject"] for key in ALWAYS_ON_WRITES},
+    **{key: ["approve", "reject"] for key in ALWAYS_ON_WRITES | PLANNER_WRITES},
 }
 GRAPH_VERSION = "p11-native-hitl-v1"
 
