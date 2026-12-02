@@ -5,7 +5,6 @@ import PersonalEvidencePanel from "./PersonalEvidencePanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
 import ResearchPanel from "./ResearchPanel";
 import RetrievalTracePanel from "./RetrievalTracePanel";
-import RunMemoryPanel from "./RunMemoryPanel";
 import TaskPanel from "./TaskPanel";
 import TodoPanel from "./TodoPanel";
 import UsagePanel from "./UsagePanel";
@@ -137,7 +136,6 @@ export default function RunTimeline({
             </section>
             <PersonalEvidencePanel run={run} />
             <UsagePanel runId={run.id} status={run.status} revision={revision} />
-            {isTerminal(run) && <RunMemoryPanel runId={run.id} />}
           </>
         )}
       </details>

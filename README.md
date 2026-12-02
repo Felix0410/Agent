@@ -1,4 +1,4 @@
-# Mini DeerFlow
+# Personal Agent
 
 面向个人的本机任务 Agent。它将多轮会话、受控工具、可追溯来源、目录内文件和人工审批放在同一个工作台中。核心运行架构沿用 P11，个人业务扩展包括日程、历史与后台委托。
 
@@ -35,7 +35,7 @@ npm ci
 npm run dev
 ~~~
 
-浏览器访问 http://127.0.0.1:5173。Vite 代理和后端读取根目录的 `MINIDEERFLOW_PORT`，默认 8000；本机 oMLX 占用该端口时可为 Mini DeerFlow 选择 8001。后端使用 `backend/pyproject.toml` 和 `backend/uv.lock`。仓库根目录另一份 Python 清单保留供原用途核对。
+浏览器访问 http://127.0.0.1:5173。Vite 代理和后端读取根目录的 `MINIDEERFLOW_PORT`，默认 8000；本机 oMLX 占用该端口时可为 Personal Agent 选择 8001。后端使用 `backend/pyproject.toml` 和 `backend/uv.lock`。仓库根目录另一份 Python 清单保留供原用途核对。
 
 PyCharm 选择 `backend/.venv/bin/python`，Run/Debug 的脚本为 `backend/src/minideerflow/main.py`，工作目录为 `backend/`。后端按源码位置定位根 `.env`，可直接运行脚本。修改配置后重启后端；修改代理端口后同时重启前端。
 

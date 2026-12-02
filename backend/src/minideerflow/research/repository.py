@@ -1,4 +1,4 @@
-"""研究尝试/证据复用业务SQLite，配额和归属在同一事务检查。"""
+"""研究尝试与证据复用业务 SQLite，并在事务内检查归属。"""
 
 import hashlib
 from datetime import UTC, datetime
@@ -25,17 +25,11 @@ class ResearchRepository:
         return run
 
     async def reserve(self, run_id, thread_id, kind, query):
-        """1. 核对运行身份；2. 原子占额；3. 记录真实尝试而非成功数。"""
+        """核对活动 Run 归属，在请求发出前记录本次尝试。"""
         if kind not in ("SEARCH", "EXTRACT"):
             raise ResearchError("RESEARCH_INVALID_REQUEST")
         async with self.database.transaction() as conn:
             await self._identity(conn, run_id, thread_id, active=True)
-            async with conn.execute(
-                "SELECT COUNT(*) FROM research_requests WHERE run_id=? AND kind=?", (run_id, kind)
-            ) as cur:
-                count = (await cur.fetchone())[0]
-            if count >= (6 if kind == "SEARCH" else 8):
-                raise ResearchError("RESEARCH_QUOTA_EXCEEDED")
             request_id = str(uuid4())
             await conn.execute(
                 "INSERT INTO research_requests VALUES(?,?,?,?,'PENDING',NULL,?,NULL)",
@@ -59,20 +53,16 @@ class ResearchRepository:
             )
 
     async def add_search(self, run_id, thread_id, request_id, hits):
-        """只提交真实Provider结果；并发去重与30条上限都在SQL事务内。"""
+        """提交本次 Provider 结果，按同 Run 的规范 URL 并发去重。"""
         from minideerflow.research.urls import canonical_url
 
         async with self.database.transaction() as conn:
             await self._identity(conn, run_id, thread_id, active=True)
             await self._pending(conn, request_id, run_id, "SEARCH")
+            urls = []
             for hit in hits[:5]:
                 url = canonical_url(hit.url)
-                async with conn.execute(
-                    "SELECT COUNT(*) FROM research_evidence WHERE run_id=?", (run_id,)
-                ) as cur:
-                    count = (await cur.fetchone())[0]
-                if count >= 30:
-                    break
+                urls.append(url)
                 await conn.execute(
                     "INSERT OR IGNORE INTO research_evidence VALUES(?,?,?,?,?,?,NULL,'SNIPPET_ONLY',?,NULL,NULL)",
                     (str(uuid4()), run_id, thread_id, url, hit.title, hit.snippet, hit.searched_at),
@@ -81,8 +71,16 @@ class ResearchRepository:
                 "UPDATE research_requests SET status='SUCCEEDED',finished_at=? WHERE id=?",
                 (now(), request_id),
             )
-        urls = {canonical_url(h.url) for h in hits[:5]}
-        return [item for item in await self.list(run_id, thread_id) if item.url in urls]
+            if not urls:
+                return []
+            # 搜索回执只读取本次命中的 URL，历史证据仍由 list 完整查询。
+            placeholders = ",".join("?" for _ in urls)
+            rows = await conn.execute_fetchall(
+                f"""SELECT * FROM research_evidence WHERE run_id=? AND thread_id=?
+                    AND canonical_url IN ({placeholders}) ORDER BY searched_at,id""",
+                (run_id, thread_id, *urls),
+            )
+            return [self._record(row) for row in rows]
 
     @staticmethod
     def _record(row):

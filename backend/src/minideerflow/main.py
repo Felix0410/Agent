@@ -170,6 +170,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.personal.history = history
         if settings.personal_history_enabled:
             repository.history_index = history
+            history.start()
+            stack.push_async_callback(history.shutdown)
         register_schedule_tools(tool_registry, settings.personal_enabled)
         register_history_tool(tool_registry, settings.personal_history_enabled)
         app.state.always_on = AlwaysOnService(EventRepository(database), settings)
@@ -227,7 +229,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             MemoryExtractor(
                 lambda: runner.model_factory(settings),
                 settings.memory_extract_timeout_seconds,
-                personal_enabled=settings.personal_enabled,
+                personal_enabled=settings.personal_enabled or settings.personal_history_enabled,
             ),
             settings,
             memory_index,
@@ -289,7 +291,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     """注册演示 API 和基础健康检查，应用启动不要求模型已配置。"""
-    app = FastAPI(title="Mini DeerFlow", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Personal Agent", version="0.1.0", lifespan=lifespan)
 
     app.include_router(router)
     app.include_router(threads_router)

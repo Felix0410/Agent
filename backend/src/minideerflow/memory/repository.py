@@ -9,8 +9,12 @@ from minideerflow.memory.models import (
     MemoryError,
     MemoryOperation,
     MemoryPatch,
+    confirms_literal_preference,
     digest,
+    explicit_correction,
+    literal_preference,
     normalized,
+    same_preference_scope,
 )
 from minideerflow.runtime.db import RuntimeDatabase
 from minideerflow.runtime.models import RunDto, utc_now_iso
@@ -112,7 +116,7 @@ class MemoryRepository:
             # 2. 同槽冲突仅在显式纠正时替换；置顶项由人工管理。
             if len(entries) == 1:
                 old = entries[0]
-                if old["pinned"] or old["source_order"] > run.created_at:
+                if old["pinned"] or old["source_order"] >= run.created_at:
                     return None
                 if operation and (
                     operation.target_id != old["id"]
@@ -179,6 +183,62 @@ class MemoryRepository:
             (revision, digest(content), pinned, now, order, entry["id"], entry["revision"]),
         )
         return revision
+
+    async def reconcile_preference_reversals(self):
+        """让明确的新偏好覆盖同一对象的旧偏好，保留原版本和来源供核对。"""
+        async with self.database.transaction() as conn:
+            entries = await rows(
+                conn,
+                SELECT_ENTRIES
+                + """ AND e.status='ACTIVE' AND e.kind IN ('PREFERENCE','CORRECTION')
+                AND instr(v.content,'喜欢')>0 ORDER BY e.source_order DESC,e.id""",
+            )
+            # 1. 只比较同一用户对同一字面对象的相反偏好，具体项目范围保持隔离。
+            newer = {}
+            superseded = []
+            now = utc_now_iso()
+            for entry in entries:
+                parsed = literal_preference(entry["content"] or "")
+                if not parsed:
+                    continue
+                value, liked = parsed
+                subject = normalized(entry["subject"])
+                scope = entry["scope_key"]
+                opposites = newer.get((subject, value, not liked), [])
+                if not entry["pinned"] and any(
+                    order > entry["source_order"] and same_preference_scope(scope, other_scope)
+                    for order, other_scope in opposites
+                ):
+                    # 2. 事务内下线旧版，原话和版本记录继续保留。
+                    await conn.execute(
+                        """UPDATE memory_entries SET status='SUPERSEDED',updated_at=?,
+                           index_status='DIRTY',index_profile=NULL WHERE id=? AND revision=?""",
+                        (now, entry["id"], entry["revision"]),
+                    )
+                    await conn.execute(
+                        "UPDATE memory_revisions SET status='SUPERSEDED' WHERE memory_id=? AND revision=?",
+                        (entry["id"], entry["revision"]),
+                    )
+                    superseded.append(entry["id"])
+                    continue
+                # 只有支持当前版本的成功用户 Run 可取消另一条已有记忆。
+                sources = await rows(
+                    conn,
+                    """SELECT s.quote FROM memory_sources s JOIN runs r ON r.id=s.run_id
+                       WHERE s.memory_id=? AND s.revision=? AND s.source_type='USER'
+                       AND r.status='SUCCEEDED' AND r.origin='USER' AND r.created_at=?
+                       AND s.quote IS NOT NULL""",
+                    (entry["id"], entry["revision"], entry["source_order"]),
+                )
+                if any(
+                    confirms_literal_preference(source["quote"], parsed)
+                    and (not liked or explicit_correction(source["quote"]))
+                    for source in sources
+                ):
+                    newer.setdefault((subject, value, liked), []).append(
+                        (entry["source_order"], scope)
+                    )
+            return superseded
 
     async def patch(self, memory_id: str, patch: MemoryPatch):
         """人工修改以预期版本为准，优先于早先尚未处理的陈述。"""
@@ -334,17 +394,23 @@ class MemoryRepository:
     async def save_recall(self, run_id, status, refs):
         """只持久化实际装配给 Lead 的引用元数据。"""
         async with self.database.transaction() as conn:
+            for ref in refs:
+                if not await one(
+                    conn,
+                    "SELECT 1 FROM memory_entries WHERE id=? AND revision=? AND status='ACTIVE'",
+                    (ref["id"], ref["revision"]),
+                ):
+                    return False
             await conn.execute(
                 "INSERT OR REPLACE INTO memory_run_recall VALUES(?,?,?)",
                 (run_id, status, json.dumps(refs)),
             )
+        return True
 
-    async def read_recall(self, run_id):
+    async def read_recall(self, run_id, *, include_declaration=False):
         async with self.database.transaction() as conn:
             record = await one(conn, "SELECT * FROM memory_run_recall WHERE run_id=?", (run_id,))
-            if record is None:
-                return {"status": "unavailable", "references": []}
-            refs = json.loads(record["refs_json"])
+            refs = json.loads(record["refs_json"]) if record else []
             for ref in refs:
                 entry = await one(
                     conn, "SELECT status,revision FROM memory_entries WHERE id=?", (ref["id"],)
@@ -352,4 +418,21 @@ class MemoryRepository:
                 ref["current"] = bool(
                     entry and entry["status"] == "ACTIVE" and entry["revision"] == ref["revision"]
                 )
-            return {"status": record["status"], "references": refs}
+                if ref["current"]:
+                    ref["sources"] = await rows(
+                        conn,
+                        """SELECT s.thread_id,s.run_id,t.title AS thread_title
+                           FROM memory_sources s LEFT JOIN threads t ON t.id=s.thread_id
+                           WHERE s.memory_id=? AND s.revision=? ORDER BY s.rowid LIMIT 5""",
+                        (ref["id"], ref["revision"]),
+                    )
+            result = {"status": record["status"] if record else "unavailable", "references": refs}
+            if include_declaration:
+                # 保存状态来自独立的终态学习任务，与回答前的召回记录无关。
+                result["declaration"] = await one(
+                    conn,
+                    """SELECT status,error_code FROM memory_jobs
+                       WHERE run_id=? AND kind='DECLARATION' AND event_version=0""",
+                    (run_id,),
+                )
+            return result

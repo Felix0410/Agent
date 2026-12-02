@@ -1,5 +1,7 @@
 """复用 Chroma 客户端与 Embedding，在独立集合存放记忆派生向量。"""
 
+from collections import defaultdict
+
 from minideerflow.knowledge.vector_store import _chroma_call
 
 
@@ -55,6 +57,31 @@ class MemoryIndex:
         vector = await self.embedding.embed_query(text)
         profile = self.embedding.profile(len(vector))
         return profile, await _chroma_call(self._query, profile, vector)
+
+    def _missing_entries(self, entries):
+        from chromadb.errors import NotFoundError
+
+        profiles = defaultdict(dict)
+        missing = set()
+        for entry in entries:
+            if entry["index_status"] != "READY" or not entry["index_profile"]:
+                missing.add(entry["id"])
+            else:
+                profiles[entry["index_profile"]][f"{entry['id']}:{entry['revision']}"] = entry["id"]
+        for profile, keys in profiles.items():
+            try:
+                collection = self.client.get_collection(
+                    "memory_" + profile, embedding_function=None
+                )
+                existing = set(collection.get(ids=list(keys), include=[])["ids"])
+            except NotFoundError:
+                existing = set()
+            missing.update(keys[key] for key in keys.keys() - existing)
+        return missing
+
+    async def missing_entries(self, entries):
+        """检测缺集合或缺版本，不向 Embedding Provider 发送正文。"""
+        return await _chroma_call(self._missing_entries, entries)
 
     def _purge(self, memory_id, revision):
         for item in self.client.list_collections():

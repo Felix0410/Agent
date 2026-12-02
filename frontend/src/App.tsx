@@ -21,9 +21,7 @@ import useVisiblePoll from "./components/useVisiblePoll";
 
 const panelTitles = {
   schedule: "日程",
-  history: "历史检索授权",
   files: "工作区",
-  memory: "记忆与学习",
   tools: "工具与 Skills",
   debug: "服务调试",
   events: "事件箱",
@@ -42,7 +40,7 @@ export default function App() {
   const [statusEpoch, setStatusEpoch] = useState(0);
   const [planner, setPlanner] = useState<PlannerStatus | null>(null);
   const [plannerError, setPlannerError] = useState("");
-  const [personalTab, setPersonalTab] = useState<"overview" | "suggestions" | "goals" | "planning">("overview");
+  const [personalTab, setPersonalTab] = useState<"overview" | "suggestions" | "goals" | "planning" | "memory" | "history">("overview");
   const [eventTab, setEventTab] = useState<"automation" | "work">("automation");
   const [unread, setUnread] = useState(0);
   const [focusedRun, setFocusedRun] = useState<RunDto | null>(null);
@@ -205,8 +203,8 @@ export default function App() {
         inert={panelDrawer}
       >
         <div className="brand" ref={sidebarHeading} tabIndex={-1}>
-          <span aria-hidden="true" className="brand-mark">M</span>
-          <span className="brand-name">Mini DeerFlow</span>
+          <span aria-hidden="true" className="brand-mark">P</span>
+          <span className="brand-name">Personal Agent</span>
           <button type="button" className="icon-button mobile-sidebar-close" aria-label="关闭会话导航" onClick={closeSidebar}>×</button>
         </div>
 
@@ -220,7 +218,7 @@ export default function App() {
         />
 
         <nav className="management-nav" aria-label="管理">
-          {(["personal", "schedule", "history", "memory", "tools", "debug", "events", "notifications"] as const).map((item) => (
+          {(["personal", "schedule", "tools", "debug", "events", "notifications"] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -230,7 +228,7 @@ export default function App() {
               aria-expanded={panel === item}
               onClick={(event) => togglePanel(item, event.currentTarget)}
             >
-              <span aria-hidden="true" className="nav-mark">{{ personal: "人", schedule: "历", history: "史", memory: "忆", tools: "具", debug: "调", events: "待", notifications: "铃" }[item]}</span>
+              <span aria-hidden="true" className="nav-mark">{{ personal: "人", schedule: "历", tools: "具", debug: "调", events: "待", notifications: "铃" }[item]}</span>
               <span className="nav-text">{panelTitles[item]}</span>
               {item === "notifications" && unread > 0 && <span className="notice-count" aria-label={`${unread} 条未读`}>{unread}</span>}
             </button>
@@ -304,22 +302,22 @@ export default function App() {
               <FilesPanel key={selectedThread.id} threadId={selectedThread.id} refreshKey={fileEpoch} />
             ) : <p>请先新建或选择会话。</p>}
           </div>
-          <div hidden={panel !== "history"}><HistoryPermissionPanel key={selectedThread?.id ?? "none"} thread={selectedThread} /></div>
           <div hidden={panel !== "schedule"}><SchedulePanel refreshKey={fileEpoch} /></div>
-          <div hidden={panel !== "memory"}><MemoryPanel /></div>
           <div hidden={panel !== "tools"}><CapabilityPanel /></div>
           <div hidden={panel !== "debug"}><DebugPanel /></div>
           {panel === "personal" && (
             <>
               <nav aria-label="个人工作台" className="planner-actions">
-                {(["overview", "suggestions", "goals", "planning"] as const).map((tab) => (
+                {(["overview", "suggestions", "goals", "planning", "memory", "history"] as const).map((tab) => (
                   <button type="button" key={tab} aria-pressed={personalTab === tab} onClick={() => setPersonalTab(tab)}>
-                    {{ overview: "个人概览", suggestions: "建议", goals: "目标", planning: "规划" }[tab]}
+                    {{ overview: "个人概览", suggestions: "建议", goals: "目标", planning: "规划", memory: "记忆与学习", history: "历史隐私" }[tab]}
                   </button>
                 ))}
               </nav>
-              {plannerError && <p role="alert">{plannerError}</p>}
-              {!planner && !plannerError && <p>正在读取个人规划状态…</p>}
+              {personalTab === "memory" && <MemoryPanel epoch={fileEpoch} />}
+              {personalTab === "history" && <HistoryPermissionPanel key={selectedThread?.id ?? "none"} thread={selectedThread} epoch={fileEpoch} />}
+              {plannerError && personalTab !== "history" && personalTab !== "memory" && <p role="alert">{plannerError}</p>}
+              {!planner && !plannerError && personalTab !== "history" && personalTab !== "memory" && <p>正在读取个人规划状态…</p>}
               {planner && personalTab === "overview" && <PersonalContextPanel settings={planner} epoch={fileEpoch} />}
               {planner && personalTab === "suggestions" && <SuggestionPanel settings={planner} epoch={fileEpoch}
                 refresh={refreshPlanner} onSource={(thread, run) => {

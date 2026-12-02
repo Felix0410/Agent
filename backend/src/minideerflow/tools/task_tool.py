@@ -15,7 +15,7 @@ async def task(
     runtime: ToolRuntime[AgentRunContext],
     todo_id: str | None = None,
 ) -> str:
-    """Delegate a focused goal (1-1000 chars) to general or research. Both are read-only; research uses existing material, not the internet. Optional todo_id must belong to this run. No more than four tasks per run."""
+    """Delegate focused independent work (1-1000 chars) only when it materially improves the result. Research is for essential evidence gaps that need independent investigation. Complete ordinary writing, study plans, and simple lookups directly. Both roles are read-only; research web access requires configuration and authorization. Optional todo_id must belong to this run. No more than four tasks per run."""
     try:
         # 1. 检查上下文是否有效
         context = runtime.context

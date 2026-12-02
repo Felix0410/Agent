@@ -93,10 +93,11 @@ class ToolGuardMiddleware(AgentMiddleware):
             definition = self.registry.get(name)
             if (
                 isinstance(context, AgentRunContext)
-                and context.personal_service
-                and context.personal_service.settings.personal_enabled
                 and (definition.source == "mcp" or definition.origin == "tavily" or name == "task")
-                and _personal_context_in_turn(getattr(request, "state", None))
+                and (
+                    context.memory_recalled
+                    or _personal_context_in_turn(getattr(request, "state", None))
+                )
             ):
                 raise ToolPolicyError("PERSONAL_EXTERNAL_TOOL_DENIED")
             # Child即便带伪造write Policy也不能获得写/编排/Skill/MCP权限。

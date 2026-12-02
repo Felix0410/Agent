@@ -16,7 +16,7 @@ from minideerflow.runtime.plan_service import PlanService
 async def write_todos(
     items: list[TodoInput], runtime: ToolRuntime[AgentRunContext, P04AgentState]
 ) -> Command:
-    """Replace the complete plan (1-8 items). Preserve existing todo_id values; never revert completed items. Use pending/in_progress/completed. Only one write_todos call per model step."""
+    """Use for dependent execution steps that need status tracking or an explicitly requested execution checklist. Write study plans and outlines directly in the answer. Replace the full list (1-8 items) using pending/in_progress/completed. Preserve todo_id values and completed items. Call at most once per model step."""
     try:
         # 1. 检查上下文是否有效
         context = runtime.context

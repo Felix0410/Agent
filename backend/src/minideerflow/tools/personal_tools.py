@@ -35,7 +35,8 @@ async def personal_context(runtime, name, permission):
         raise PersonalError("PERSONAL_NOT_ALLOWED", "当前运行没有个人工具权限。", 403)
     if context.budget_tracker:
         await context.budget_tracker.check()
-    context.personal_service.check_enabled()
+    if name != "search_history":
+        context.personal_service.check_enabled()
     return context, (context.run_id, context.thread_id)
 
 

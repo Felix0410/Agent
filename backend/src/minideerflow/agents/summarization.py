@@ -185,7 +185,7 @@ def summary_configuration(settings):
 
 
 def summarization_middleware(model, settings, *, source="parent", task_id=None):
-    """父/子图共用官方摘要策略；Child仍由既有35秒时限和只读Guard约束。"""
+    """父/子图共用官方摘要策略，Child 由配置时限与只读 Guard 约束。"""
     config = summary_configuration(settings)
     if not config["enabled"]:
         return []

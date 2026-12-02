@@ -21,16 +21,16 @@ export type MemoryEntry = {
 };
 export type MemoryJob = { id: string; run_id: string; kind: string; status: string; error_code: string | null };
 
-export function memoryStatus() {
-  return request<MemoryStatus>("/api/memory/status");
+export function memoryStatus(signal?: AbortSignal) {
+  return request<MemoryStatus>("/api/memory/status", undefined, { signal });
 }
 
-export function listMemories() {
-  return request<MemoryEntry[]>("/api/memory/entries");
+export function listMemories(signal?: AbortSignal) {
+  return request<MemoryEntry[]>("/api/memory/entries", undefined, { signal });
 }
 
-export function listMemoryJobs() {
-  return request<MemoryJob[]>("/api/memory/jobs");
+export function listMemoryJobs(signal?: AbortSignal) {
+  return request<MemoryJob[]>("/api/memory/jobs", undefined, { signal });
 }
 
 export function retryMemoryJob(id: string) {
@@ -58,17 +58,23 @@ export function forgetMemory(id: string) {
 
 export type RunMemory = {
   status: string;
+  declaration_enabled: boolean;
+  declaration: {
+    status: "PENDING" | "RUNNING" | "DONE" | "SKIPPED" | "FAILED";
+    error_code: string | null;
+  } | null;
   references: {
     id: string;
     revision: number;
     source_type: string;
     current: boolean;
     channel?: "pinned" | "typed_preference" | "semantic" | "fallback";
+    sources?: { thread_id: string | null; run_id: string | null; thread_title: string | null }[];
   }[];
 };
 
-export function getRunMemory(runId: string) {
-  return request<RunMemory>(`/api/runs/${encodeURIComponent(runId)}/memory`);
+export function getRunMemory(runId: string, signal?: AbortSignal) {
+  return request<RunMemory>(`/api/runs/${encodeURIComponent(runId)}/memory`, undefined, { signal });
 }
 
 export function reindexMemory() {
@@ -97,16 +103,16 @@ export function sendFeedback(runId: string, data: { rating: RunFeedback["rating"
   return request<RunFeedback>(`/api/runs/${encodeURIComponent(runId)}/feedback`, data);
 }
 
-export function listExperiences() {
-  return request<MemoryEntry[]>("/api/memory/experiences");
+export function listExperiences(signal?: AbortSignal) {
+  return request<MemoryEntry[]>("/api/memory/experiences", undefined, { signal });
 }
 
-export function listSkillCandidates() {
-  return request<SkillCandidate[]>("/api/memory/skill-candidates");
+export function listSkillCandidates(signal?: AbortSignal) {
+  return request<SkillCandidate[]>("/api/memory/skill-candidates", undefined, { signal });
 }
 
-export function listLearnedSkills() {
-  return request<LearnedSkill[]>("/api/memory/learned-skills");
+export function listLearnedSkills(signal?: AbortSignal) {
+  return request<LearnedSkill[]>("/api/memory/learned-skills", undefined, { signal });
 }
 
 async function learningAction(path: string, method = "POST", payload: object = {}) {
@@ -150,8 +156,8 @@ export type FailureLesson = {
   } | null;
 };
 
-export function listFailureLessons() {
-  return request<FailureLesson[]>("/api/memory/failure-lessons");
+export function listFailureLessons(signal?: AbortSignal) {
+  return request<FailureLesson[]>("/api/memory/failure-lessons", undefined, { signal });
 }
 
 export function decideLesson(id: string, action: "approve" | "reject") {

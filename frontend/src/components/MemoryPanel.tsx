@@ -1,36 +1,40 @@
 import ExperiencePanel from "./ExperiencePanel";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  forgetMemory, listMemories, listMemoryJobs, memoryStatus, patchMemory, reindexMemory, retryMemoryJob,
+  forgetMemory, listMemories, listMemoryJobs, memoryStatus, patchMemory, retryMemoryJob,
 } from "../api/memory";
 import type { MemoryEntry, MemoryJob, MemoryStatus } from "../api/memory";
 
-export default function MemoryPanel() {
+import useVisiblePoll from "./useVisiblePoll";
+
+export default function MemoryPanel({ epoch }: { epoch: number }) {
   const [status, setStatus] = useState<MemoryStatus | null>(null);
   const [entries, setEntries] = useState<MemoryEntry[]>([]);
   const [jobs, setJobs] = useState<MemoryJob[]>([]);
   const [editing, setEditing] = useState<{ entry: MemoryEntry; content: string } | null>(null);
   const [error, setError] = useState("");
 
-  async function refresh() {
+  const refresh = useCallback(async (signal?: AbortSignal) => {
     try {
       const [state, memories, recent] = await Promise.all([
-        memoryStatus(), listMemories(), listMemoryJobs(),
+        memoryStatus(signal), listMemories(signal), listMemoryJobs(signal),
       ]);
+      if (signal?.aborted) return;
       setStatus(state);
       setEntries(memories);
       setJobs(recent);
       setError("");
     } catch (reason) {
-      setError(String(reason));
+      if (!signal?.aborted) setError(String(reason));
     }
-  }
+  }, [epoch]);
+  useVisiblePoll(true, 4000, refresh);
 
   useEffect(() => {
-    void refresh();
-    window.addEventListener("memory-feedback-changed", refresh);
-    return () => window.removeEventListener("memory-feedback-changed", refresh);
-  }, []);
+    const sync = () => { void refresh(); };
+    window.addEventListener("memory-feedback-changed", sync);
+    return () => window.removeEventListener("memory-feedback-changed", sync);
+  }, [refresh]);
 
   async function update(action: () => Promise<unknown>) {
     try {
@@ -49,13 +53,11 @@ export default function MemoryPanel() {
       {status && (
         <p>
           {status.enabled ? "提取已启用。" : "提取已停用。"}
-          启用后，最少必要的用户陈述会发送至配置的 ChatModel，该服务可能位于远程。
+          启用时，符合线索的用户陈述会发送至配置的 ChatModel。可在本机配置 MEMORY_ENABLED 和 EXPERIENCE_LEARNING_ENABLED 停用。
           {status.recall === "degraded" && " 当前使用确定性匹配。"}
           {status.recall === "available" && " 已配置语义索引。"}
         </p>
       )}
-      <button onClick={refresh}>刷新记忆与任务</button>
-      {status?.enabled && <button onClick={() => update(reindexMemory)}>重建记忆索引</button>}
       {error && <output role="alert">{error}</output>}
       <ul>
         {entries.map((entry) => (
@@ -99,6 +101,7 @@ export default function MemoryPanel() {
         ))}
       </ul>
       <ExperiencePanel
+        epoch={epoch}
         enabled={status?.experience_enabled ?? false}
         lessonsEnabled={status?.lessons_enabled ?? false}
       />

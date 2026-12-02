@@ -23,10 +23,13 @@ class ToolOutputBudgetMiddleware(AgentMiddleware):
             or result.content.startswith("ERROR[")
         ):
             return result
+        context = request.runtime.context
+        # 委派结果已完整存入任务记录。Lead 直接读取全文，后续上下文仍由原生摘要管理。
+        if request.tool_call["name"] == "task" and isinstance(context, AgentRunContext):
+            return result
         raw = result.content.encode("utf-8")
         if len(raw) <= 12288:
             return result
-        context = request.runtime.context
         write_started = False
         write_confirmed = False
         try:

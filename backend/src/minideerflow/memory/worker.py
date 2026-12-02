@@ -37,8 +37,20 @@ class MemoryWorker:
         self._wake.set()
 
     async def _run(self):
+        if not self._closing:
+            await self.service.reconcile_preference_reversals()
         while not self._closing:
-            await self._wake.wait()
+            try:
+                await asyncio.wait_for(
+                    self._wake.wait(), timeout=30 if self.service.index else None
+                )
+            except TimeoutError:
+                try:
+                    await self.service.repair_index()
+                except Exception:  # noqa: BLE001 - 保留 SQL 记录，下一次空闲时重试。
+                    self.service.index_degraded = True
+                    logger.warning("Memory index repair unavailable")
+                continue
             self._wake.clear()
             while not self._closing:
                 try:

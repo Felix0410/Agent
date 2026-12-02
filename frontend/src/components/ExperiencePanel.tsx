@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   decideCandidate, decideLesson, deleteLessonDraft, listExperiences, listFailureLessons,
   listLearnedSkills, listSkillCandidates, manageSkill,
 } from "../api/memory";
 import type { FailureLesson, LearnedSkill, MemoryEntry, SkillCandidate } from "../api/memory";
 
+import useVisiblePoll from "./useVisiblePoll";
+
 export default function ExperiencePanel({
+  epoch,
   enabled,
   lessonsEnabled,
 }: {
+  epoch: number;
   enabled: boolean;
   lessonsEnabled: boolean;
 }) {
@@ -18,26 +22,28 @@ export default function ExperiencePanel({
   const [skills, setSkills] = useState<LearnedSkill[]>([]);
   const [error, setError] = useState("");
 
-  async function refresh() {
+  const refresh = useCallback(async (signal?: AbortSignal) => {
     try {
       const [learned, drafts, published, lessonDrafts] = await Promise.all([
-        listExperiences(), listSkillCandidates(), listLearnedSkills(), listFailureLessons(),
+        listExperiences(signal), listSkillCandidates(signal), listLearnedSkills(signal), listFailureLessons(signal),
       ]);
+      if (signal?.aborted) return;
       setExperiences(learned);
       setCandidates(drafts);
       setSkills(published);
       setLessons(lessonDrafts);
       setError("");
     } catch (reason) {
-      setError(String(reason));
+      if (!signal?.aborted) setError(String(reason));
     }
-  }
+  }, [epoch]);
+  useVisiblePoll(true, 4000, refresh);
 
   useEffect(() => {
-    void refresh();
-    window.addEventListener("memory-feedback-changed", refresh);
-    return () => window.removeEventListener("memory-feedback-changed", refresh);
-  }, []);
+    const sync = () => { void refresh(); };
+    window.addEventListener("memory-feedback-changed", sync);
+    return () => window.removeEventListener("memory-feedback-changed", sync);
+  }, [refresh]);
 
   async function update(action: () => Promise<void>) {
     try {
@@ -53,7 +59,6 @@ export default function ExperiencePanel({
       <h3>任务经验和已学习技能</h3>
       <p>{enabled ? "经验学习已启用，批准后发布 Skill。" : "经验学习已停用。"}</p>
       {enabled && <p>提炼使用工具名称、核验类型和可选反馈，发送至配置的 ChatModel。</p>}
-      <button onClick={refresh}>刷新经验与 Skill</button>
       {error && <output role="alert">{error}</output>}
       {experiences.map((item) => (
         <p key={item.id}>{item.subject} · {item.scope_key} · {item.sources.length} 个已记录来源</p>
