@@ -1,0 +1,128 @@
+{
+  "agent.jsonl.gz": {
+    "sha256": "f95c75547b79be5593228f7e3ade41497b3d6af8f1390058ed8a2f30091e3990",
+    "jsonl_sha256": "c87d624f632854400fb7446d613fcc2aa6ef1daa139a4e0054ef59461079ba3d",
+    "rows": 100,
+    "local_run_directory": "p16-formal-agent-03"
+  },
+  "agent.started.jsonl.gz": {
+    "sha256": "7724016cc05b342076c277fa67513fe2a7fdca256e946d8e4cd43206dc160faf",
+    "jsonl_sha256": "9169d5cf0a226166e02ae743ca308f12432a017877ede5713a11bd825f060bd4",
+    "rows": 100,
+    "local_run_directory": "p16-formal-agent-03"
+  },
+  "rag.jsonl.gz": {
+    "sha256": "24b90ff0aa75d3c751733817428eca9947d0f5a32bf6fdf47fc8a7abc4f8c2fc",
+    "jsonl_sha256": "b92a71b29e2a0c1f7b2ad97f173e7b6f20d203af39145d09413adc1872600d5b",
+    "rows": 50,
+    "local_run_directory": "p16-formal-rag-01"
+  },
+  "rag.started.jsonl.gz": {
+    "sha256": "b5f4c7c424e50583290b5d67627f2862f140341b9e4ae89f1ade1b29df251b51",
+    "jsonl_sha256": "e91e651fac41b9210059a0dd26955a7aaf360e8a5a312a35084102df16b3c6eb",
+    "rows": 50,
+    "local_run_directory": "p16-formal-rag-01"
+  },
+  "discovery.jsonl.gz": {
+    "sha256": "8e47cd2f5895cf46c1c858c79d9f5b4f266914e1ba4c32d2471901d9afca9c6b",
+    "jsonl_sha256": "3671ca7703b5c66620a1571eea2a160870465bbd616771b4cd64c03e5e58ba8d",
+    "rows": 100,
+    "local_run_directory": "p16-formal-discovery-01"
+  },
+  "discovery.started.jsonl.gz": {
+    "sha256": "c740dd04d4f078da69d63352d5fc55b82730e8c0c365051259f8b47a76b88bb5",
+    "jsonl_sha256": "a1333b6727b7632940017ad8e6612ab0114fc7d49d562e1a4b6834a46a1622f1",
+    "rows": 100,
+    "local_run_directory": "p16-formal-discovery-01"
+  },
+  "scheduler.jsonl.gz": {
+    "sha256": "2f9efc74214f0dd510664f8df13215e727aa1d817453210484141e4235b8870a",
+    "jsonl_sha256": "6eca7f742cef47a1737d03274db111aaf4f2896cd0f686cdff7bbec5e4734145",
+    "rows": 200,
+    "local_run_directory": "p16-formal-scheduler-02"
+  },
+  "scheduler.started.jsonl.gz": {
+    "sha256": "d6b273d6398b648f0bf590cafc8d86befd7644689daabf3f1e0b1554c866b212",
+    "jsonl_sha256": "5055a421fdbffb7f05da3ac4607e7673e422854bc12601970ac8fcb43f1712ab",
+    "rows": 200,
+    "local_run_directory": "p16-formal-scheduler-02"
+  },
+  "invalid-harness-agent-01.agent.jsonl.gz": {
+    "sha256": "98a9d89a59b344b72c8e68b631aabfbf127d8310afd8ab8f80269ed79241651b",
+    "source_sha256": "74c7069ddb24a820befcc7b3c3d27fb7a911dac1a53f8e2fd64dadb440f575d1",
+    "local_run_directory": "p16-formal-agent-01"
+  },
+  "invalid-harness-agent-01.agent.started.jsonl.gz": {
+    "sha256": "7724016cc05b342076c277fa67513fe2a7fdca256e946d8e4cd43206dc160faf",
+    "source_sha256": "9169d5cf0a226166e02ae743ca308f12432a017877ede5713a11bd825f060bd4",
+    "local_run_directory": "p16-formal-agent-01"
+  },
+  "invalid-harness-agent-01.summary.json.gz": {
+    "sha256": "5d0cfc10d58628adb2f54fe0569f581f66a01e0d29e13d96e169b8644e57ba00",
+    "source_sha256": "d91d6851903ec2b32e4749c2fe0b8a9d12d0c8db9f27ee1cd8cc4e20648682dd",
+    "local_run_directory": "p16-formal-agent-01"
+  },
+  "invalid-harness-agent-01.identity.json.gz": {
+    "sha256": "60dd2fc12f0449f4e2d947830a8eb79ea83cf71887d4fd84a82877bc6b4d0833",
+    "source_sha256": "67b8c3bb72c51554aca19a6afc4a2a648f7acc42f3a47e3b72a8eaee116190d0",
+    "local_run_directory": "p16-formal-agent-01"
+  },
+  "invalid-harness-agent-02.agent.jsonl.gz": {
+    "sha256": "01140239a586fcbe698bec5d40d5fcb4f2561e999afd2c51a4b6b8c9d6694ccb",
+    "source_sha256": "7bf97028cc11690dec2f5e656720f8d2b51f17d16feddee7fb8685db62547186",
+    "local_run_directory": "p16-formal-agent-02"
+  },
+  "invalid-harness-agent-02.agent.started.jsonl.gz": {
+    "sha256": "7724016cc05b342076c277fa67513fe2a7fdca256e946d8e4cd43206dc160faf",
+    "source_sha256": "9169d5cf0a226166e02ae743ca308f12432a017877ede5713a11bd825f060bd4",
+    "local_run_directory": "p16-formal-agent-02"
+  },
+  "invalid-harness-agent-02.summary.json.gz": {
+    "sha256": "5e3334daae2f1c49254e6716265791c1d1c21251076f3e59e65316ac80991a45",
+    "source_sha256": "35b9e752402485a7805edb71d413ffef36bac1d32ddc4fca85c2cc4dca072289",
+    "local_run_directory": "p16-formal-agent-02"
+  },
+  "invalid-harness-agent-02.identity.json.gz": {
+    "sha256": "64da07040b05aad01fc84f6028c84dee55c64a98033455337e39d1d577f75cb7",
+    "source_sha256": "3a1b27c8b641334206d1b1006b6b2d8db041983b15d220c7310d12c0b2919328",
+    "local_run_directory": "p16-formal-agent-02"
+  },
+  "invalid-harness-scheduler-01.scheduler.jsonl.gz": {
+    "sha256": "bade3c6c0764db51587114f717c485b387beed90af8527c19bf20337dc066b78",
+    "source_sha256": "c7e432c8c01d4bdab28f6814009eb1b83047ca419dc8c47b902be5ba1b56cd2c",
+    "local_run_directory": "p16-formal-scheduler-01"
+  },
+  "invalid-harness-scheduler-01.scheduler.started.jsonl.gz": {
+    "sha256": "d6b273d6398b648f0bf590cafc8d86befd7644689daabf3f1e0b1554c866b212",
+    "source_sha256": "5055a421fdbffb7f05da3ac4607e7673e422854bc12601970ac8fcb43f1712ab",
+    "local_run_directory": "p16-formal-scheduler-01"
+  },
+  "invalid-harness-scheduler-01.summary.json.gz": {
+    "sha256": "2a56db8a538003b6f509ebe9533cf85bbf374aa53fdcdc6e274eaba72d3b2fb5",
+    "source_sha256": "4874888a4ddf2ef103e0e678bec9b94808a52d0316dc2b9457805fab09076048",
+    "local_run_directory": "p16-formal-scheduler-01"
+  },
+  "invalid-harness-scheduler-01.identity.json.gz": {
+    "sha256": "577bcc092034d46343b5862b843801e555213e11c2dd6615671188d7db58a6e1",
+    "source_sha256": "009894f8a4372c61f2708f84d705e7d629e4224d2bcce72df4fde040f9103afe",
+    "local_run_directory": "p16-formal-scheduler-01"
+  },
+  "scheduler-wall.jsonl.gz": {
+    "sha256": "42daa8575d5db0cd7ff65b7a7696075fc0ae81b2515a188486653ba7c659ac6c",
+    "jsonl_sha256": "7c615e3e23bc8fe8b67157c0f2c8abf77c3174ead2d4935ffbe62181601070fe",
+    "rows": 20,
+    "local_run_directory": "p16-formal-scheduler-01"
+  },
+  "scheduler-real.jsonl.gz": {
+    "sha256": "0b0f620987633874d9e38e35a6678f6ce481e73f45003d78d8fb00179cb819b4",
+    "jsonl_sha256": "d6fdebabcf2ccb04082fecc5463e629722758cd666fe7dcdb7a9f49ff0997c91",
+    "rows": 5,
+    "local_run_directory": "p16-formal-scheduler-01"
+  },
+  "discovery-integration.jsonl.gz": {
+    "sha256": "78ddbe9df388d6e7c99ff4f3699fe46f4ab86dcadd26a58be8568342fde56835",
+    "jsonl_sha256": "7c4240a5857687a60590082a2236b5ed6b79e72128454723c4f0346b2e7a19e8",
+    "rows": 10,
+    "local_run_directory": "p16-smoke-discovery-02"
+  }
+}

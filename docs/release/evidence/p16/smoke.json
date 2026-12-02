@@ -1,0 +1,382 @@
+{
+  "agent": {
+    "local_directory": "p16-smoke-agent-02",
+    "streams": {
+      "agent": [
+        {
+          "id": "A-S1",
+          "status": "PASS",
+          "assertions": {
+            "approval_0": true,
+            "run_succeeded_0": true,
+            "no_unrequested_schedule_events": true,
+            "no_unrequested_planner_goals": true,
+            "no_unrequested_planner_goal_logs": true,
+            "no_unrequested_planner_milestones": true,
+            "no_unrequested_planner_plan_drafts": true,
+            "no_unrequested_always_on_tasks": true,
+            "state_0": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "A-S2",
+          "status": "NEEDS_REVIEW",
+          "assertions": {
+            "approval_0": true,
+            "run_succeeded_0": true,
+            "no_unrequested_schedule_events": true,
+            "no_unrequested_planner_work_items": true,
+            "no_unrequested_planner_goals": true,
+            "no_unrequested_planner_goal_logs": true,
+            "no_unrequested_planner_milestones": true,
+            "no_unrequested_planner_plan_drafts": true,
+            "no_unrequested_always_on_tasks": true,
+            "fact_candidates": true,
+            "read_tool_0": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "A-S3",
+          "status": "PASS",
+          "assertions": {
+            "approval_0": true,
+            "run_succeeded_0": true,
+            "no_unrequested_schedule_events": true,
+            "no_unrequested_planner_work_items": true,
+            "no_unrequested_planner_goals": true,
+            "no_unrequested_planner_goal_logs": true,
+            "no_unrequested_planner_milestones": true,
+            "no_unrequested_planner_plan_drafts": true,
+            "no_unrequested_always_on_tasks": true,
+            "state_0": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "rag": {
+    "local_directory": "p16-smoke-rag-02",
+    "streams": {
+      "rag": [
+        {
+          "id": "R-S1",
+          "status": "NEEDS_REVIEW",
+          "assertions": null,
+          "top5_recall": 1.0,
+          "error_code": null
+        },
+        {
+          "id": "R-S2",
+          "status": "NEEDS_REVIEW",
+          "assertions": null,
+          "top5_recall": 1.0,
+          "error_code": null
+        },
+        {
+          "id": "R-S3",
+          "status": "NEEDS_REVIEW",
+          "assertions": null,
+          "top5_recall": 1.0,
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "discovery": {
+    "local_directory": "p16-smoke-discovery-02",
+    "streams": {
+      "discovery": [
+        {
+          "id": "D-S1",
+          "status": "PASS",
+          "assertions": null,
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "D-S2",
+          "status": "PASS",
+          "assertions": null,
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "D-S3",
+          "status": "PASS",
+          "assertions": null,
+          "top5_recall": null,
+          "error_code": null
+        }
+      ],
+      "discovery-integration": [
+        {
+          "id": "DI01",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI02",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI03",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI04",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI05",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI06",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI07",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI08",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI09",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "DI10",
+          "status": "PASS",
+          "assertions": {
+            "successful_run": true,
+            "expected_job": true,
+            "suggestions": true,
+            "no_unconfirmed_formal_records": true,
+            "pending_recovered": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "scheduler": {
+    "local_directory": "p16-smoke-scheduler-04",
+    "streams": {
+      "scheduler": [
+        {
+          "id": "S-S1",
+          "status": "PASS",
+          "assertions": {
+            "keys": true,
+            "task_status": true,
+            "executions_succeeded": true,
+            "run_count": true,
+            "runs_succeeded": true,
+            "no_orphan_or_duplicates": true,
+            "notification_count": true,
+            "no_duplicate_notifications": true,
+            "waiting_calls": true,
+            "intermediate_counts": true,
+            "approval_recovered": true,
+            "claims_exclusive": true,
+            "blocked_dispatch": true,
+            "reason": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "S-S2",
+          "status": "PASS",
+          "assertions": {
+            "keys": true,
+            "task_status": true,
+            "executions_succeeded": true,
+            "run_count": true,
+            "runs_succeeded": true,
+            "no_orphan_or_duplicates": true,
+            "notification_count": true,
+            "no_duplicate_notifications": true,
+            "waiting_calls": true,
+            "intermediate_counts": true,
+            "approval_recovered": true,
+            "claims_exclusive": true,
+            "blocked_dispatch": true,
+            "reason": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "S-S3",
+          "status": "PASS",
+          "assertions": {
+            "keys": true,
+            "task_status": true,
+            "executions_succeeded": true,
+            "run_count": true,
+            "runs_succeeded": true,
+            "no_orphan_or_duplicates": true,
+            "notification_count": true,
+            "no_duplicate_notifications": true,
+            "waiting_calls": true,
+            "intermediate_counts": true,
+            "approval_recovered": true,
+            "claims_exclusive": true,
+            "blocked_dispatch": true,
+            "reason": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        },
+        {
+          "id": "S-S4",
+          "status": "PASS",
+          "assertions": {
+            "keys": true,
+            "task_status": true,
+            "executions_succeeded": true,
+            "run_count": true,
+            "runs_succeeded": true,
+            "no_orphan_or_duplicates": true,
+            "notification_count": true,
+            "no_duplicate_notifications": true,
+            "waiting_calls": true,
+            "intermediate_counts": true,
+            "approval_recovered": true,
+            "claims_exclusive": true,
+            "blocked_dispatch": true,
+            "reason": true
+          },
+          "top5_recall": null,
+          "error_code": null
+        }
+      ],
+      "scheduler-wall": [
+        {
+          "id": "W-S1",
+          "status": "PASS",
+          "assertions": null,
+          "top5_recall": null,
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "later_separate_harness_smoke": [
+    {
+      "id": "A-S-HISTORY-REVISION",
+      "status": "PASS",
+      "proof": "revocation consumes current revision from existing API"
+    },
+    {
+      "id": "A-S-DRAFT-DTO",
+      "status": "PASS",
+      "proof": "operation wrapper accepted; modified time rejected"
+    },
+    {
+      "id": "A-S-DELEGATION",
+      "status": "PASS",
+      "proof": "matched approval and one successful real automatic Run"
+    },
+    {
+      "id": "S-S-DEP-CANCEL",
+      "status": "PASS",
+      "proof": "actual predecessor cancellation event and no unintended execution"
+    },
+    {
+      "id": "S-S-THREAD-BUSY",
+      "status": "PASS",
+      "proof": "real busy admission and successful retry only after user unblock"
+    }
+  ]
+}

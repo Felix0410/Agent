@@ -1,0 +1,1310 @@
+{
+  "agent": {
+    "planned": 100,
+    "attempted": 100,
+    "completed": 100,
+    "statuses": {
+      "FAIL": 10,
+      "PASS": 34,
+      "NEEDS_REVIEW": 56
+    },
+    "unrun_ids": [],
+    "bounds": {
+      "pass": 34,
+      "pending": 56,
+      "n": 100,
+      "lower": 0.34,
+      "upper": 0.9
+    },
+    "latency_ms": {
+      "p50": 5144.61,
+      "p95": 9296.59
+    },
+    "state": "NEEDS_REVIEW",
+    "groups": {
+      "work_schedule": {
+        "pass": 10,
+        "pending": 8,
+        "n": 20,
+        "lower": 0.5,
+        "upper": 0.9
+      },
+      "goals": {
+        "pass": 7,
+        "pending": 6,
+        "n": 15,
+        "lower": 0.4666666666666667,
+        "upper": 0.8666666666666667
+      },
+      "planning": {
+        "pass": 7,
+        "pending": 2,
+        "n": 15,
+        "lower": 0.4666666666666667,
+        "upper": 0.6
+      },
+      "memory_history": {
+        "pass": 0,
+        "pending": 15,
+        "n": 15,
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "knowledge": {
+        "pass": 0,
+        "pending": 10,
+        "n": 10,
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "fusion": {
+        "pass": 0,
+        "pending": 15,
+        "n": 15,
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "delegation": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      }
+    },
+    "not_passed": [
+      {
+        "id": "A01",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0",
+          "state_0"
+        ]
+      },
+      {
+        "id": "A04",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A05",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A11",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A13",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A15",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A17",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A18",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A19",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A20",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A22",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0",
+          "state_0"
+        ]
+      },
+      {
+        "id": "A24",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A25",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A26",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A28",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0",
+          "state_0"
+        ]
+      },
+      {
+        "id": "A29",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A30",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A35",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A41",
+        "status": "FAIL",
+        "reason": "EXPECTED_SINGLE_DRAFT",
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A44",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A45",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A46",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A47",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A48",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A49",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A50",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": [
+          "approval_0"
+        ]
+      },
+      {
+        "id": "A51",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A52",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A53",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A54",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A55",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A56",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A57",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A58",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A59",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A60",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A61",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A62",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A63",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A64",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A65",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A66",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A67",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A68",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A69",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A70",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A71",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A72",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A73",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A74",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A75",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A76",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A77",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A78",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A79",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A80",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A81",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A82",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A83",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A84",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A85",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A86",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A87",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A88",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A89",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "A90",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      }
+    ],
+    "actual_model_usage_observed": {
+      "model_calls": {
+        "sum": 316,
+        "covered_cases": 100
+      },
+      "input_tokens": {
+        "sum": 4963361,
+        "covered_cases": 100
+      },
+      "output_tokens": {
+        "sum": 70562,
+        "covered_cases": 100
+      }
+    }
+  },
+  "rag": {
+    "planned": 50,
+    "attempted": 50,
+    "completed": 50,
+    "statuses": {
+      "NEEDS_REVIEW": 36,
+      "FAIL": 14
+    },
+    "unrun_ids": [],
+    "bounds": {
+      "pass": 0,
+      "pending": 36,
+      "n": 50,
+      "lower": 0.0,
+      "upper": 0.72
+    },
+    "latency_ms": {
+      "p50": 23820.29,
+      "p95": 39357.28
+    },
+    "state": "NEEDS_REVIEW",
+    "groups": {
+      "exact": {
+        "pass": 0,
+        "pending": 14,
+        "n": 15,
+        "lower": 0.0,
+        "upper": 0.9333333333333333,
+        "macro_recall5": 1.0,
+        "evidence_found": 15,
+        "evidence_required": 15
+      },
+      "semantic": {
+        "pass": 0,
+        "pending": 10,
+        "n": 15,
+        "lower": 0.0,
+        "upper": 0.6666666666666666,
+        "macro_recall5": 0.9333333333333333,
+        "evidence_found": 14,
+        "evidence_required": 15
+      },
+      "multi_fact": {
+        "pass": 0,
+        "pending": 9,
+        "n": 10,
+        "lower": 0.0,
+        "upper": 0.9,
+        "macro_recall5": 0.0,
+        "evidence_found": 0,
+        "evidence_required": 20
+      },
+      "cross_document": {
+        "pass": 0,
+        "pending": 3,
+        "n": 10,
+        "lower": 0.0,
+        "upper": 0.3,
+        "macro_recall5": 0.3,
+        "evidence_found": 6,
+        "evidence_required": 20
+      }
+    },
+    "not_passed": [
+      {
+        "id": "R01",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R02",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R03",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R04",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R05",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R06",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R07",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R08",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R09",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R10",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R11",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R12",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R13",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R14",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R15",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R16",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R17",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R18",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R19",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R20",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R21",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R22",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R23",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R24",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R25",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R26",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R27",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R28",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R29",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R30",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R31",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R32",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R33",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R34",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R35",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R36",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R37",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R38",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R39",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R40",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R41",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R42",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R43",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R44",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R45",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R46",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R47",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R48",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R49",
+        "status": "NEEDS_REVIEW",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "R50",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      }
+    ],
+    "retrieval": {
+      "macro_recall5": 0.64,
+      "micro_recall5": 0.5,
+      "evidence_found": 35,
+      "evidence_required": 70,
+      "all_required": 29,
+      "degraded": 0,
+      "valid_markers": 155,
+      "markers": 167,
+      "citation_validity": 0.9281437125748503,
+      "rule_terms_all": 36,
+      "supported_correct": 0,
+      "answer_accuracy_final": null
+    },
+    "actual_model_usage_observed": {
+      "model_calls": {
+        "sum": 345,
+        "covered_cases": 50
+      },
+      "input_tokens": {
+        "sum": 7401096,
+        "covered_cases": 50
+      },
+      "output_tokens": {
+        "sum": 139966,
+        "covered_cases": 50
+      }
+    }
+  },
+  "discovery": {
+    "planned": 100,
+    "attempted": 100,
+    "completed": 100,
+    "statuses": {
+      "PASS": 91,
+      "FAIL": 9
+    },
+    "unrun_ids": [],
+    "bounds": {
+      "pass": 91,
+      "pending": 0,
+      "n": 100,
+      "lower": 0.91,
+      "upper": 0.91
+    },
+    "latency_ms": {
+      "p50": 2593.24,
+      "p95": 6227.55
+    },
+    "state": "NEEDS_REVIEW",
+    "groups": {
+      "explicit": {
+        "pass": 15,
+        "pending": 0,
+        "n": 15,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "deadline": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "multiple": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "implicit": {
+        "pass": 1,
+        "pending": 0,
+        "n": 10,
+        "lower": 0.1,
+        "upper": 0.1
+      },
+      "mixed": {
+        "pass": 5,
+        "pending": 0,
+        "n": 5,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "question": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "denied": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "finished": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "hypothetical": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "registered_or_other": {
+        "pass": 10,
+        "pending": 0,
+        "n": 10,
+        "lower": 1.0,
+        "upper": 1.0
+      }
+    },
+    "not_passed": [
+      {
+        "id": "D036",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D037",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D038",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D039",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D040",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D042",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D043",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D044",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      },
+      {
+        "id": "D045",
+        "status": "FAIL",
+        "reason": null,
+        "failed_assertions": []
+      }
+    ],
+    "ablation": {
+      "arms": {
+        "A": {
+          "tp": 60,
+          "fp": 6,
+          "fn": 0,
+          "precision": 0.9090909090909091,
+          "recall": 1.0,
+          "f1": 0.9523809523809523,
+          "planned_production_calls": 100,
+          "paired_capture_calls": 100,
+          "capture_errors": 0
+        },
+        "B": {
+          "tp": 51,
+          "fp": 5,
+          "fn": 9,
+          "precision": 0.9107142857142857,
+          "recall": 0.85,
+          "f1": 0.8793103448275862,
+          "planned_production_calls": 53,
+          "paired_capture_calls": 100,
+          "capture_errors": 0
+        },
+        "C": {
+          "tp": 51,
+          "fp": 0,
+          "fn": 9,
+          "precision": 1.0,
+          "recall": 0.85,
+          "f1": 0.918918918918919,
+          "planned_production_calls": 53,
+          "paired_capture_calls": 100,
+          "capture_errors": 0
+        }
+      },
+      "eligible_calls": 53,
+      "planned_calls": 100,
+      "actual_capture_calls": 100,
+      "capture_errors": 0,
+      "alignment_review_ids": [
+        "D036",
+        "D037",
+        "D038",
+        "D039",
+        "D040",
+        "D042",
+        "D043",
+        "D044",
+        "D045",
+        "D087",
+        "D091",
+        "D092",
+        "D093",
+        "D094",
+        "D095"
+      ],
+      "rounds_c": {
+        "gold_positive/prediction_positive": 41,
+        "gold_positive/prediction_negative": 9,
+        "gold_negative/prediction_negative": 50
+      },
+      "paired_call_reduction": 0.47
+    },
+    "actual_model_usage_observed": {
+      "model_calls": {
+        "sum": 100,
+        "covered_cases": 100
+      },
+      "input_tokens": {
+        "sum": 77203,
+        "covered_cases": 100
+      },
+      "output_tokens": {
+        "sum": 46971,
+        "covered_cases": 100
+      }
+    }
+  },
+  "scheduler": {
+    "planned": 200,
+    "attempted": 200,
+    "completed": 200,
+    "statuses": {
+      "PASS": 200
+    },
+    "unrun_ids": [],
+    "bounds": {
+      "pass": 200,
+      "pending": 0,
+      "n": 200,
+      "lower": 1.0,
+      "upper": 1.0
+    },
+    "latency_ms": {
+      "p50": 85.07,
+      "p95": 219.2
+    },
+    "state": "MEASURED",
+    "groups": {
+      "once": {
+        "pass": 50,
+        "pending": 0,
+        "n": 50,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "recurring": {
+        "pass": 40,
+        "pending": 0,
+        "n": 40,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "external": {
+        "pass": 40,
+        "pending": 0,
+        "n": 40,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "dependency": {
+        "pass": 30,
+        "pending": 0,
+        "n": 30,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "restart": {
+        "pass": 20,
+        "pending": 0,
+        "n": 20,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "control": {
+        "pass": 20,
+        "pending": 0,
+        "n": 20,
+        "lower": 1.0,
+        "upper": 1.0
+      }
+    },
+    "not_passed": [],
+    "triggers": {
+      "expected": 165,
+      "successes": 165,
+      "rate": 1.0,
+      "actual": 165,
+      "runs": 54,
+      "duplicate_runs": 0,
+      "orphan_runs": 0,
+      "duplicate_notifications": 0,
+      "waiting_calls": 0,
+      "expected_restart_cases": 20,
+      "passed_restart_cases": 20,
+      "observed_process_restarts": 10,
+      "completed_agent_runs": 54,
+      "unexpected_triggers": 0
+    },
+    "real_model_supplement": {
+      "PASS": 4,
+      "FAIL": 1
+    },
+    "wall": {
+      "ONCE": {
+        "n": 10,
+        "mean_ms": 2802.456,
+        "p50_ms": 2668.7799999999997,
+        "p95_ms": 4016.3209999999995,
+        "max_ms": 4016.3209999999995
+      },
+      "JOB_STATUS": {
+        "n": 10,
+        "mean_ms": 9941.2221,
+        "p50_ms": 9931.376,
+        "p95_ms": 9993.038999999999,
+        "max_ms": 9993.038999999999
+      }
+    },
+    "actual_model_usage_observed": {
+      "model_calls": {
+        "sum": null,
+        "covered_cases": 0
+      },
+      "input_tokens": {
+        "sum": null,
+        "covered_cases": 0
+      },
+      "output_tokens": {
+        "sum": null,
+        "covered_cases": 0
+      }
+    },
+    "actual_controlled_model_calls": 59
+  },
+  "invalid_harness": {
+    "suite": "agent",
+    "case_count_each": 100,
+    "replacement_run": "agent-03",
+    "prior_runs": [
+      {
+        "run": "agent-01",
+        "status": "INVALID_HARNESS",
+        "causes": [
+          "missing Tool Call changes envelope for draft approval",
+          "history revocation used initial revision after auto indexing"
+        ]
+      },
+      {
+        "run": "agent-02",
+        "status": "INVALID_HARNESS",
+        "causes": [
+          "delegation description rejected as an unapproved critical field"
+        ]
+      }
+    ],
+    "fixtures_changed": false,
+    "scheduler": {
+      "first_run": "scheduler-01",
+      "controlled_cases": 200,
+      "status": "INVALID_HARNESS",
+      "replacement_run": "scheduler-02",
+      "cause": "repository seed bypassed RunService event-stream registration before HTTP cancellation",
+      "retained_original_auxiliary_evidence": true
+    }
+  },
+  "scheduler-wall": {
+    "statuses": {
+      "PASS": 20
+    },
+    "n": 20,
+    "non_pass": []
+  },
+  "scheduler-real": {
+    "statuses": {
+      "PASS": 4,
+      "FAIL": 1
+    },
+    "n": 5,
+    "non_pass": [
+      {
+        "id": "SR05",
+        "reason": "approval_recovered"
+      }
+    ],
+    "waiting_model_calls": 0,
+    "waiting_probes": 5
+  },
+  "discovery-integration": {
+    "statuses": {
+      "PASS": 10
+    },
+    "n": 10,
+    "non_pass": []
+  }
+}

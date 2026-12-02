@@ -1,0 +1,95 @@
+[
+  {
+    "check": "pytest",
+    "exit": 1,
+    "status": "FAIL",
+    "output_summary": "18 failed, 539 passed, 1 skipped, 7 warnings in 55.39s",
+    "failed_test_ids": [
+      "tests/test_adaptive_memory_e2e.py::test_persistent_recall_and_native_summary_keep_runtime_boundaries",
+      "tests/test_capabilities_api.py::test_builtin_catalog_readonly",
+      "tests/test_child_native_trace.py::test_child_summary_keeps_real_source_and_failure[True]",
+      "tests/test_failure_lessons.py::test_failed_lesson_review_cross_thread_recall_and_withdraw",
+      "tests/test_knowledge_child.py::test_child_read_only_and_shared_evidence[False]",
+      "tests/test_knowledge_child.py::test_child_read_only_and_shared_evidence[True]",
+      "tests/test_memory_api.py::test_failed_job_does_not_change_run_and_can_retry",
+      "tests/test_memory_api.py::test_restart_marks_pending_job_interrupted",
+      "tests/test_memory_multithread.py::test_cross_thread_recall_merge_revision_forget_and_timeout",
+      "tests/test_personal_history.py::test_history_grant_withdraw_restart_and_source_scope",
+      "tests/test_personal_history.py::test_history_index_degraded_and_failed_run_excluded",
+      "tests/test_research_repository.py::test_atomic_quotas_dedup_and_reopen",
+      "tests/test_subagents.py::test_child_results_fail_closed[cross_thread]",
+      "tests/test_subagents.py::test_child_results_fail_closed[huge]",
+      "tests/test_subagents.py::test_child_results_fail_closed[permissions]",
+      "tests/test_subagents.py::test_child_results_fail_closed[tool_error]",
+      "tests/test_task_registry.py::test_budget_bounds[subagent_recursion_limit-15]",
+      "tests/test_task_registry.py::test_budget_bounds[subagent_timeout_seconds-36]"
+    ],
+    "baseline_comparison": {
+      "source_sha": "6a503258702eeed8dc88d9bfc0186ef7275e2743",
+      "same_failure_set": true,
+      "summary": "18 failed, 533 passed, 1 skipped, 7 warnings in 55.50s",
+      "failed_test_ids": [
+        "tests/test_adaptive_memory_e2e.py::test_persistent_recall_and_native_summary_keep_runtime_boundaries",
+        "tests/test_capabilities_api.py::test_builtin_catalog_readonly",
+        "tests/test_child_native_trace.py::test_child_summary_keeps_real_source_and_failure[True]",
+        "tests/test_failure_lessons.py::test_failed_lesson_review_cross_thread_recall_and_withdraw",
+        "tests/test_knowledge_child.py::test_child_read_only_and_shared_evidence[False]",
+        "tests/test_knowledge_child.py::test_child_read_only_and_shared_evidence[True]",
+        "tests/test_memory_api.py::test_failed_job_does_not_change_run_and_can_retry",
+        "tests/test_memory_api.py::test_restart_marks_pending_job_interrupted",
+        "tests/test_memory_multithread.py::test_cross_thread_recall_merge_revision_forget_and_timeout",
+        "tests/test_personal_history.py::test_history_grant_withdraw_restart_and_source_scope",
+        "tests/test_personal_history.py::test_history_index_degraded_and_failed_run_excluded",
+        "tests/test_research_repository.py::test_atomic_quotas_dedup_and_reopen",
+        "tests/test_subagents.py::test_child_results_fail_closed[cross_thread]",
+        "tests/test_subagents.py::test_child_results_fail_closed[huge]",
+        "tests/test_subagents.py::test_child_results_fail_closed[permissions]",
+        "tests/test_subagents.py::test_child_results_fail_closed[tool_error]",
+        "tests/test_task_registry.py::test_budget_bounds[subagent_recursion_limit-15]",
+        "tests/test_task_registry.py::test_budget_bounds[subagent_timeout_seconds-36]"
+      ]
+    }
+  },
+  {
+    "check": "ruff",
+    "exit": 0,
+    "status": "PASS",
+    "output_summary": "All checks passed!"
+  },
+  {
+    "check": "format",
+    "exit": 0,
+    "status": "PASS",
+    "output_summary": "9 files already formatted"
+  },
+  {
+    "check": "frontend",
+    "exit": 0,
+    "status": "PASS",
+    "output_summary": "✓ built in 601ms"
+  },
+  {
+    "check": "compose",
+    "exit": 0,
+    "status": "PASS",
+    "output_summary": ""
+  },
+  {
+    "check": "uv-backend",
+    "exit": 0,
+    "status": "PASS",
+    "output_summary": "Resolved 207 packages in 6ms"
+  },
+  {
+    "check": "uv-ragas",
+    "exit": 0,
+    "status": "PASS",
+    "output_summary": "Resolved 95 packages in 5ms"
+  },
+  {
+    "check": "uv-root",
+    "exit": 1,
+    "status": "FAIL",
+    "output_summary": "Resolved 52 packages in 678ms"
+  }
+]
