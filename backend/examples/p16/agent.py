@@ -68,12 +68,21 @@ def approves(action, rule):
         "target_thread_id": rule.get("target_thread_id"),
     }
 
+    expected_args = rule["args"]
+    draft = rule["name"] == "create_plan_draft"
+    if draft and "operations" in expected_args:
+        # 冻结用例按草稿 DTO 记录字段，Tool Call 在 changes 内封装同一份 DTO。
+        expected_args = {"changes": expected_args}
+
     def verify(value, expected):
         if isinstance(expected, dict):
             return contains(value, expected) and all(
                 verify(item, expected[key])
                 if key in expected
-                else item is None or (key in defaults and item == defaults[key])
+                else item is None
+                or (key in defaults and item == defaults[key])
+                # 描述性标签不参与时间窗、操作类型、目标关联或获批版本。
+                or (draft and key in {"reason", "description"} and isinstance(item, str))
                 for key, item in value.items()
             )
         if isinstance(expected, list):
@@ -82,7 +91,7 @@ def approves(action, rule):
             )
         return contains(value, expected)
 
-    return verify(args, rule["args"])
+    return verify(args, expected_args)
 
 
 def decide(client, run, policy):
@@ -143,6 +152,9 @@ def fixture_steps(client, steps, variables):
             client.delete(path).raise_for_status()
             continue
         body = resolve(step.get("body", {}), variables)
+        if step.get("method") == "PATCH" and path.startswith("/api/personal/history/threads/"):
+            # 模拟 UI 撤回时读取当前修订，自动索引可能已在首轮创建权限记录。
+            body["expected_revision"] = get(client, path)["revision"]
         operation = write if step.get("key", True) else request
         result = operation(client, path, body, method=step.get("method", "POST"))
         if "as" in step:
@@ -241,7 +253,7 @@ def evaluate(item, env, root, corpus):
         if auto := item.get("automatic"):
             now[0] += timedelta(seconds=auto["advance"])
             client.portal.call(client.app.state.always_on.scheduler.tick)
-            scheduler.drain(client)
+            scheduler.drain(client, timeout)
             client.portal.call(client.app.state.always_on.scheduler.tick)
             task_rows = get(client, scheduler.EVENTS)["events"]
             auto_runs = [

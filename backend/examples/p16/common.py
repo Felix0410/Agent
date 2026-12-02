@@ -13,7 +13,6 @@ from unittest.mock import patch
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-import httpx
 from fastapi.testclient import TestClient
 from langchain_openai.chat_models import base as openai_models
 from langchain_openai.chat_models._client_utils import _cached_async_httpx_client
@@ -251,15 +250,19 @@ def receipt(client, run):
 
 
 def error_code(exc):
-    if isinstance(exc, httpx.HTTPStatusError):
-        body = exc.response
-        if body.status_code != 422:
-            data = body.json()
-            if isinstance(data, dict):
-                value = data.get("error_code") or data.get("code")
-                if value and re.fullmatch(r"[A-Z0-9_]+", value):
-                    return value
-        return f"HTTP_{body.status_code}"
+    response = getattr(exc, "response", None)
+    if response is not None and hasattr(response, "status_code"):
+        try:
+            data = response.json()
+        except (TypeError, ValueError):
+            data = None
+        if isinstance(data, dict):
+            detail = data.get("detail")
+            fields = detail if isinstance(detail, dict) else data
+            value = fields.get("error_code") or fields.get("code")
+            if isinstance(value, str) and re.fullmatch(r"[A-Z0-9_]+", value):
+                return value
+        return f"HTTP_{response.status_code}"
     value = getattr(exc, "code", None)
     return (
         value
