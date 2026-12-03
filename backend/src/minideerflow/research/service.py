@@ -40,7 +40,7 @@ class ResearchService:
         await task
 
     async def search(self, context, query):
-        """1. 可信身份与SQL占额；2. 一次Provider请求；3. 提交后发轻量事件。"""
+        """1. 校验身份并登记尝试；2. 调用一次 Provider；3. 提交后发轻量事件。"""
         if not isinstance(query, str) or not 1 <= len(query.strip()) <= 400:
             raise ResearchError("RESEARCH_INVALID_REQUEST")
         await self._check(context)
@@ -77,7 +77,7 @@ class ResearchService:
         slot.users += 1
         try:
             async with slot.lock:
-                # 1. 等锁期间可能已取消；缓存读取和占额仍核对 Run 与 Thread。
+                # 1. 等锁期间可能已取消；读取缓存及登记请求仍核对 Run 与 Thread。
                 await self._check(context)
                 item, raw = await self.repository.raw_extract(
                     context.run_id, context.thread_id, evidence_id, record_hit=True
@@ -94,7 +94,7 @@ class ResearchService:
 
     async def _extract(self, context, item):
         """只从同 Run 已登记 URL 发一次 Provider 请求并保存有界正文。"""
-        # 2. 只有真实提取才占现有 EXTRACT 额度，失败或取消保留真实账本。
+        # 2. 仅在准备发起 Provider 提取时登记请求，失败或取消也保留记录。
         request_id = await self.repository.reserve(
             context.run_id, context.thread_id, "EXTRACT", item.url
         )

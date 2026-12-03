@@ -160,7 +160,7 @@ class PlanRepository:
                 raise PlanError("SUBTASK_INVALID_TRANSITION")
             if result is not None and (result.task_id != task_id or result.status != status):
                 raise PlanError("SUBTASK_INVALID_RESULT")
-            # 1. RUNNING 单独记启动时间，终态记录短结果而不保存消息全文。
+            # 1. RUNNING 单独记启动时间，终态保存最终结果，不保存子图消息历史。
             if status == TaskStatus.RUNNING:
                 await conn.execute(
                     "UPDATE subtasks SET status=?,started_at=? WHERE id=?",

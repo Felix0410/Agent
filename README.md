@@ -1,4 +1,4 @@
-# Mini DeerFlow
+# Personal Agent
 
 面向个人的本机任务 Agent。它将多轮会话、受控工具、可追溯来源、目录内文件和人工审批放在同一个工作台中。核心运行架构沿用 P11，个人业务扩展包括日程、历史与后台委托。
 
@@ -35,7 +35,7 @@ npm ci
 npm run dev
 ~~~
 
-浏览器访问 http://127.0.0.1:5173。Vite 代理和后端读取根目录的 `MINIDEERFLOW_PORT`，默认 8000；本机 oMLX 占用该端口时可为 Mini DeerFlow 选择 8001。后端使用 `backend/pyproject.toml` 和 `backend/uv.lock`。仓库根目录另一份 Python 清单保留供原用途核对。
+浏览器访问 http://127.0.0.1:5173。Vite 代理和后端读取根目录的 `MINIDEERFLOW_PORT`，默认 8000；本机 oMLX 占用该端口时可为 Personal Agent 选择 8001。后端使用 `backend/pyproject.toml` 和 `backend/uv.lock`。仓库根目录另一份 Python 清单保留供原用途核对。
 
 PyCharm 选择 `backend/.venv/bin/python`，Run/Debug 的脚本为 `backend/src/minideerflow/main.py`，工作目录为 `backend/`。后端按源码位置定位根 `.env`，可直接运行脚本。修改配置后重启后端；修改代理端口后同时重启前端。
 
@@ -109,3 +109,9 @@ def publish_status(directory, job_id, state, metrics):
 ## 参考与许可
 
 独立实现参考 DeerFlow 2.0.0 固定提交的 Agent 和运行事件组织，以及 Hermes Agent 的长期记忆与程序性经验。LangChain 与 LangGraph 通过现有依赖使用。上游 DeerFlow 与 Hermes 在所参考提交使用 MIT；本仓库未记录独立项目许可证，项目许可由仓库所有者决定。[DeerFlow LICENSE](https://github.com/bytedance/deer-flow/blob/7e7f0410797693cf882594555ba414e0361d4c6f/LICENSE) · [Hermes LICENSE](https://github.com/NousResearch/hermes-agent/blob/7bdd2f4eee0684dad9393980e09c8de910ff8ef1/LICENSE)
+
+### 主动式个人管理（P15）
+
+在应用环境中启用 `PERSONAL_ENABLED=true`、`ALWAYS_ON_ENABLED=true` 和 `PERSONAL_PLANNER_ENABLED=true`。重启后从「个人管理」查看概览、建议、目标和规划，从「事件箱 → 人工待办」登记自己的事项。目标进度由用户确认的活动日志、数值记录或里程碑计算。
+
+如需主动发现，再配置 `PERSONAL_DISCOVERY_ENABLED=true`，并在「建议」中明确同意。符合线索的新用户对话会把当轮原话和时间交给当前主模型进行一次额外提取。关闭发现可撤销同意并清除未接受建议的摘录。接受建议与应用计划分别需要明确确认。未配置模型时，可继续手动管理目标、待办、日程和计划。[操作与验证结果](docs/release/PROACTIVE_PERSONAL.md)

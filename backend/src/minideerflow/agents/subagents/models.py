@@ -14,12 +14,20 @@ class TaskStatus(str, Enum):
     TIMED_OUT = "TIMED_OUT"
 
 
+class TaskToolError(BaseModel):
+    tool_name: str
+    error_code: str
+
+
 class TaskResult(BaseModel):
     task_id: str
     status: TaskStatus
-    summary: str = Field(default="", max_length=1600)
+    summary: str = ""
     error_code: str | None = None
     source_file_ids: list[str] = Field(default_factory=list)
+    tool_errors: list[TaskToolError] = Field(
+        default_factory=list, exclude_if=lambda errors: not errors
+    )
     truncated: bool = False
 
 

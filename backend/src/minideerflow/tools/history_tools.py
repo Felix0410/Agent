@@ -1,5 +1,6 @@
 """历史工具仅检索逐会话授权的用户原话。"""
 
+import sqlite3
 from typing import Annotated
 
 from langchain.tools import ToolRuntime, tool
@@ -24,7 +25,7 @@ async def search_history(
     to_date: Annotated[str | None, Field(max_length=10)] = None,
     top_k: Annotated[int, Field(ge=1, le=5)] = 5,
 ) -> str:
-    """Search authorized past user statements, not assistant responses or current facts. Prefer short literal keywords, especially for Chinese. Optional YYYY-MM-DD date bounds use the user's timezone. Cite the actual returned IDs as [H:UUID]."""
+    """Search allowed past user statements using short, distinctive literal keywords. Use relevant hits and cite only their [H:UUID] IDs. Partial and incomplete outcomes mean coverage is limited; an error means the lookup failed. A later empty lookup does not supersede earlier hits. Optional YYYY-MM-DD bounds use the user's timezone."""
     try:
         context, identity = await personal_context(runtime, "search_history", "read")
         result = await context.personal_service.history.search(
@@ -33,6 +34,8 @@ async def search_history(
         return encode(result)
     except PersonalError as exc:
         return reply_error(exc)
+    except sqlite3.Error:
+        return "ERROR[PERSONAL_HISTORY_SEARCH_FAILED]: History lookup failed; existing evidence remains usable."
 
 
 def register_history_tool(registry, enabled):

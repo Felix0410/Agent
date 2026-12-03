@@ -14,8 +14,13 @@ Kind = Literal["PREFERENCE", "FACT", "GOAL", "CORRECTION", "EXPERIENCE", "LESSON
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=480)]
 _CORRECT = re.compile(
-    r"纠正|更正|改为|改用|不再|而是|correct(?:ion)?\b|instead\b|from now on\b|no longer\b|now prefer\b|现在(?:更)?偏好|现在(?:更)?喜欢",
+    r"纠正|更正|改为|改用|不再|而是|不喜欢[^，。！？；,;\n]{1,48}了|"
+    r"correct(?:ion)?\b|instead\b|from now on\b|no longer\b|now prefer\b|现在(?:我)?(?:更|不)?(?:偏好|喜欢)",
     re.IGNORECASE,
+)
+_LITERAL_PREFERENCE = re.compile(
+    r"(?:我\s*)?(?:现在\s*)?(?P<negative>不再|不)?喜欢\s*(?:吃|喝|用)?\s*"
+    r"(?P<value>[\w ]{1,40}?)(?:了)?[。！.!]?"
 )
 _FORGET = re.compile(
     r"别记|不要记|不记住|忘记|forget|do not (?:store|remember)|don.t (?:store|remember)",
@@ -61,6 +66,30 @@ def suppressed_statement(text: str) -> bool:
 
 def explicit_correction(text: str) -> bool:
     return bool(_CORRECT.search(text))
+
+
+def literal_preference(text: str) -> tuple[str, bool] | None:
+    """只识别单一对象的直接喜欢或不喜欢陈述，排除带条件、列举或多句的内容。"""
+    match = _LITERAL_PREFERENCE.fullmatch(normalized(text))
+    if not match:
+        return None
+    value = match["value"].strip()
+    if not value or re.search(r"但是|以及|因为|或者|不是|的话|的时候|的某|并且|而且", value):
+        return None
+    return value, not bool(match["negative"])
+
+
+def confirms_literal_preference(quote: str, preference: tuple[str, bool]) -> bool:
+    """以完整分句核对对象和肯否，避免把「不喜欢」里的子串当作「喜欢」。"""
+    clauses = re.split(r"[，。！？；,!?;\n]", quote)
+    return any(literal_preference(clause) == preference for clause in clauses)
+
+
+def same_preference_scope(first: str, second: str) -> bool:
+    """字面偏好与全局槽可重合，不合并两个不同的具体范围。"""
+    first, second = normalized(first), normalized(second)
+    generic = {"user", "global", "all", "personal", "全局"}
+    return first == second or first in generic or second in generic
 
 
 class MemoryCandidate(BaseModel):

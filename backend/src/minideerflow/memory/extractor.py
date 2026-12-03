@@ -21,9 +21,12 @@ Return a single JSON object {"candidates":[]} with at most four items. Each item
 (PREFERENCE, FACT, GOAL, CORRECTION), subject, attribute, scope_key, content and source_quote.
 Use concise stable English slot labels (e.g. user / example language / algorithm). Keep distinct
 projects/scopes distinct. When an existing slot matches the corrected scope and attribute, reuse
-its exact labels. Do not reuse labels across project scopes. Include the explicit correction wording
-in source_quote and only the new preference in content. Use CORRECTION only for an explicit correction to an existing kind of
-fact. source_quote is a literal excerpt of this input, content is a literal substring of that quote.
+its exact labels. Do not reuse labels across project scopes. A direct reversal such as
+“不喜欢苹果了” is an explicit correction of the old liking for that item. Preserve that reversal
+and keep a separately stated liking for another item when both are explicit. Include the
+correction wording in source_quote and only the current preference in content. Use CORRECTION
+only for explicit changes. source_quote is a literal excerpt of this input, content is a literal
+substring of that quote.
 Do not translate or paraphrase quoted text. Exclude one-off events, appointments, cancelled
 schedules and historical quotes even when they contain a date or precise time. Return only JSON."""
 

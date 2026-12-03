@@ -4,6 +4,7 @@ import {
   type Action, type Check, type EventFields, type Execution, type ScheduleProjection,
   type State, type TaskEvent, type Trigger,
 } from "../api/always_on";
+import type { Work } from "../api/planner";
 import { cancelRun, listThreads, type ThreadDto } from "../api/runtime";
 import useVisiblePoll from "./useVisiblePoll";
 
@@ -21,13 +22,14 @@ function showTime(value: string | null) {
   return value ? new Date(value).toLocaleString() : "—";
 }
 
-function EventForm({ initial, timeZone, threads, reminder, enabled, onSave, onClose }: {
+export function EventForm({ initial, timeZone, threads, reminder, work, enabled, onSave, onClose }: {
   initial: TaskEvent | null;
   reminder: ScheduleProjection | null;
+  work?: Work;
   timeZone: string;
   threads: ThreadDto[];
   enabled: boolean;
-  onSave: () => void;
+  onSave: (saved: TaskEvent) => void;
   onClose: () => void;
 }) {
   const initialTrigger = initial?.trigger;
@@ -79,8 +81,8 @@ function EventForm({ initial, timeZone, threads, reminder, enabled, onSave, onCl
     setBusy(true);
     setError("");
     try {
-      await saveEvent(fields, receipt.current.key, initial ?? undefined);
-      onSave();
+      const saved = await saveEvent(fields, receipt.current.key, initial ?? undefined);
+      onSave(saved);
     } catch (reason) {
       setError(String(reason));
     } finally {
@@ -91,7 +93,7 @@ function EventForm({ initial, timeZone, threads, reminder, enabled, onSave, onCl
   return (
     <form className="always-on-form" onSubmit={event => void submit(event)}>
       <strong>{initial ? "编辑委托" : "新建委托"}</strong>
-      <label>标题<input name="title" required maxLength={100} defaultValue={initial?.title ?? reminder?.title} /></label>
+      <label>标题<input name="title" required maxLength={100} defaultValue={initial?.title ?? reminder?.title ?? work?.title.slice(0, 100)} /></label>
       <label>说明<textarea name="description" maxLength={1000} defaultValue={initial?.description} /></label>
       <label>触发类型
         <select value={type} onChange={event => setType(event.target.value as Trigger["type"])}>
@@ -99,7 +101,7 @@ function EventForm({ initial, timeZone, threads, reminder, enabled, onSave, onCl
         </select>
       </label>
       {type === "ONCE" && <label>触发时间（含偏移）
-        <input name="at" required maxLength={35} placeholder="2030-04-05T09:00:00+08:00" defaultValue={initialTrigger?.type === type ? initialTrigger.at : ""} />
+        <input name="at" required maxLength={35} placeholder="2030-04-05T09:00:00+08:00" defaultValue={initialTrigger?.type === type ? initialTrigger.at : work?.due_at ?? ""} />
         <small>停机错过后最多补跑 24 小时内的一次任务。</small>
       </label>}
       {type === "RECURRING" && <>
@@ -142,7 +144,7 @@ function EventForm({ initial, timeZone, threads, reminder, enabled, onSave, onCl
       </>}
       <label>{action === "AGENT_RUN" && type !== "SCHEDULE_REMINDER" ? "任务指令" : "通知文本"}
         <textarea name="actionText" required maxLength={action === "AGENT_RUN" && type !== "SCHEDULE_REMINDER" ? 1800 : 1000}
-          defaultValue={initial?.action.type === "AGENT_RUN" ? initial.action.instruction : initial?.action.text ?? (reminder ? "日程即将开始。" : "")} />
+          defaultValue={initial?.action.type === "AGENT_RUN" ? initial.action.instruction : initial?.action.text ?? (reminder ? "日程即将开始。" : work ? work.title : "")} />
       </label>
       {error && <p role="alert">{error}</p>}
       <div className="always-on-actions">

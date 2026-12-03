@@ -1,6 +1,8 @@
 """逐会话授权的 FTS5 派生索引与本轮历史证据。"""
 
+import asyncio
 import json
+import logging
 import re
 import sqlite3
 from datetime import datetime
@@ -13,10 +15,11 @@ from minideerflow.personal.repository import active_run, uuid_text
 from minideerflow.runtime.models import utc_now_iso
 
 TABLES = {"unicode61": "personal_fts_words", "trigram": "personal_fts_trigrams"}
-SCOPED = """FROM runs r JOIN personal_history_permissions p ON p.thread_id=r.thread_id
+SCOPED = """FROM runs r LEFT JOIN personal_history_permissions p ON p.thread_id=r.thread_id
             JOIN threads t ON t.id=r.thread_id"""
 HIT_FIELDS = """r.id,r.thread_id,r.input_message,r.created_at,t.title,
-                p.revision AS permission_revision"""
+                COALESCE(p.revision,0) AS permission_revision"""
+logger = logging.getLogger("minideerflow")
 
 
 def encode(value):
@@ -28,6 +31,8 @@ class HistoryIndex:
         self.database = database
         self.personal = personal
         self.tables = {}
+        self._maintenance = None
+        self._reconcile = True
 
     def check_enabled(self):
         if not self.personal.settings.personal_history_enabled:
@@ -38,6 +43,8 @@ class HistoryIndex:
         if not self.personal.settings.personal_history_enabled:
             return
         for tokenizer, table in TABLES.items():
+            if tokenizer in self.tables:
+                continue
             try:
                 async with self.database.transaction() as conn:
                     present = await conn.execute_fetchall(
@@ -47,13 +54,86 @@ class HistoryIndex:
                         f"""CREATE VIRTUAL TABLE IF NOT EXISTS {table} USING fts5(
                             input_message, run_id UNINDEXED, thread_id UNINDEXED, tokenize='{tokenizer}')"""
                     )
+                    if present:
+                        await conn.execute(
+                            f"INSERT INTO {table}({table}) VALUES('integrity-check')"
+                        )
                     if not present:
                         await conn.execute(
                             "UPDATE personal_history_permissions SET dirty=1 WHERE enabled=1"
                         )
                 self.tables[tokenizer] = table
-            except sqlite3.Error:
+            except sqlite3.Error as exc:
+                if getattr(exc, "sqlite_errorcode", 0) & 255 == sqlite3.SQLITE_CORRUPT:
+                    # 损坏时只删除派生 FTS，原始 Run 与授权仍在业务表。
+                    try:
+                        async with self.database.transaction() as conn:
+                            await conn.execute(f"DROP TABLE IF EXISTS {table}")
+                    except sqlite3.Error:
+                        logger.warning("History index reset unavailable")
                 continue
+            self._reconcile = True
+
+    def start(self):
+        """在应用生命周期内补建和修复派生索引。"""
+        self._maintenance = asyncio.create_task(self._maintain(), name="history-index")
+
+    async def shutdown(self):
+        if self._maintenance:
+            self._maintenance.cancel()
+            await asyncio.gather(self._maintenance, return_exceptions=True)
+
+    async def _maintain(self):
+        while True:
+            try:
+                await self.initialize()
+                if self._reconcile:
+                    await self._reconcile_permissions()
+                if self.tables:
+                    await self._repair_dirty()
+            except sqlite3.Error:
+                logger.warning("History index maintenance unavailable")
+            await asyncio.sleep(5)
+
+    async def _reconcile_permissions(self):
+        async with self.database.transaction() as conn:
+            # 默认纳入旧用户会话。INSERT OR IGNORE 保留所有显式授权和撤回。
+            await conn.execute(
+                """INSERT OR IGNORE INTO personal_history_permissions
+                   SELECT DISTINCT thread_id,1,1,?,1 FROM runs
+                   WHERE status='SUCCEEDED' AND origin='USER'""",
+                (utc_now_iso(),),
+            )
+            for table in self.tables.values():
+                # 全局停用期间完成的 Run、以及缺行的索引在重新开启时补齐。
+                await conn.execute(
+                    f"""WITH missing AS (
+                        SELECT r.thread_id,r.id FROM runs r
+                        JOIN personal_history_permissions p ON p.thread_id=r.thread_id
+                        WHERE r.status='SUCCEEDED' AND r.origin='USER' AND p.enabled=1
+                        EXCEPT SELECT thread_id,run_id FROM {table}
+                    )
+                    UPDATE personal_history_permissions SET dirty=1
+                    WHERE thread_id IN (SELECT thread_id FROM missing)"""
+                )
+        self._reconcile = False
+
+    async def _repair_dirty(self):
+        async with self.database.transaction() as conn:
+            pending = await conn.execute_fetchall(
+                """SELECT thread_id FROM personal_history_permissions
+                   WHERE dirty=1 ORDER BY updated_at,thread_id LIMIT 16"""
+            )
+        for row in pending:
+            async with self.database.transaction() as conn:
+                # 等待事务期间可能已撤回，重读授权后才重建。
+                thread_id = row["thread_id"]
+                current = await conn.execute_fetchall(
+                    "SELECT enabled FROM personal_history_permissions WHERE thread_id=? AND dirty=1",
+                    (thread_id,),
+                )
+                if current:
+                    await self._rebuild(conn, thread_id, bool(current[0]["enabled"]))
 
     async def _permission(self, conn, thread_id):
         if not await conn.execute_fetchall(
@@ -65,7 +145,13 @@ class HistoryIndex:
             (thread_id,),
         )
         if not rows:
-            return {"enabled": False, "revision": 0, "index_state": "disabled"}
+            return {
+                "enabled": True,
+                "revision": 0,
+                "index_state": "degraded"
+                if self._reconcile or len(self.tables) != len(TABLES)
+                else "ready",
+            }
         row = rows[0]
         enabled = bool(row["enabled"])
         degraded = bool(row["dirty"]) or len(self.tables) != len(TABLES)
@@ -76,13 +162,16 @@ class HistoryIndex:
         }
 
     async def permission(self, thread_id):
-        self.check_enabled()
         async with self.database.transaction() as conn:
-            return await self._permission(conn, thread_id)
+            permission = await self._permission(conn, thread_id)
+        if not self.personal.settings.personal_history_enabled:
+            permission["index_state"] = "disabled"
+        return permission
 
     async def set_permission(self, thread_id, expected_revision, enabled=None):
         """授权和撤回由用户发出，revision 防止旧 UI 请求覆盖新状态。"""
-        self.check_enabled()
+        if enabled is None:
+            self.check_enabled()
         async with self.database.transaction() as conn:
             saved = await self._permission(conn, thread_id)
             if saved["revision"] != expected_revision or (enabled is None and not saved["enabled"]):
@@ -95,14 +184,16 @@ class HistoryIndex:
                    updated_at=excluded.updated_at,dirty=1""",
                 (thread_id, int(target), revision, utc_now_iso()),
             )
-            await self._rebuild(conn, thread_id, target)
-            return await self._permission(conn, thread_id)
+            if self.personal.settings.personal_history_enabled:
+                await self._rebuild(conn, thread_id, target)
+                return await self._permission(conn, thread_id)
+            return {"enabled": target, "revision": revision, "index_state": "disabled"}
 
     async def _rebuild(self, conn, thread_id, enabled):
         # 权限在派生索引之前落位，清理失败仍通过权限 JOIN 拒绝新检索。
         await conn.execute("SAVEPOINT personal_history_rebuild")
         try:
-            for table in self.tables.values():
+            for tokenizer, table in tuple(self.tables.items()):
                 await conn.execute(f"DELETE FROM {table} WHERE thread_id=?", (thread_id,))
                 if not enabled:
                     continue
@@ -127,26 +218,37 @@ class HistoryIndex:
                 )
         except sqlite3.Error:
             await conn.execute("ROLLBACK TO personal_history_rebuild")
+            self.tables.pop(tokenizer, None)
         finally:
             await conn.execute("RELEASE personal_history_rebuild")
 
     async def observe_success(self, conn, run):
         """终态事务中的派生写入；索引错误不改主 Run 成功语义。"""
-        enabled = await conn.execute_fetchall(
-            "SELECT 1 FROM personal_history_permissions WHERE thread_id=? AND enabled=1",
-            (run.thread_id,),
-        )
-        if not enabled or not self.tables:
-            return
         await conn.execute("SAVEPOINT personal_history_turn")
         try:
-            for table in self.tables.values():
+            await conn.execute(
+                "INSERT OR IGNORE INTO personal_history_permissions VALUES(?,1,1,?,1)",
+                (run.thread_id, utc_now_iso()),
+            )
+            enabled = await conn.execute_fetchall(
+                "SELECT enabled FROM personal_history_permissions WHERE thread_id=?",
+                (run.thread_id,),
+            )
+            if not enabled[0]["enabled"]:
+                return
+            if not self.tables:
+                await conn.execute(
+                    "UPDATE personal_history_permissions SET dirty=1 WHERE thread_id=?",
+                    (run.thread_id,),
+                )
+            for tokenizer, table in tuple(self.tables.items()):
                 await conn.execute(
                     f"INSERT INTO {table}(input_message,run_id,thread_id) VALUES(?,?,?)",
                     (run.input_message, run.id, run.thread_id),
                 )
         except sqlite3.Error:
             await conn.execute("ROLLBACK TO personal_history_turn")
+            self._reconcile = True
             await conn.execute(
                 "UPDATE personal_history_permissions SET dirty=1 WHERE thread_id=?",
                 (run.thread_id,),
@@ -171,7 +273,7 @@ class HistoryIndex:
         """同一 SQL 快照完成 scope、排序、实际摘录及来源登记。"""
         self.check_enabled()
         words, trigrams, short = _terms(query, keywords)
-        clauses = ["p.enabled=1", "r.status='SUCCEEDED'", "r.origin='USER'", "r.id<>?"]
+        clauses = ["COALESCE(p.enabled,1)=1", "r.status='SUCCEEDED'", "r.origin='USER'", "r.id<>?"]
         params = [identity[0]]
         if thread_id is not None:
             clauses.append("r.thread_id=?")
@@ -183,14 +285,16 @@ class HistoryIndex:
         async with self.database.transaction() as conn:
             await active_run(conn, identity)
             dirty = await conn.execute_fetchall(
-                "SELECT 1 FROM personal_history_permissions WHERE enabled=1 AND dirty=1 LIMIT 1"
+                """SELECT 1 FROM personal_history_permissions WHERE enabled=1 AND dirty=1
+                   AND (? IS NULL OR thread_id=?) LIMIT 1""",
+                (thread_id, thread_id),
             )
-            degraded = bool(dirty) or len(self.tables) != len(TABLES)
+            degraded = self._reconcile or bool(dirty) or len(self.tables) != len(TABLES)
             branches = []
-            try:
-                for tokenizer, terms in (("unicode61", words), ("trigram", trigrams)):
-                    table = self.tables.get(tokenizer)
-                    if table and terms:
+            for tokenizer, terms in (("unicode61", words), ("trigram", trigrams)):
+                table = self.tables.get(tokenizer)
+                if table and terms:
+                    try:
                         branches.append(
                             await conn.execute_fetchall(
                                 f"""SELECT {HIT_FIELDS} {SCOPED}
@@ -200,8 +304,9 @@ class HistoryIndex:
                                 (*params, _match(terms)),
                             )
                         )
-            except sqlite3.Error:
-                degraded = True
+                    except sqlite3.Error:
+                        degraded = True
+                        self.tables.pop(tokenizer, None)
             substring_terms = [*short, *words, *trigrams] if degraded else short
             if substring_terms:
                 checks = " OR ".join(
@@ -228,7 +333,7 @@ class HistoryIndex:
                 ]
             result = {"index_state": "degraded" if degraded else "ready", "hits": []}
             for run_id in ranked[:top_k]:
-                hit = self._excerpt(by_id[run_id], [*short, *words, *trigrams])
+                hit = self._excerpt(by_id[run_id], [*short, *words, *trigrams], keywords)
                 if len(encode({**result, "hits": [*result["hits"], hit]}).encode()) > 8192:
                     result["truncated"] = True
                     break
@@ -241,13 +346,32 @@ class HistoryIndex:
                     {**hit, "run_id": identity[0]},
                 )
                 result["hits"].append(hit)
+            result["outcome"] = (
+                "partial"
+                if result["hits"] and (degraded or result.get("truncated"))
+                else "hit"
+                if result["hits"]
+                else "incomplete"
+                if degraded
+                else "no_match"
+            )
             return result
 
     @staticmethod
-    def _excerpt(row, terms):
-        """只返回实际原话的连续片段，标记字符偏移。"""
+    def _excerpt(row, terms, keywords=()):
+        """原话窗口优先定位显式关键词，避免泛查询词把目标事实挤出摘录。"""
         text = row["input_message"]
-        matches = [re.search(re.escape(term), text, re.IGNORECASE) for term in terms]
+        matches = [
+            match
+            for term in keywords
+            if term.strip() and (match := re.search(re.escape(term.strip()), text, re.IGNORECASE))
+        ]
+        if not matches:
+            matches = [
+                match
+                for term in terms
+                if (match := re.search(re.escape(term), text, re.IGNORECASE))
+            ]
         first = min((match.start() for match in matches if match), default=0)
         start = max(0, first - 55)
         quote = text[start : start + 300]
@@ -269,7 +393,8 @@ class HistoryIndex:
         """旧证据回执只显示当时已返回的内容，当前权限不能由旧引用恢复。"""
         async with self.database.transaction() as conn:
             runs = await conn.execute_fetchall(
-                "SELECT answer,partial_answer FROM runs WHERE id=?", (uuid_text(run_id),)
+                "SELECT answer,partial_answer,tool_trace_json FROM runs WHERE id=?",
+                (uuid_text(run_id),),
             )
             if not runs:
                 raise PersonalError("RUN_NOT_FOUND", "未找到运行。", 404)
@@ -290,8 +415,34 @@ class HistoryIndex:
                 for hit in rows
             ]
             invalid = ids - {item["id"] for item in evidence}
+            lookups = []
+            for call in json.loads(row["tool_trace_json"]):
+                if call["name"] != "search_history":
+                    continue
+                if not call["ok"]:
+                    lookups.append("error")
+                    continue
+                try:
+                    result = json.loads(call["result"])
+                    outcome = result.get("outcome")
+                    if outcome is None:
+                        # 旧回执只有命中列表和索引状态。
+                        incomplete = result["index_state"] == "degraded" or result.get("truncated")
+                        outcome = (
+                            "partial"
+                            if incomplete and result["hits"]
+                            else "incomplete"
+                            if incomplete
+                            else "hit"
+                            if result["hits"]
+                            else "no_match"
+                        )
+                    lookups.append(outcome)
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    lookups.append("error")
             return {
                 "evidence": evidence,
+                "lookups": lookups,
                 "invalid_reference_count": len(invalid),
                 "citation_gap_candidate": bool(
                     row["answer"] and evidence and not any(hit["cited"] for hit in evidence)

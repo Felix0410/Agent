@@ -71,7 +71,11 @@ export default function KnowledgeEvidencePanel({
                 href={`#${anchor}`}
                 onClick={() => {
                   const source = document.getElementById(anchor);
-                  if (source instanceof HTMLDetailsElement) source.open = true;
+                  if (source instanceof HTMLDetailsElement) {
+                    source.open = true;
+                    const section = source.parentElement?.closest("details");
+                    if (section) section.open = true;
+                  }
                 }}
               >
                 {part}

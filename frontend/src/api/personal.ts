@@ -31,7 +31,7 @@ type ScheduleReceipt = {
   conflicts: Pick<ScheduleEvent, "id" | "title" | "start_at" | "end_at">[];
 };
 
-export const personalStatus = () => request<PersonalStatus>("/api/personal/status");
+export const personalStatus = (signal?: AbortSignal) => request<PersonalStatus>("/api/personal/status", undefined, { signal });
 
 export function listSchedules(from: string, to: string, offset: number) {
   const params = new URLSearchParams({ from_date: from, to_date: to, offset: String(offset) });
@@ -91,12 +91,14 @@ export type HistoryReference = {
 };
 export type HistoryReferences = {
   evidence: HistoryReference[];
+  lookups?: ("hit" | "partial" | "no_match" | "incomplete" | "error")[];
   invalid_reference_count: number;
   citation_gap_candidate?: boolean;
 };
 
 const historyPath = (threadId: string) => `/api/personal/history/threads/${encodeURIComponent(threadId)}`;
-export const historyPermission = (threadId: string) => request<HistoryPermission>(historyPath(threadId));
+export const historyPermission = (threadId: string, signal?: AbortSignal) =>
+  request<HistoryPermission>(historyPath(threadId), undefined, { signal });
 export const setHistoryPermission = (threadId: string, previous: HistoryPermission, enabled: boolean) =>
   personalPatch<HistoryPermission>(historyPath(threadId), { enabled, expected_revision: previous.revision });
 export const rebuildHistory = (threadId: string, previous: HistoryPermission) =>

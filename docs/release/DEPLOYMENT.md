@@ -59,3 +59,9 @@ services:
 ~~~
 
 只使用一个后端 Worker。状态文件生产者运行在部署者管理的位置，并显式共享该目录。[P14 操作与实测](ALWAYS_ON.md)
+
+## P15 主动式个人管理
+
+个人规划与额外发现默认关闭。服务端启用 `PERSONAL_ENABLED=true`、`ALWAYS_ON_ENABLED=true`、`PERSONAL_PLANNER_ENABLED=true` 后重启。额外发现需要 `PERSONAL_DISCOVERY_ENABLED=true` 和页面的持久同意。无模型仍可手动登记、计算进度和确认日程。发现超时默认 15 秒，可设为 5–30 秒。日期和日程使用 `PERSONAL_TIMEZONE`，既有目标的业务周按各目标保存的 IANA 时区计算。
+
+升级前处理仍在等待的审批，并备份已有业务 SQLite 和检查点。启用 Planner 后审批指纹会包含新权限配置，版本不一致的待审批 Run 会按现有机制阻止恢复。继续使用单后端进程与既有持久卷。P15 已验证本机进程重启和 Compose 配置解析，容器业务环境由部署方复核。[P15 操作](PROACTIVE_PERSONAL.md)

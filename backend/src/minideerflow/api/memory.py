@@ -78,10 +78,17 @@ run_router = APIRouter()
 @run_router.get("/api/runs/{run_id}/memory")
 async def run_memory(run_id: str, request: Request):
     try:
-        await request.app.state.repository.get_run(run_id)
+        run = await request.app.state.repository.get_run(run_id)
     except RepositoryError:
         raise workspace_http_error(MemoryError("RUN_NOT_FOUND", "Run not found", 404)) from None
-    return await request.app.state.memory.repository.read_recall(run_id)
+    service = request.app.state.memory
+    result = await service.repository.read_recall(run_id, include_declaration=True)
+    return {
+        **result,
+        "declaration_enabled": (
+            service.settings.memory_enabled and run.origin == "USER" and run.status == "SUCCEEDED"
+        ),
+    }
 
 
 @run_router.get("/api/runs/{run_id}/feedback")

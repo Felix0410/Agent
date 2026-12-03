@@ -1,6 +1,7 @@
 """Thread/Run 业务持久化；所有状态写入集中在事务内。"""
 
 import json
+import logging
 from uuid import uuid4
 
 import aiosqlite
@@ -56,6 +57,7 @@ class RuntimeRepository:
         self.database = database
         self.history_index = None
         self.event_clock = None
+        self.discovery_worker = None
 
     async def create_thread(self, title: str = "新会话") -> ThreadDto:
         """创建一个新会话"""
@@ -287,6 +289,16 @@ class RuntimeRepository:
                 and self.history_index is not None
             ):
                 await self.history_index.observe_success(conn, current)
+            if target == RunStatus.SUCCEEDED and self.discovery_worker is not None:
+                # 可选发现队列与成功状态原子提交，发现故障不应使对话失败。
+                await conn.execute("SAVEPOINT planner_discovery")
+                try:
+                    await self.discovery_worker.observe_success(conn, current)
+                except Exception:  # noqa: BLE001 - 隔离可选发现故障，仅记录稳定状态。
+                    await conn.execute("ROLLBACK TO planner_discovery")
+                    logging.getLogger("minideerflow").warning("planner_discovery_enqueue_failed")
+                finally:
+                    await conn.execute("RELEASE planner_discovery")
             # 5. 返回更新后的 Run 状态
             result = await _run(conn, run_id)
         return result

@@ -37,8 +37,8 @@ export function createThread(title?: string): Promise<ThreadDto> {
   return request("/api/threads", title === undefined ? {} : { title });
 }
 
-export function listThreads(): Promise<ThreadDto[]> {
-  return request("/api/threads");
+export function listThreads(signal?: AbortSignal): Promise<ThreadDto[]> {
+  return request("/api/threads", undefined, { signal });
 }
 
 export function listRuns(threadId: string): Promise<RunDto[]> {

@@ -23,6 +23,7 @@ from minideerflow.api.memory import router as memory_router
 from minideerflow.api.memory import run_router as run_memory_router
 from minideerflow.api.personal import router as personal_router
 from minideerflow.api.personal import run_router as run_history_router
+from minideerflow.api.planner import router as planner_router
 from minideerflow.api.research import router as research_router
 from minideerflow.api.runs import router as runs_router
 from minideerflow.api.tasks import router as tasks_router
@@ -46,6 +47,8 @@ from minideerflow.memory.worker import MemoryWorker
 from minideerflow.personal.history import HistoryIndex
 from minideerflow.personal.repository import ScheduleRepository
 from minideerflow.personal.service import PersonalService
+from minideerflow.planner.discovery_worker import DiscoveryWorker
+from minideerflow.planner.service import PlannerService
 from minideerflow.research.provider import TavilyProvider
 from minideerflow.research.repository import ResearchRepository
 from minideerflow.research.service import ResearchService
@@ -64,6 +67,7 @@ from minideerflow.tools.history_tools import register_history_tool
 from minideerflow.tools.knowledge_tools import register_knowledge_tools
 from minideerflow.tools.mcp_adapter import register_mcp_tools
 from minideerflow.tools.personal_tools import register_schedule_tools
+from minideerflow.tools.planner_tools import register_planner_tools
 from minideerflow.tools.registry import ToolRegistry, register_builtin_tools
 from minideerflow.tools.research_tools import register_research_tools
 from minideerflow.tools.skill_tools import register_skill_tools
@@ -166,11 +170,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.personal.history = history
         if settings.personal_history_enabled:
             repository.history_index = history
+            history.start()
+            stack.push_async_callback(history.shutdown)
         register_schedule_tools(tool_registry, settings.personal_enabled)
         register_history_tool(tool_registry, settings.personal_history_enabled)
         app.state.always_on = AlwaysOnService(EventRepository(database), settings)
         repository.event_clock = lambda: app.state.always_on.clock()
         register_always_on_tools(tool_registry, settings.always_on_enabled)
+        app.state.planner = PlannerService(database, app.state.personal, settings)
+        register_planner_tools(tool_registry, settings.personal_planner_enabled)
         tool_registry.freeze()
         app.state.skill_service = SkillCatalog(tool_registry)
         app.state.tool_registry = tool_registry
@@ -189,6 +197,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             knowledge_service=app.state.knowledge,
             personal_service=app.state.personal,
             always_on_service=app.state.always_on,
+            planner_service=app.state.planner,
         )
         memory_index = None
         if settings.memory_enabled and embedding_configured(settings):
@@ -220,7 +229,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             MemoryExtractor(
                 lambda: runner.model_factory(settings),
                 settings.memory_extract_timeout_seconds,
-                personal_enabled=settings.personal_enabled,
+                personal_enabled=settings.personal_enabled or settings.personal_history_enabled,
             ),
             settings,
             memory_index,
@@ -270,13 +279,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.always_on.scheduler = scheduler
         scheduler.start()
         stack.push_async_callback(scheduler.shutdown)
+        if settings.personal_discovery_enabled:
+            worker = DiscoveryWorker(app.state.planner, lambda: runner.model_factory(settings))
+            await worker.start()
+            stack.push_async_callback(worker.shutdown)
+            app.state.planner.discovery_worker = worker
+            repository.discovery_worker = worker
         log_event("application_ready")
         yield
 
 
 def create_app() -> FastAPI:
     """注册演示 API 和基础健康检查，应用启动不要求模型已配置。"""
-    app = FastAPI(title="Mini DeerFlow", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Personal Agent", version="0.1.0", lifespan=lifespan)
 
     app.include_router(router)
     app.include_router(threads_router)
@@ -287,6 +302,7 @@ def create_app() -> FastAPI:
     app.include_router(research_router)
     app.include_router(personal_router)
     app.include_router(always_on_router)
+    app.include_router(planner_router)
     app.include_router(run_history_router)
     app.include_router(knowledge_router)
     app.include_router(knowledge_bases_router)

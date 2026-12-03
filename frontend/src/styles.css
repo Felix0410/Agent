@@ -238,3 +238,29 @@ summary::marker { color: var(--muted); }
   font-size: 0.75rem;
   text-align: center;
 }
+
+.planner-panel {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.planner-panel h3 { margin: 0.25rem 0; font-size: 0.98rem; }
+.planner-panel p, .planner-panel ul { margin: 0.4rem 0; }
+.planner-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 0.4rem; }
+.planner-actions button[aria-pressed="true"] { font-weight: 700; border-color: currentColor; }
+.planner-panel > :is(label, section) { min-width: 0; }
+.planner-card {
+  margin: 0.45rem 0;
+  padding: 0.65rem;
+  border: 1px solid var(--line, #c9ced5);
+  border-radius: 0.45rem;
+}
+.planner-card blockquote { margin: 0.5rem 0; padding-inline-start: 0.5rem; border-inline-start: 2px solid currentColor; }
+.planner-form fieldset { display: grid; gap: 0.5rem; min-width: 0; padding: 0.55rem; }
+.planner-panel label { display: grid; gap: 0.2rem; }
+.planner-panel :is(input, textarea, select) { width: 100%; min-width: 0; }
+.planner-diff { padding-inline-start: 1.5rem; }
+.planner-diff small, .planner-detail { display: block; }
+.planner-progress progress { max-width: 60%; }
+.planner-trend { width: 100%; max-height: 9rem; }

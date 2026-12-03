@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ApprovalPanel from "./ApprovalPanel";
 import KnowledgeEvidencePanel from "./KnowledgeEvidencePanel";
+import RunMemoryPanel from "./RunMemoryPanel";
 import RunFeedbackPanel from "./RunFeedbackPanel";
 import RunTimeline, { hasHistoryAnswer, hasKnowledgeAnswer } from "./RunTimeline";
 import { isTerminal, type RunDto, type RunEvent } from "../api/runtime";
@@ -73,6 +74,8 @@ export default function RunStatus({
             {hasKnowledgeAnswer(run) || hasHistoryAnswer(run)
               ? <KnowledgeEvidencePanel runId={run.id} answer={run.answer} showDocuments={hasKnowledgeAnswer(run)} showHistory={hasHistoryAnswer(run)} />
               : <output className="run-answer">{run.answer}</output>}
+            <RunMemoryPanel runId={run.id} finishedAt={run.finished_at} />
+            {!hasHistoryAnswer(run) && <small>本轮无历史检索回执。</small>}
             <button className="quiet-button copy-answer" onClick={() => void copy(run.answer!)}>复制答复</button>
             {copied && <small role="status">{copied}</small>}
           </section>

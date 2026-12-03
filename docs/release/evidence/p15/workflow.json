@@ -1,0 +1,102 @@
+{
+  "environment": "native local service, real configured model, isolated synthetic data",
+  "restart_discovery": {
+    "accepted": "ACCEPTED",
+    "work_items": 1,
+    "consent": true
+  },
+  "real_log_tool": {
+    "status": "SUCCEEDED",
+    "reviewed": [
+      "record_goal_log"
+    ],
+    "trace": [
+      {
+        "name": "list_goals",
+        "ok": true
+      },
+      {
+        "name": "record_goal_log",
+        "ok": true
+      }
+    ]
+  },
+  "weekly": {
+    "before_void": 2,
+    "target": 3,
+    "verified_two": 2,
+    "after_void": 1
+  },
+  "metric": {
+    "latest": 35.0,
+    "points": 2,
+    "ratio": 50.0
+  },
+  "milestone_ratio": 40.0,
+  "real_plan_tool": {
+    "status": "SUCCEEDED",
+    "reviewed": [
+      "create_plan_draft"
+    ],
+    "trace": [
+      {
+        "name": "get_personal_context",
+        "ok": true
+      },
+      {
+        "name": "get_planning_context",
+        "ok": true
+      },
+      {
+        "name": "create_plan_draft",
+        "ok": true
+      }
+    ]
+  },
+  "planning": {
+    "old_conflicts": 1,
+    "stale_no_partial_changes": true,
+    "apply_status": "APPLIED",
+    "applied_count": 2,
+    "after_conflicts": 0,
+    "reminder_followed_minutes": 180
+  },
+  "real_context": {
+    "status": "SUCCEEDED",
+    "trace": [
+      {
+        "name": "get_personal_context",
+        "ok": true
+      }
+    ],
+    "review_actions": [],
+    "current_run_used_context": true,
+    "actual_count": 1
+  },
+  "auto_wait": {
+    "thread_runs": 0,
+    "model_calls_from_runs": 0
+  },
+  "automatic": {
+    "origin": "ALWAYS_ON",
+    "status": "SUCCEEDED",
+    "trace": [
+      {
+        "name": "read_trigger_context",
+        "ok": true
+      },
+      {
+        "name": "get_personal_context",
+        "ok": true
+      },
+      {
+        "name": "list_goals",
+        "ok": true
+      }
+    ],
+    "model_calls": 3,
+    "business_sections_unchanged": true,
+    "goal_progress_unchanged": true,
+    "notifications": 1
+  }
+}

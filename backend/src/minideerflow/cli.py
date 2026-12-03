@@ -1,4 +1,4 @@
-"""Mini DeerFlow 的单次请求命令行入口。"""
+"""Personal Agent 的单次请求命令行入口。"""
 
 import argparse
 import asyncio
@@ -11,7 +11,7 @@ from minideerflow.core.model import ModelNotConfigured
 def main() -> int:
     """提供一次性终端入口，直接复用 Web 调用的 Agent 服务。"""
     # 1. 解析本次消息；CLI 不维护独立的会话状态。
-    parser = argparse.ArgumentParser(description="Run one Mini DeerFlow Agent request")
+    parser = argparse.ArgumentParser(description="Run one Personal Agent request")
     parser.add_argument("message")
     args = parser.parse_args()
     # 2. 交给同一 AgentService 执行，错误转换为可读提示与非零退出码。

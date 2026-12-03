@@ -70,47 +70,7 @@ class ScheduleRepository:
                 return json.loads(saved[0]["receipt_json"])
 
             # 2. 校验版本并在同一事务内更新、记录冲突和回执。
-            if action == "create":
-                record = dict(
-                    id=str(uuid4()),
-                    **prepare(None),
-                    revision=1,
-                    status="ACTIVE",
-                    created_at=now,
-                    updated_at=now,
-                )
-                await conn.execute(
-                    """INSERT INTO schedule_events(id,title,description,start_at,end_at,timezone,
-                       revision,status,created_at,updated_at)
-                       VALUES(:id,:title,:description,:start_at,:end_at,:timezone,
-                       :revision,:status,:created_at,:updated_at)""",
-                    record,
-                )
-            else:
-                rows = await conn.execute_fetchall(
-                    "SELECT * FROM schedule_events WHERE id=?", (event_id,)
-                )
-                if not rows:
-                    raise PersonalError("SCHEDULE_NOT_FOUND", "未找到该日程。", 404)
-                record = dict(rows[0])
-                if record["status"] != "ACTIVE" or record["revision"] != data["expected_revision"]:
-                    raise PersonalError(
-                        "SCHEDULE_REVISION_CONFLICT", "日程已变化，请刷新后重新确认。", 409
-                    )
-                if action == "update":
-                    record.update(prepare(record))
-                else:
-                    record["status"] = "CANCELLED"
-                record["expected"] = record["revision"]
-                record["revision"] += 1
-                record["updated_at"] = now
-                await conn.execute(
-                    """UPDATE schedule_events SET title=:title,description=:description,
-                       start_at=:start_at,end_at=:end_at,timezone=:timezone,status=:status,
-                       revision=:revision,updated_at=:updated_at WHERE id=:id AND revision=:expected""",
-                    record,
-                )
-                del record["expected"]
+            record = await self.write_event(conn, action, event_id, data, now, prepare)
             conflicts = await self._conflicts(conn, record) if record["status"] == "ACTIVE" else []
             receipt = {"event": record, "conflicts": conflicts}
             await conn.execute(
@@ -118,6 +78,52 @@ class ScheduleRepository:
                 (actor, key, fingerprint, json.dumps(receipt, ensure_ascii=False)),
             )
             return receipt
+
+    @staticmethod
+    async def write_event(conn, action, event_id, data, now, prepare):
+        """在调用方事务写入一条日程，供单次修改和批量计划共用。"""
+        if action == "create":
+            record = dict(
+                id=str(uuid4()),
+                **prepare(None),
+                revision=1,
+                status="ACTIVE",
+                created_at=now,
+                updated_at=now,
+            )
+            await conn.execute(
+                """INSERT INTO schedule_events(id,title,description,start_at,end_at,timezone,
+                   revision,status,created_at,updated_at)
+                   VALUES(:id,:title,:description,:start_at,:end_at,:timezone,
+                   :revision,:status,:created_at,:updated_at)""",
+                record,
+            )
+        else:
+            rows = await conn.execute_fetchall(
+                "SELECT * FROM schedule_events WHERE id=?", (event_id,)
+            )
+            if not rows:
+                raise PersonalError("SCHEDULE_NOT_FOUND", "未找到该日程。", 404)
+            record = dict(rows[0])
+            if record["status"] != "ACTIVE" or record["revision"] != data["expected_revision"]:
+                raise PersonalError(
+                    "SCHEDULE_REVISION_CONFLICT", "日程已变化，请刷新后重新确认。", 409
+                )
+            if action == "update":
+                record.update(prepare(record))
+            else:
+                record["status"] = "CANCELLED"
+            record["expected"] = record["revision"]
+            record["revision"] += 1
+            record["updated_at"] = now
+            await conn.execute(
+                """UPDATE schedule_events SET title=:title,description=:description,
+                   start_at=:start_at,end_at=:end_at,timezone=:timezone,status=:status,
+                   revision=:revision,updated_at=:updated_at WHERE id=:id AND revision=:expected""",
+                record,
+            )
+            del record["expected"]
+        return record
 
     @staticmethod
     async def _conflicts(conn, record):

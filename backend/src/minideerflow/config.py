@@ -25,14 +25,17 @@ class Settings(BaseSettings):
     minideerflow_port: int = Field(default=8000, ge=1, le=65535)
     personal_enabled: bool = False
     always_on_enabled: bool = False
+    personal_planner_enabled: bool = False
+    personal_discovery_enabled: bool = False
+    discovery_timeout_seconds: float = Field(default=15, ge=5, le=30)
     always_on_tick_seconds: int = Field(5, ge=1, le=60)
     always_on_probe_concurrency: int = Field(4, ge=1, le=8)
     always_on_max_tasks: int = Field(200, ge=1, le=200)
     always_on_status_root: Path | None = None
-    personal_history_enabled: bool = False
+    personal_history_enabled: bool = True
     personal_timezone: str = "Asia/Shanghai"
-    memory_enabled: bool = False
-    experience_learning_enabled: bool = False
+    memory_enabled: bool = True
+    experience_learning_enabled: bool = True
     memory_allow_remote_embedding: bool = False
     memory_recall_timeout_seconds: float = Field(default=3, gt=0, le=10)
     memory_extract_timeout_seconds: float = Field(default=20, gt=0, le=60)
@@ -76,8 +79,8 @@ class Settings(BaseSettings):
     summarization_model_name: str | None = None
     # 已确认的窗口仅用于更早触发摘要，不作为本地执行许可。
     model_context_window_tokens: int | None = Field(default=None, ge=128, le=2000000)
-    subagent_timeout_seconds: float = Field(default=35, gt=0, le=35)
-    subagent_recursion_limit: int = Field(default=14, ge=2, le=14)
+    subagent_timeout_seconds: float = Field(default=35, gt=0, le=120)
+    subagent_recursion_limit: int = Field(default=14, ge=2, le=25)
     max_subagent_concurrency: int = Field(default=3, ge=1, le=3)
     max_subagent_calls_per_run: int = Field(default=4, ge=1, le=4)
 
@@ -123,8 +126,12 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def separate_database_files(self) -> "Settings":
         """业务库与 Graph 库必须分开，不能误认为两者有原子事务。"""
-        if self.personal_history_enabled and not self.personal_enabled:
-            raise ValueError("PERSONAL_HISTORY_ENABLED requires PERSONAL_ENABLED")
+        if self.personal_planner_enabled and not (self.personal_enabled and self.always_on_enabled):
+            raise ValueError(
+                "PERSONAL_PLANNER_ENABLED requires PERSONAL_ENABLED and ALWAYS_ON_ENABLED"
+            )
+        if self.personal_discovery_enabled and not self.personal_planner_enabled:
+            raise ValueError("PERSONAL_DISCOVERY_ENABLED requires PERSONAL_PLANNER_ENABLED")
         if self.always_on_enabled and not self.personal_enabled:
             raise ValueError("ALWAYS_ON_ENABLED requires PERSONAL_ENABLED")
         if not self.loop_warn_threshold < self.loop_hard_threshold <= self.loop_window_size:

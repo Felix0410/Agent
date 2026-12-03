@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from minideerflow.personal.models import MutationKey, PersonalError, Revision, StrictInput, zone
+from minideerflow.planner.models import PLANNER_READS
 
 MAX_INSTRUCTION = 1800
 TRIGGER_NOTICE = "\n\n这是已批准的自动任务。请先调用 read_trigger_context 获取本次触发事实。"
@@ -119,18 +120,21 @@ class ExternalStatus(StrictInput):
 
 
 WRITES = frozenset({"create_event", "update_event", "pause_event", "resume_event", "cancel_event"})
-AUTO_READ = frozenset(
-    {
-        "calculate",
-        "list_files",
-        "read_text",
-        "search_knowledge",
-        "list_knowledge_documents",
-        "assess_knowledge_evidence",
-        "list_schedules",
-        "search_history",
-        "list_skills",
-        "read_skill",
-        "read_trigger_context",
-    }
+AUTO_READ = (
+    frozenset(
+        {
+            "calculate",
+            "list_files",
+            "read_text",
+            "search_knowledge",
+            "list_knowledge_documents",
+            "assess_knowledge_evidence",
+            "list_schedules",
+            "search_history",
+            "list_skills",
+            "read_skill",
+            "read_trigger_context",
+        }
+    )
+    | PLANNER_READS
 )

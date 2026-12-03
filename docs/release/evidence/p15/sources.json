@@ -1,0 +1,100 @@
+{
+  "mode": "real local embedding and configured main model, isolated synthetic sources",
+  "discovery_follow_up": {
+    "run": "SUCCEEDED",
+    "job": "DONE",
+    "attempts": 1,
+    "candidates": 1
+  },
+  "preference_job": "DONE",
+  "combined": {
+    "status": "SUCCEEDED",
+    "review_actions": [],
+    "trace": [
+      {
+        "name": "get_personal_context",
+        "ok": true
+      },
+      {
+        "name": "list_goals",
+        "ok": true
+      },
+      {
+        "name": "search_history",
+        "ok": true
+      },
+      {
+        "name": "search_knowledge",
+        "ok": true
+      },
+      {
+        "name": "search_history",
+        "ok": true
+      },
+      {
+        "name": "get_personal_context",
+        "ok": true
+      },
+      {
+        "name": "search_history",
+        "ok": true
+      }
+    ],
+    "stored_memory_recall": false,
+    "stored_history_evidence": true,
+    "stored_knowledge_evidence": true,
+    "answer_uses_java": false,
+    "answer_uses_history_citation": true,
+    "answer_uses_knowledge_citation": true,
+    "answer_uses_document_fact": true,
+    "memory_receipt_status": "unavailable",
+    "input_used_literal_citation_pattern": true
+  },
+  "combined_followup": {
+    "status": "SUCCEEDED",
+    "trace": [
+      {
+        "name": "search_history",
+        "ok": true
+      }
+    ],
+    "memory_receipt_status": "degraded",
+    "current_memory_references": 2,
+    "stored_history_evidence": true,
+    "stored_knowledge_evidence": true,
+    "answer_uses_java": true,
+    "answer_uses_history_citation": true,
+    "answer_uses_knowledge_citation": true,
+    "answer_uses_document_fact": true
+  },
+  "fresh_thread": {
+    "status": "SUCCEEDED",
+    "trace": [
+      {
+        "name": "get_personal_context",
+        "ok": true
+      },
+      {
+        "name": "search_history",
+        "ok": true
+      },
+      {
+        "name": "list_knowledge_documents",
+        "ok": true
+      },
+      {
+        "name": "search_knowledge",
+        "ok": true
+      }
+    ],
+    "context_actual_count": 1,
+    "memory_receipt_status": "degraded",
+    "current_memory_references": 2,
+    "history_evidence": 3,
+    "document_evidence": 3,
+    "answer_uses_java": true,
+    "answer_uses_history_citation": true,
+    "answer_uses_knowledge_citation": true,
+    "answer_uses_document_fact": true
+  }
+}
